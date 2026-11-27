@@ -67,6 +67,15 @@ enum RecommendedDesign {
 }
 
 extension DesignIntention {
+    var structureSearchTask: RFD4Task? {
+        switch self {
+        case .minibinder: return .protein
+        case .nanobody: return .nanobody
+        case .smallMolecule: return .ligand
+        default: return nil
+        }
+    }
+
     var rfd4Tasks: [RFD4Task] {
         switch self {
         case .monomer: return [.monomer]

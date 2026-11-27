@@ -43,15 +43,6 @@ enum DesignIntention: String, CaseIterable, Codable, Identifiable, Hashable {
         }
     }
 
-    var structureSearchTask: RFD4Task? {
-        switch self {
-        case .minibinder: return .protein
-        case .nanobody: return .nanobody
-        case .smallMolecule: return .ligand
-        default: return nil
-        }
-    }
-
 }
 
 enum DesignWorkflowRoute: String, Codable, CaseIterable, Hashable {
