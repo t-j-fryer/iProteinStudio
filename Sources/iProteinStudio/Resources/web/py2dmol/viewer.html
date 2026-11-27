@@ -195,7 +195,16 @@ input[type="range"]:active::-moz-range-thumb { background: #1d4ed8; }
         display: block;
     }
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: transparent; }
-body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+body, #mainContainer { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+#mainContainer :focus-visible { outline: 2px solid #56866a; outline-offset: 1px; }
+.studio-explicit-fit label[for="imageStyle"], .studio-explicit-fit #imageStyle,
+.studio-spatial-picking label[for="imageStyle"], .studio-spatial-picking #imageStyle { display: none; }
+@media (prefers-color-scheme: dark) {
+  #rightPanelContainer { background-color: #29332d; color: #f1f4f1; border-color: #49564e; }
+  #mainContainer select, #mainContainer .controlButton, #mainContainer .btn-toggle input[type="checkbox"]+span {
+    color: #f1f4f1; background-color: #344139; border-color: #64766a;
+  }
+}
 #studioViewerRoot { width: 100%; height: 100%; overflow: hidden; }
 #mainContainer { width: 100%; height: 100%; box-sizing: border-box; align-items: stretch; gap: 8px; padding: 8px; }
 #viewerWrapper {
@@ -248,7 +257,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif
             <canvas id="canvas" role="img" aria-label="Molecular structure. The selected result's sequence, scores and provenance are available in the result details."></canvas>
             <div id="molartCanvas" role="img" aria-label="Molart protein illustration"></div>
             <div id="pocketCanvas" role="img" aria-label="Interactive molecular surface and ligand pocket"></div>
-            <div class="resize-handle"></div>
         </div>
         <div id="controlsContainer">
             <button id="playButton" class="controlButton" aria-label="Play trajectory" aria-pressed="false">▶</button>

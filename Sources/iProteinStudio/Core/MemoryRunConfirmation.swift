@@ -9,9 +9,9 @@ struct PreparedMemoryRun: Decodable {
     let warning: Bool
 
     @MainActor
-    func makeAlert() -> NSAlert {
+    func makeAlert(summary: String = "") -> NSAlert {
         let alert = NSAlert()
-        alert.messageText = "Review estimated memory use"
+        alert.messageText = "Review & Run"
         alert.informativeText = "Review the estimated prediction peak and any stages with unknown memory use before continuing."
         let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 540, height: 320))
         scroll.hasVerticalScroller = true
@@ -25,18 +25,18 @@ struct PreparedMemoryRun: Decodable {
         text.isHorizontallyResizable = false
         text.autoresizingMask = [.width]
         text.textContainer?.widthTracksTextView = true
-        text.string = message
+        text.string = [summary, message].filter { !$0.isEmpty }.joined(separator: "\n\n")
         scroll.documentView = text
         alert.accessoryView = scroll
         alert.alertStyle = warning ? .warning : .informational
-        alert.addButton(withTitle: "Proceed")
+        alert.addButton(withTitle: "Run")
         alert.addButton(withTitle: "Cancel")
         alert.buttons.last?.keyEquivalent = "\u{1b}"
         return alert
     }
 
     @MainActor
-    func confirm() -> Bool {
-        makeAlert().runModal() == .alertFirstButtonReturn
+    func confirm(summary: String = "") -> Bool {
+        makeAlert(summary: summary).runModal() == .alertFirstButtonReturn
     }
 }

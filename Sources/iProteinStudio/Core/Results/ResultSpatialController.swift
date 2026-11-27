@@ -17,6 +17,7 @@ final class ResultSpatialController: ObservableObject {
     private var pendingSamples: [ResultSpatialRow] = []
     @Published var message: String?
     @Published var inventory: String?
+    private(set) var inventorySource: URL?
     private var runner: ProcessRunner?
     private var identity = UUID()
     private var completed = 0
@@ -37,7 +38,7 @@ final class ResultSpatialController: ObservableObject {
     }
 
     func inspect(_ source: URL) {
-        cancel(); identity = UUID(); let token = identity; busy = true; inventory = nil; message = nil
+        cancel(); identity = UUID(); let token = identity; busy = true; inventory = nil; inventorySource = source; message = nil
         launch(["inspect", source.path], onLine: { [weak self] line in
             guard let self, self.identity == token else { return }
             if let data = line.data(using: .utf8), let object = try? JSONSerialization.jsonObject(with: data),

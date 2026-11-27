@@ -17,6 +17,7 @@ struct RunResultsView: View {
     let workflow: StudioWorkflow
     let title: String
     var embedded = false
+    var showsRunTitle = true
 
     @Environment(\.dismiss) private var dismiss
     @State private var allItems: [StudioResultItem]
@@ -30,10 +31,12 @@ struct RunResultsView: View {
     @State private var section: ResultsSection = .overview
     @StateObject private var overview = ResultOverviewModel()
     @State private var selectedMetric: StudioResultMetric.Kind?
+    @State private var pendingScoreSelection: ResultScoreSelection?
 
-    init(root: URL, workflow: StudioWorkflow, title: String? = nil, embedded: Bool = false) {
+    init(root: URL, workflow: StudioWorkflow, title: String? = nil, embedded: Bool = false, showsRunTitle: Bool = true) {
         self.root = root
         self.embedded = embedded
+        self.showsRunTitle = showsRunTitle
         self.workflow = workflow
         self.title = title ?? "\(workflow.label) results"
         _allItems = State(initialValue: [])
@@ -115,7 +118,7 @@ struct RunResultsView: View {
     @ViewBuilder
     var body: some View {
         if workflow == .nise {
-            NISEResultsView(root: root, title: title, embedded: embedded)
+            NISEResultsView(root: root, title: title, embedded: embedded, showsRunTitle: showsRunTitle)
         } else {
             standardBody
         }
@@ -141,7 +144,9 @@ struct RunResultsView: View {
                 switch section {
                 case .overview: resultsOverview
                 case .structures: GroupedRunResultsBrowser(items: items)
-                case .hits: ResultHitReviewView(items: items, root: root, initialMetric: effectiveDistributionMetric, reviewAllByDefault: workflow == .prediction)
+                case .hits: ResultHitReviewView(items: items, root: root, initialMetric: effectiveDistributionMetric, reviewAllByDefault: workflow == .prediction,
+                                               progressionItems: workflow == .prediction ? nil : allItems,
+                                               pendingScoreSelection: $pendingScoreSelection)
                 }
             }
         }
@@ -160,10 +165,11 @@ struct RunResultsView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            Image(systemName: workflow.systemImage)
-                .font(.title2).foregroundStyle(.tint)
+            if showsRunTitle {
+                Image(systemName: workflow.systemImage).font(.title2).foregroundStyle(.tint)
+            }
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
+                if showsRunTitle { Text(title).font(.headline) }
                 Text(predictionCountSummary ?? iterativeCountSummary ?? "\(items.count) viewable structure\(items.count == 1 ? "" : "s")")
                     .font(.caption).foregroundStyle(.secondary)
                 if let iterativeHitSummary {
@@ -178,10 +184,12 @@ struct RunResultsView: View {
                     Label("Refresh", systemImage: "arrow.clockwise")
                 }
             }
-            Button {
-                NSWorkspace.shared.activateFileViewerSelecting([root])
-            } label: {
-                Label("Reveal Run", systemImage: "folder")
+            if showsRunTitle {
+                Button {
+                    NSWorkspace.shared.activateFileViewerSelecting([root])
+                } label: {
+                    Label("Reveal Run", systemImage: "folder")
+                }
             }
             if !embedded { Button("Done") { dismiss() }.keyboardShortcut(.defaultAction) }
         }
@@ -303,7 +311,11 @@ struct RunResultsView: View {
                         Text("\(metric.label) has not been recorded for this selection. Choose another metric to inspect available scores.")
                             .font(.callout).foregroundStyle(.secondary)
                     } else {
-                        MetricDistributionChart(kind: metric, values: distributionValues(for: metric))
+                        MetricDistributionChart(kind: metric, values: distributionValues(for: metric)) { selection in
+                            pendingScoreSelection = selection
+                            section = .hits
+                        }
+                            .id(metric)
                             .frame(minHeight: 320)
                             .padding(14)
                             .background(RoundedRectangle(cornerRadius: 12).fill(.quaternary.opacity(0.20)))
@@ -353,32 +365,10 @@ private struct SummaryCard: View {
 }
 
 struct MetricDistributionChart: View {
-    struct Bin: Identifiable {
-        let index: Int
-        let lower: Double
-        let upper: Double
-        let count: Int
-        var id: Int { index }
-        var label: String { String(format: "%.3g–%.3g", lower, upper) }
-    }
-
     let kind: StudioResultMetric.Kind
     let values: [Double]
-
-    private var bins: [Bin] {
-        guard let minimum = values.min(), let maximum = values.max() else { return [] }
-        let count = min(12, max(1, Int(ceil(sqrt(Double(values.count))))))
-        let span = maximum - minimum
-        let width = span > 0 ? span / Double(count) : max(abs(minimum) * 0.05, 0.01)
-        return (0..<count).map { index in
-            let lower = span > 0 ? minimum + Double(index) * width : minimum - width / 2
-            let upper = lower + width
-            let frequency = values.filter { value in
-                index == count - 1 ? value >= lower && value <= upper : value >= lower && value < upper
-            }.count
-            return Bin(index: index, lower: lower, upper: upper, count: frequency)
-        }
-    }
+    let onViewSelection: (ResultScoreSelection) -> Void
+    @State private var selected = Set<Int>()
 
     private var sortedValues: [Double] { values.sorted() }
 
@@ -393,15 +383,19 @@ struct MetricDistributionChart: View {
 
     private func display(_ value: Double?) -> String {
         guard let value else { return "—" }
-        return StudioResultMetric(kind: kind, value: value).displayValue
+        if [.plddt, .binderPLDDT].contains(kind) { return String(format: "%.1f", value) }
+        let raw = kind == .pocketFractionWithinCutoff ? value / 100 : value
+        return StudioResultMetric(kind: kind, value: raw).displayValue
     }
 
     var body: some View {
+        let bins = ResultScoreBin.make(values)
+        let chosen = bins.filter { selected.contains($0.id) && $0.count > 0 }
         VStack(alignment: .leading, spacing: 12) {
             Chart(bins) { bin in
-                BarMark(x: .value(kind.label, bin.label),
+                BarMark(x: .value(kind.label, String(bin.id)),
                         y: .value("Structures", bin.count), width: .ratio(0.82))
-                    .foregroundStyle(Color.accentColor.opacity(0.78))
+                    .foregroundStyle(Color.accentColor.opacity(selected.isEmpty ? 0.78 : selected.contains(bin.id) ? 1 : 0.35))
                     .annotation(position: .top, spacing: 3) {
                         if bin.count > 0 {
                             Text("\(bin.count)").font(.caption2).foregroundStyle(.primary)
@@ -409,9 +403,13 @@ struct MetricDistributionChart: View {
                     }
             }
             .chartXAxis {
-                AxisMarks(position: .bottom) { _ in
+                AxisMarks(position: .bottom) { tick in
                     AxisTick(stroke: StrokeStyle(lineWidth: 1)).foregroundStyle(.primary)
-                    AxisValueLabel().foregroundStyle(.primary)
+                    AxisValueLabel {
+                        if let id = tick.as(String.self).flatMap(Int.init), bins.indices.contains(id) {
+                            Text(bins[id].range.label)
+                        }
+                    }.foregroundStyle(.primary)
                 }
             }
             .chartYAxis {
@@ -421,15 +419,55 @@ struct MetricDistributionChart: View {
                 }
             }
             .chartYScale(domain: 0...max(1, (bins.map(\.count).max() ?? 0) + 1))
-            .accessibilityLabel("Distribution of \(kind.label) across \(values.count) structures")
+            .chartOverlay { proxy in
+                GeometryReader { geometry in
+                    if let frame = proxy.plotFrame {
+                        let plot = geometry[frame]
+                        Rectangle().fill(.clear).contentShape(Rectangle())
+                            .frame(width: plot.width, height: plot.height)
+                            .gesture(SpatialTapGesture().onEnded { event in
+                                let point = event.location
+                                if let category: String = proxy.value(atX: point.x),
+                                   let id = Int(category), bins.indices.contains(id), bins[id].count > 0,
+                                   point.y >= (proxy.position(forY: bins[id].count) ?? 0) {
+                                    toggle(id)
+                                }
+                            })
+                            .position(x: plot.midX, y: plot.midY)
+                            .accessibilityHidden(true)
+                    }
+                }
+            }
+            .accessibilityLabel("Distribution of \(kind.label) across \(values.count) designs")
 
             HStack(spacing: 20) {
                 DistributionStatistic(label: "n", value: "\(values.count)")
                 DistributionStatistic(label: "minimum", value: display(values.min()))
                 DistributionStatistic(label: "median", value: display(median))
                 DistributionStatistic(label: "maximum", value: display(values.max()))
+                Spacer()
+                Menu("Score ranges") {
+                    ForEach(bins.filter { $0.count > 0 }) { bin in
+                        Toggle("\(bin.range.label) (\(bin.count.formatted()))", isOn: Binding(
+                            get: { selected.contains(bin.id) }, set: { _ in toggle(bin.id) }
+                        ))
+                    }
+                    Button("Clear selection") { selected.removeAll() }.disabled(selected.isEmpty)
+                }
+                .fixedSize()
+                .help("Click one or more bars, or choose their score ranges here.")
+                Button(chosen.isEmpty ? "View in Hits" : "View \(chosen.reduce(0) { $0 + $1.count }.formatted()) in Hits") {
+                    onViewSelection(.init(metric: kind, ranges: chosen.map(\.range)))
+                }
+                .disabled(chosen.isEmpty)
+                .help("Open a custom review for the selected score ranges.")
             }
         }
+        .onChange(of: bins.map(\.range)) { _, _ in selected.removeAll() }
+    }
+
+    private func toggle(_ id: Int) {
+        if selected.remove(id) == nil { selected.insert(id) }
     }
 }
 

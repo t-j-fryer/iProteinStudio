@@ -10,6 +10,7 @@
   let revision = 0, timer, surfaces = [], ready = false, error = '', rotation = '';
   let drawing=Promise.resolve(), loadRevision=0;
   let lastAction='initial';
+  let spatialPicking = '', spatialSelection = new Set();
   let currentSurfaceStyle={};
   let oldControls = [], oldRotate = false;
   const number = id => Number(byID(id).value);
@@ -108,6 +109,24 @@
         window.webkit.messageHandlers.hotspots.postMessage(JSON.stringify([...selected].sort()));
       }
     });
+    if (spatialPicking) {
+      const chosen = spatialPicking === 'ligand' ? ligand : model.selectedAtoms({hetflag:false});
+      const token = atom => JSON.stringify([atom.chain || "", String(atom.resi ?? ""),
+        atom.icode || "", spatialPicking === "ligand" ? atom.atom || "" : ""]);
+      const available = new Set(chosen.map(atom => atom.index));
+      const marks = chosen.filter(atom => spatialSelection.has(token(atom)));
+      if (spatialPicking === "protein") model.setStyle({hetflag:false}, {cartoon:{color:"spectrum"}, stick:{radius:0.045, opacity:0.45}});
+      if (marks.length) model.setStyle({index:marks.map(atom => atom.index)}, {
+        stick:{color:"#c93145",radius:0.18}, sphere:{color:"#c93145",scale:0.24}
+      });
+      model.setClickable({}, false);
+      if (available.size) model.setClickable({index:[...available]}, true, atom => {
+        const pick = token(atom);
+        if (spatialSelection.has(pick)) spatialSelection.delete(pick); else spatialSelection.add(pick);
+        window.webkit?.messageHandlers?.spatialPicks?.postMessage(JSON.stringify([...spatialSelection].map(value => JSON.parse(value))));
+        decorate();
+      });
+    }
     const showCone = geometry?.cone && byID('pocketCone').checked && models.length===1
       && ligand.some(a => a.chain === (geometry.ligand_chain || 'B'));
     byID('pocketConeRow').hidden = !geometry?.cone || models.length!==1;
@@ -142,6 +161,12 @@
     byID('pocketCutaway').disabled=!ligand.length;
     note(polymer.length ? 'Building molecular surface…' : 'No polymer found; displaying ligand atoms only.');
     decorate();
+    if (spatialPicking) {
+      ready = true;
+      note('');
+      byID('pocketCanvas').style.visibility = 'visible';
+      return;
+    }
     try {
       if (shown.length) {
         // allsel is the COMPLETE polymer. Restrict only the displayed patches,
@@ -267,10 +292,10 @@
     return result;
   };
   const originalTrajectory=window.studioLoadTrajectoryB64;
-  window.studioLoadTrajectoryB64=function(values,controls) {
+  window.studioLoadTrajectoryB64=function(values,controls,alignmentChains) {
     ++revision;++loadRevision;clearTimeout(timer);ready=false;geometry=null;selected.clear();payloads=[];surfaces=[];models=[];frameIndex=-1;
     byID('pocketCanvas').style.visibility='hidden';
-    const result=originalTrajectory(values,controls);
+    const result=originalTrajectory(values,controls,alignmentChains);
     if (result.ok) { payloads=values;trajectory=true;selectable=false;if (active) loadModels().catch(e => note(String(e))); }
     else { error=result.error;byID('saveImageButton').disabled=active; }
     return result;
@@ -289,6 +314,14 @@
       decorate();schedule();
     }
   };
+  window.studioSetSpatialPicking = function(mode) {
+    if (!["protein", "ligand"].includes(mode)) return;
+    spatialPicking = mode;
+    root.classList.add("studio-spatial-picking");
+    byID('pocketRegion').value = mode === 'ligand' ? 'pocket' : 'whole';
+    activate('pocket');
+    if (ready) decorate();
+  };
   window.studioSelectImageStyle=activate;
   window.studioPocketState=() => ({active,ready,error,frame:frameIndex,models:models.length,surfaces:surfaces.length,
     lastAction,revision,ligandCount:groups().size,ligandCentre:selectedLigand().length ? centre(selectedLigand()) : null,
@@ -300,7 +333,13 @@
   byID('pocketOpacity').addEventListener('input',() => {
     labelValues();if (viewer) {for (const id of surfaces) viewer.setSurfaceMaterialStyle(id,{...currentSurfaceStyle,opacity:number('pocketOpacity')});viewer.render();}
   });
-  ligandSelect.addEventListener('change',() => {decorate();fit();});
+  ligandSelect.addEventListener('change',() => {
+    if (spatialPicking === 'ligand') {
+      spatialSelection.clear();
+      window.webkit?.messageHandlers?.spatialPicks?.postMessage("[]");
+    }
+    decorate();fit();
+  });
   byID('pocketCone').addEventListener('change',decorate);byID('pocketFit').addEventListener('click',() => fit(true));
   new MutationObserver(() => { if (active) showFrame(illustration.currentFrame); }).observe(byID('frameCounter'),{childList:true,characterData:true,subtree:true});
   // Capture the requested index BEFORE stopAnimation updates the upstream UI.

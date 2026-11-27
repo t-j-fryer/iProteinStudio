@@ -13,7 +13,7 @@ import statistics
 import zipfile
 
 from . import catalog, exports
-from .common import StudioError, agent_root, atomic_json, canonical_digest, file_digest, runtime_root
+from .common import StudioError, agent_root, atomic_json, canonical_digest, file_digest, load_json, runtime_root
 
 PRIORITY = {'complex_reprediction': 0, 'complexReprediction': 0, 'design': 1,
             'designed_complex': 1, 'complex': 1, 'prediction': 2, 'selection_oracle': 0,
@@ -303,3 +303,207 @@ def memory_estimate(plan_id, plan_sha256):
     plan = load_plan(plan_id, plan_sha256)
     return dict(plan_id=plan_id, plan_sha256=plan_sha256, estimate=for_plan(plan),
                 interpretation='Measured M4 Max profiles and explicit unknowns; estimates are not installed-RAM guarantees or permission to override admission.')
+
+
+def _recorded_retention(root, family, cycle, variant, artifact, seals, decisions):
+    if not re.fullmatch(r'[A-Za-z0-9_-]+', family):
+        return None
+    parts = Path(artifact['path']).parts
+    if len(parts) > 2 and parts[0] == 'budget_families':
+        child = (root / parts[0] / parts[1]).resolve()
+        if root not in child.parents:
+            return None
+        root = child
+    path = root / 'decisions' / family / f'cycle_{cycle:03d}.json'
+    if path not in decisions:
+        decisions[path] = {}
+        if path.is_file() and path.resolve() == path:
+            if root not in seals:
+                header = root / 'search_completed.json'
+                seals[root] = load_json(header).get('files', {}) if header.is_file() else None
+            data = path.read_bytes()
+            if seals[root] is not None and seals[root].get(str(path)) != hashlib.sha256(data).hexdigest():
+                raise StudioError('Recorded search decision failed its completion hash.')
+            decision = json.loads(data)
+            candidates, selected = decision.get('candidates'), decision.get('selected')
+            if (decision.get('family') == family and decision.get('cycle') == cycle
+                    and isinstance(candidates, list) and isinstance(selected, list)
+                    and all(isinstance(i, str) for i in candidates + selected)
+                    and len(set(candidates)) == len(candidates) and len(set(selected)) == len(selected)
+                    and set(selected).issubset(candidates)):
+                kept = set(selected)
+                decisions[path] = {identity: identity in kept for identity in candidates}
+    return decisions[path].get(variant)
+
+
+def _sealed_generation_start(root, group_id):
+    """Resolve a manifest-bound start without accepting a path from the client."""
+    manifest, seal = root / 'generated.json', root / 'generation_completed.json'
+    if not manifest.is_file() or not seal.is_file():
+        return None
+    if manifest.resolve() != manifest or seal.resolve() != seal:
+        raise StudioError('Unexpected generation manifest location.')
+    recorded = load_json(seal).get('files', {})
+    data = manifest.read_bytes()
+    if recorded.get(str(manifest)) != hashlib.sha256(data).hexdigest():
+        raise StudioError('Generated backbone manifest failed its completion hash.')
+    matches = [row for row in json.loads(data) if row.get('family') == group_id]
+    if not matches:
+        return None
+    if len(matches) != 1:
+        raise StudioError('The selected family has multiple sealed starting structures.')
+    row = matches[0]
+    digest = row.get('structure_sha256', '')
+    if not isinstance(digest, str) or not re.fullmatch(r'[a-f0-9]{64}', digest):
+        raise StudioError('The sealed starting backbone has no valid coordinate hash.')
+    path = (root / row['structure']).resolve()
+    objects = runtime_root().resolve() / 'objects' / 'agent' / 'sha256' / digest
+    if (root not in path.parents and path.parent != objects) or path.suffix.lower() not in {'.pdb', '.cif', '.mmcif'}:
+        raise StudioError('Starting coordinates are outside the run or its imported object.')
+    coordinate_hash = recorded.get(str(path))
+    if coordinate_hash is None and root in path.parents and re.fullmatch(r'[A-Za-z0-9_-]+', group_id):
+        receipt = root / 'generation' / group_id / 'completed.json'
+        if receipt.is_file() and receipt.resolve() == receipt:
+            data = receipt.read_bytes()
+            if recorded.get(str(receipt)) == hashlib.sha256(data).hexdigest():
+                unit = json.loads(data)
+                if unit.get('result') == row:
+                    coordinate_hash = unit.get('files', {}).get(str(path))
+    if not path.is_file() or path.stat().st_size > 8_000_000 or coordinate_hash != digest or file_digest(path) != digest:
+        raise StudioError('Starting coordinates failed their generation hash.')
+    return path, digest
+
+
+def results_backbone_progression(run_id, group_id, metric, snapshot_sha256, predictor=None, role=None):
+    """Inspect the exact recorded child cohorts of one saved backbone."""
+    records, snapshot = _snapshot(run_id, snapshot_sha256)
+    family = [record for record in records if record['group_id'] == group_id]
+    if not family or len(family) > 1000:
+        raise StudioError('Choose a recorded group_id containing at most 1,000 candidates.')
+    scopes, starts, seals, decisions = {}, [], {}, {}
+    rfd4_runs = {record['run_id'] for record in family if record['workflow'] == 'rfd4'}
+    roots = {source_run: catalog.resolve_run(source_run) for source_run in sorted(rfd4_runs)}
+    for record in family:
+        cycle = record.get('cycle')
+        for artifact_index, artifact in enumerate(record['artifacts']):
+            if Path(artifact.get('path', '')).suffix.lower() not in ('.pdb', '.cif', '.mmcif'):
+                continue
+            if predictor is not None and artifact.get('predictor') != predictor:
+                continue
+            values = _scores(artifact)
+            if artifact.get('role') == 'starting_structure':
+                if metric in values:
+                    starts.append(dict(candidate_id=record['candidate_id'], artifact_index=artifact_index,
+                                       predictor=artifact.get('predictor'), score=values[metric]))
+                continue
+            if type(cycle) is not int or cycle < 1 or (role is not None and artifact.get('role') != role):
+                continue
+            scope = (record['run_id'], artifact.get('predictor'), artifact.get('role'), artifact.get('prediction_context'))
+            group = scopes.setdefault(scope, {})
+            # Only one scored observation from a candidate in the same assessment scope.
+            key = (cycle, record['candidate_id'])
+            if key in group:
+                previous = group[key]
+                if previous['score'] != values.get(metric) or previous['artifact_index'] != artifact_index:
+                    raise StudioError('Multiple artifacts in the same assessment scope. Use results_review or choose explicit artifact references.')
+                continue
+            retained = None
+            if record['workflow'] == 'rfd4':
+                retained = _recorded_retention(roots[record['run_id']], group_id, cycle, record['variant_id'], artifact, seals, decisions)
+            group[key] = dict(candidate_id=record['candidate_id'], variant_id=record['variant_id'],
+                              artifact_index=artifact_index, score=values.get(metric),
+                              passed=artifact.get('is_hit'), retained=retained)
+    series = []
+    for scope, children in sorted(scopes.items(), key=lambda item: repr(item[0])):
+        cycles = {}
+        for (cycle, _), child in sorted(children.items()):
+            cycles.setdefault(cycle, []).append(child)
+        summary = []
+        for cycle, members in cycles.items():
+            scores = [member['score'] for member in members if member['score'] is not None]
+            summary.append(dict(cycle=cycle, candidates=members,
+                mean=statistics.fmean(scores) if scores else None, scored_count=len(scores),
+                passed_count=sum(member['passed'] is True for member in members),
+                checks_recorded=sum(type(member['passed']) is bool for member in members),
+                retained_count=sum(member['retained'] is True for member in members),
+                decisions_recorded=sum(type(member['retained']) is bool for member in members)))
+        series.append(dict(run_id=scope[0], predictor=scope[1], role=scope[2], context=scope[3], cycles=summary))
+    generated_starts = []
+    for source_run, root in roots.items():
+        start = _sealed_generation_start(root, group_id)
+        if start is not None:
+            generated_starts.append(dict(run_id=source_run, group_id=group_id, sha256=start[1]))
+    return dict(schema_version=1, run_id=run_id, group_id=group_id, metric=metric,
+                snapshot_sha256=snapshot, series=series, starting_scores=starts, generated_starts=generated_starts,
+                interpretation='Means include every scored child in the same assessment scope. Null retention means an explicit RFD4 search decision was unavailable or the route is not supported for retention.')
+
+
+def results_structure_compare(run_id, snapshot_sha256, artifacts, fit_chains, measure_chains, cutoff_angstrom=None,
+                              starting_group_id=None):
+    """Bounded CPU comparison against exact candidate records. No queue or predictions."""
+    import os
+    import subprocess
+    if not 2 <= len(artifacts) + (starting_group_id is not None) <= 24:
+        raise StudioError('Choose 2–24 total structures, including the optional sealed starting backbone.')
+    for chains in (fit_chains, measure_chains):
+        if not 1 <= len(chains) <= 12 or len(chains) != len(set(chains)) or any(
+            not isinstance(chain, str) or not chain.strip() or len(chain) > 32 for chain in chains
+        ):
+            raise StudioError('Choose explicit, distinct author chain IDs for fit and measurement.')
+    if cutoff_angstrom is not None and (type(cutoff_angstrom) not in (int, float)
+                                       or not math.isfinite(cutoff_angstrom) or not 0 < cutoff_angstrom <= 1000):
+        raise StudioError('The cutoff must be finite and in (0, 1000] Å.')
+    records, snapshot = _snapshot(run_id, snapshot_sha256)
+    indexed = {record['candidate_id']: record for record in records}
+    sources, provenance, used, total = [], [], set(), 0
+    if starting_group_id is not None:
+        if catalog.classify_run(catalog.resolve_run(run_id)) != 'rfd4':
+            raise StudioError('The sealed starting backbone option requires a direct RFD4 run.')
+        if any(indexed.get(request['candidate_id'], {}).get('group_id') != starting_group_id for request in artifacts):
+            raise StudioError('Every comparison artifact must belong to the specified starting family.')
+        start = _sealed_generation_start(catalog.resolve_run(run_id), starting_group_id)
+        if start is None:
+            raise StudioError('This family has no sealed starting coordinates in the run.')
+        path, digest = start
+        total = path.stat().st_size
+        if total > 8_000_000:
+            raise StudioError('Starting backbone exceeds the 8 MB coordinate limit.')
+        sources.append(dict(path=str(path), sha256=digest))
+        provenance.append(dict(run_id=run_id, group_id=starting_group_id, role='starting_structure', sha256=digest))
+    for request in artifacts:
+        candidate_id, index = request['candidate_id'], request['artifact_index']
+        key = (candidate_id, index)
+        record = indexed.get(candidate_id)
+        if key in used or record is None or type(index) is not int or not 0 <= index < len(record['artifacts']):
+            raise StudioError('Choose distinct artifact identities from candidates_list.')
+        used.add(key)
+        artifact = record['artifacts'][index]
+        relative = Path(artifact.get('path', ''))
+        root = catalog.resolve_run(record['run_id']).resolve()
+        path = (root / relative).resolve()
+        if (relative.is_absolute() or root not in path.parents or
+            relative.suffix.lower() not in ('.pdb', '.cif', '.mmcif') or not path.is_file()):
+            raise StudioError('Expected an exact managed coordinate artifact.')
+        size = path.stat().st_size
+        total += size
+        if size > 8_000_000 or total > 32_000_000:
+            raise StudioError('The selection exceeds 8 MB per structure or 32 MB total.')
+        sources.append(dict(path=str(path), sha256=artifact['path_sha256']))
+        provenance.append(dict(candidate_id=candidate_id, artifact_index=index, variant_id=record['variant_id'],
+                               run_id=record['run_id'], sha256=artifact['path_sha256']))
+    python = runtime_root() / 'venvs/NanoHunter_boltz/bin/python'
+    helper = Path(__file__).resolve().parents[2] / 'scripts/results_alignment.py'
+    if not python.is_file() or not helper.is_file():
+        raise StudioError('The alignment helper needs Studio’s installed Boltz analysis environment (Gemmi and NumPy).')
+    payload = dict(sources=sources, fit_chains=fit_chains, measure_chains=measure_chains, cutoff_angstrom=cutoff_angstrom)
+    env = dict(os.environ, OPENBLAS_NUM_THREADS='1', OMP_NUM_THREADS='1', VECLIB_MAXIMUM_THREADS='1')
+    try:
+        completed = subprocess.run([str(python), '-I', '-B', str(helper)], input=json.dumps(payload),
+                                   text=True, capture_output=True, env=env, timeout=30, check=True)
+        result = json.loads(completed.stdout)
+    except subprocess.TimeoutExpired as exc:
+        raise StudioError('The bounded CPU comparison timed out. Choose fewer structures.') from exc
+    except (subprocess.CalledProcessError, OSError, ValueError) as exc:
+        raise StudioError('The alignment helper failed. Check the installed Gemmi and NumPy environment.') from exc
+    return dict(schema_version=1, run_id=run_id, snapshot_sha256=snapshot, artifacts=provenance,
+                fit_chains=fit_chains, measure_chains=measure_chains, cutoff_angstrom=cutoff_angstrom, **result)

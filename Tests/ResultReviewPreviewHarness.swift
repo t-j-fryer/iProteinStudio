@@ -22,6 +22,7 @@ enum RunResultsLoader {
     @Published var busy = false
     @Published var message: String?
     @Published var inventory: String?
+    var inventorySource: URL?
     func inspect(_ source: URL) {}
     func run(candidates: [ResultCandidate], policy: ResultSpatialPolicy) {}
     func cancel() {}
@@ -31,6 +32,11 @@ enum RunResultsLoader {
 struct StudioResultGroupDetail: View {
     let group: StudioResultGroup
     let hitsOnly: Bool
+    var focused = false
+    var spatial: ResultSpatialRow? = nil
+    var preferredArtifactID: String? = nil
+    var flagged = false
+    var toggleFlag: (() -> Void)? = nil
     var body: some View {
         VStack(alignment: .leading) {
             Text(group.title).font(.headline)

@@ -196,7 +196,58 @@ struct RFD4Request: Codable, Hashable {
         return counts
     }
     var canSearch: Bool { task == .protein || task == .nanobody || task == .ligand }
+    static func searchFromStructures(task: RFD4Task, policy: DesignSearchPolicy, paths: [String]) -> Self? {
+        var request = Self()
+        request.task = task
+        guard request.canSearch, policy == .greedy || policy == .beam, !paths.isEmpty,
+              paths.count <= 10000, Set(paths).count == paths.count else { return nil }
+        request.starting_structures = paths
+        request.count = paths.count
+        request.search = policy
+        request.sequence_model = request.availableSequenceDesigners[0].id
+        if task == .ligand { request.selectPredictor("boltz") }
+        return request
+    }
+
+    mutating func applyGuidedMotif(_ selection: RFD4Motif, ligandSMILES: String?) {
+        motif = selection
+        ligand_smiles = ligandSMILES ?? ""
+        ligand_geometry = nil
+        contig = ""
+        hotspots = []
+        hotspot_residues = nil
+        conditions.removeAll { ["C_CRD", "C_CRDGRP", "C_SEQ", "C_IDX"].contains($0.condition) }
+        if (selection.partner_chains ?? []).isEmpty && (selection.ligand_ids ?? []).isEmpty,
+           motif_assessment?.holo == true {
+            if motif_assessment?.apo == true {
+                motif_assessment?.holo = false
+                motif_assessment?.placement_rmsd_max = nil
+            } else {
+                motif_assessment = nil
+            }
+        }
+    }
+
     var needsPrediction: Bool { search != .native || assess_native || native_search || motif_assessment != nil }
+    mutating func enableMotifAssessment() {
+        if motif_assessment == nil { motif_assessment = RFD4MotifAssessment() }
+        search = .native
+        assess_native = false
+        native_search = false
+        if target_msa.isEmpty { target_msa = (motif?.partner_chains ?? []).isEmpty ? "empty" : "auto" }
+    }
+    var availableSequenceDesigners: [(id: String, label: String)] {
+        switch task {
+        case .ligand: return [("lasermpnn", "LASErMPNN"), ("ligandmpnn", "LigandMPNN")]
+        case .nanobody: return [("abmpnn", "AbMPNN"), ("antifold", "AntiFold")]
+        default: return [("solublempnn", "SolubleMPNN"), ("proteinmpnn", "ProteinMPNN")]
+        }
+    }
+
+    mutating func selectPredictor(_ id: String) {
+        predictor = id
+        if !selectionMetrics.contains(selectedMetric) { selection_metric = selectionMetrics.first }
+    }
     var predictions: Int {
         guard (1...10000).contains(count), (1...100).contains(cycles), (1...64).contains(proposals), (1...64).contains(beam_width) else { return 0 }
         if let assessment = motif_assessment { return count * ((assessment.apo ? 1 : 0) + (assessment.holo ? 1 : 0)) }
@@ -274,8 +325,8 @@ struct RFD4Request: Codable, Hashable {
         if !starting_structures.isEmpty && !needsPrediction { issues.append("Choose a search or assessment for imported structures.") }
         if needsPrediction && motif_assessment == nil {
             if task == .ligand && (!["boltz", "esmfold2-full-mlx", "esmfold2-fast-mlx", "esmfold2-600-mlx"].contains(predictor) || ligand_smiles.isEmpty) { issues.append("Choose a compatible ligand predictor and the exact molecule SMILES.") }
-            if task == .ligand && search != .native && sequence_model != "lasermpnn" { issues.append("Use LASErMPNN for this small-molecule search.") }
-            if task == .ligand && search != .native && omit_amino_acids != "C" { issues.append("The ligand sampler uses its qualified cysteine exclusion.") }
+            if search != .native && !availableSequenceDesigners.contains(where: { $0.id == sequence_model }) { issues.append("Choose a sequence designer available for this workflow.") }
+            if task == .ligand && search != .native && sequence_model == "lasermpnn" && omit_amino_acids != "C" { issues.append("LASErMPNN uses a fixed cysteine exclusion. Select LigandMPNN to customise excluded amino acids.") }
             if !canSearch && !(native_search && task == .ligand) { issues.append("This sequence search needs a protein target or nanobody.") }
             if task != .ligand && !["esmfold2-fast-mlx", "esmfold2-600-mlx"].contains(predictor) && target_msa.isEmpty { issues.append("Choose the target alignment or single-sequence prediction.") }
             if task == .nanobody && (cdr_ranges.isEmpty || (!["esmfold2-fast-mlx", "esmfold2-600-mlx"].contains(predictor) && scaffold_msa.isEmpty)) { issues.append("Set CDR ranges and the scaffold alignment policy.") }

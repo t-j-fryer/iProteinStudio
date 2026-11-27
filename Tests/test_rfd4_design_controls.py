@@ -27,6 +27,16 @@ class DesignControls(unittest.TestCase):
             self.assertEqual(selection_score(cfg,{'ligand_plddt':80}),80)
             with self.assertRaises(ValueError): normalize(dict(base,predictor=engine))
         with self.assertRaises(ValueError):normalize(dict(base,selection_metric='ipsae_min'))
+    def test_rfd4_task_specific_sequence_designers(self):
+        ligand = dict(task='ligand', ligand_smiles='CCO', search='beam', predictor='boltz')
+        nano = dict(task='nanobody', source='target.cif', search='iterative',
+                    scaffold_id='7xl0_vobarilizumab', target_msa='empty', scaffold_msa='empty')
+        self.assertEqual(normalize(dict(ligand, sequence_model='ligandmpnn', omit_amino_acids='CM'))['omit_amino_acids'], 'CM')
+        self.assertEqual(normalize(dict(nano, sequence_model='antifold'))['sequence_model'], 'antifold')
+        for request in (dict(ligand, sequence_model='antifold'), dict(nano, sequence_model='ligandmpnn'),
+                        dict(ligand, sequence_model='lasermpnn', omit_amino_acids='CM')):
+            with self.assertRaises(ValueError):
+                normalize(request)
     def test_framework_allocation_is_deterministic_and_keeps_per_framework_cdrs(self):
         weights={'7xl0_vobarilizumab':2,'7eow_caplacizumab':1}
         cfg=normalize(dict(task='nanobody',source='target',count=6,scaffold_weights=weights,scaffold_msa='auto'))

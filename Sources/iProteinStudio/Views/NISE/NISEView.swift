@@ -20,6 +20,7 @@ struct NISEView: View {
                 set: { value in app.updateProject(id: project.id) { $0.nise = value } })
     }
     @StateObject private var numericValidation = NumericInputValidation()
+    @AppStorage("design.workflowEditor.visual") private var visualWorkflow = false
     private var requiredComponents: [InstallComponent] {
         var required: [InstallComponent] = [.boltz, .boltzAffinity, .lasermpnn]
         required += request.wrappedValue.esmEngines.map { $0 == "esmfold2-600-mlx" ? .esmfold2_600 : $0 == "esmfold2-fast-mlx" ? .esmfold2Fast : .esmfold2Full }
@@ -39,8 +40,21 @@ struct NISEView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                StudioWorkflowHeader(mode: .nise,
-                    subtitle: "Explore small-molecule binding pockets through selection and expansion.")
+                HStack {
+                    StudioWorkflowHeader(mode: .nise,
+                        subtitle: "Explore small-molecule binding pockets through selection and expansion.")
+                    Spacer(minLength: 12)
+                    Picker("Workflow editor", selection: $visualWorkflow) {
+                        Text("Form").tag(false)
+                        Text("Drag and drop").tag(true)
+                    }.pickerStyle(.segmented).labelsHidden().frame(width: 210)
+                        .accessibilityLabel("Workflow editor")
+                }
+                if visualWorkflow {
+                    Card(title: "Workflow", systemImage: "point.3.connected.trianglepath.dotted") {
+                        DesignWorkflowCanvas(prefix: DesignWorkflowCanvas.niseStages(request, imported: cohortURL != nil))
+                    }
+                }
                 Text("\(request.wrappedValue.foldingLabel) generates structures and checks geometry; LASErMPNN expands surviving trajectories. Choose which model score drives selection below.")
                 GroupBox("1 · Initial backbone generation") {
                     VStack(alignment: .leading, spacing: 10) {
@@ -263,7 +277,7 @@ struct NISEView: View {
                 }
                 GroupBox("Optional final structure checks") {
                     VStack(alignment: .leading, spacing: 8) {
-                        ForEach([Predictor.esmfold2Fast, .esmfold2Full, .esmfold2_600]) { engine in
+                        ForEach(DesignWorkflowCanvas.niseFinalPredictors) { engine in
                             Toggle(engine.label, isOn: Binding(
                                 get: { request.wrappedValue.final_predictors.contains(engine.runnerValue) },
                                 set: { selected in

@@ -6,6 +6,7 @@ struct NISEResultsView: View {
     let root: URL
     let title: String
     var embedded = false
+    var showsRunTitle = true
     @Environment(\.dismiss) private var dismiss
     @StateObject private var overviewModel = ResultOverviewModel()
     @State private var snapshot = NISESnapshot()
@@ -16,6 +17,7 @@ struct NISEResultsView: View {
     @State private var section = "overview"
     @State private var loaded = false
     @State private var selectedMetric: StudioResultMetric.Kind?
+    @State private var pendingScoreSelection: ResultScoreSelection?
     @State private var updatedAt: Date?
 
     private var stages: [NISEStageProgress] { snapshot.stages.filter { $0.phase == phase } }
@@ -98,7 +100,8 @@ struct NISEResultsView: View {
             if section == "nesso" {
                 screeningTable
             } else if section == "hits" {
-                ResultHitReviewView(items: items, root: root, initialMetric: metric)
+                ResultHitReviewView(items: items, root: root, initialMetric: metric, progressionItems: snapshot.items,
+                                    pendingScoreSelection: $pendingScoreSelection)
             } else if section == "structures" {
                 if items.isEmpty { emptyState }
                 else { GroupedRunResultsBrowser(items: items) }
@@ -130,7 +133,7 @@ struct NISEResultsView: View {
         HStack(spacing: 12) {
             Image(systemName: "point.3.connected.trianglepath.dotted").font(.title2).foregroundStyle(.tint)
             VStack(alignment: .leading) {
-                Text(title).font(.headline)
+                if showsRunTitle { Text(title).font(.headline) }
                 Text("Completed structures appear during each stage; checks and selection follow when recorded.")
                     .font(.caption).foregroundStyle(.secondary)
             }
@@ -173,14 +176,17 @@ struct NISEResultsView: View {
                     Text(metric.explanation).font(.caption).foregroundStyle(.secondary)
                     Text("Only recorded values are included. Missing scores are not zero; geometry-only stages may omit affinity. Choose one stage for like-for-like comparisons.")
                         .font(.caption).foregroundStyle(.secondary)
-                    let values = records.compactMap { record in
-                        record.item.metrics.first { $0.kind == metric }?.value
-                    }.filter(\.isFinite)
+                    let values = overviewModel.index.distributions[metric] ?? []
                     if values.isEmpty {
                         Text("\(metric.label) has not been recorded for this selection. Choose another metric to inspect available scores.")
                             .font(.caption).foregroundStyle(.secondary)
                     } else {
-                        MetricDistributionChart(kind: metric, values: values).frame(height: 240)
+                        MetricDistributionChart(kind: metric, values: values) { selection in
+                            pendingScoreSelection = selection
+                            section = "hits"
+                        }
+                        .id(metric)
+                        .frame(height: 265)
                     }
                     if phase != .finalChecks { ResultCycleMedianChart(items: [], metric: metric, prepared: overviewModel.index.medians[metric] ?? []) }
                 } else if !records.isEmpty {

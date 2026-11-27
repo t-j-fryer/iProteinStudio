@@ -24,8 +24,10 @@ struct RFD3ConfigurationFields: View {
     @State private var showAdvanced = false
     @State private var showManualOrigin = false
     @Binding var setupExperience: SetupExperience
+    var workflowStages: [DesignWorkflowCanvas.Stage]? = nil
     @State private var showTargetPrep = false
     @State private var showMotifBeta = false
+    @State private var searchPolicy: DesignSearchPolicy?
     @State private var proposedConditions: [String: Set<AtomCondition>]?
 
     private var request: Binding<RFD3Request> {
@@ -38,8 +40,10 @@ struct RFD3ConfigurationFields: View {
     var body: some View {
         Group {
             if controller.projectSlug == project.slug && (controller.isRunning || controller.campaignRoot != nil) {
+                if let workflowStages { DesignWorkflowCanvas(prefix: workflowStages) }
                 RFD3ProgressView(controller: controller)
             } else if let reason = RFD3Controller.unavailableReason {
+                if let workflowStages { DesignWorkflowCanvas(prefix: workflowStages) }
                 unavailable(reason)
             } else {
                 form
@@ -54,9 +58,24 @@ struct RFD3ConfigurationFields: View {
             proposedConditions = nil
         }
         .toolbar {
+            if structureSearchTask != nil {
+                ToolbarItem { Button("Search from structures…") { searchPolicy = .greedy } }
+            }
             ToolbarItem { Button("Atomic motif beta") { showMotifBeta = true } }
         }
         .sheet(isPresented: $showMotifBeta) { MotifBetaView(project: project) }
+        .sheet(item: $searchPolicy) { policy in
+            if let task = structureSearchTask {
+                StructureSearchSheet(task: task, initialPolicy: policy) { draft in
+                    app.configureStructureSearch(draft, projectID: project.id, intention: project.designIntention)
+                }
+            }
+        }
+    }
+
+    private var structureSearchTask: RFD4Task? {
+        guard request.wrappedValue.designMode == .deNovo else { return nil }
+        return request.wrappedValue.targetKind == .smallMolecule ? .ligand : .protein
     }
 
     // MARK: Unavailable
@@ -87,7 +106,8 @@ struct RFD3ConfigurationFields: View {
         VStack(spacing: 0) {
             Group {
             VStack(alignment: .leading, spacing: 20) {
-                modePicker
+                if let workflowStages { canvas(workflowStages) }
+                else { modePicker }
                 if request.wrappedValue.designMode == .deNovo && project.designIntention == nil {
                     ExamplesBar { example in
                         request.wrappedValue.apply(example)
@@ -108,7 +128,7 @@ struct RFD3ConfigurationFields: View {
                      ? "1 · What are you designing against?" : "1 · Starting complex",
                      systemImage: "target") {
                     if request.wrappedValue.designMode == .deNovo {
-                        targetKindPicker
+                        if workflowStages == nil { targetKindPicker }
                         if request.wrappedValue.targetKind == .smallMolecule { ligandInput }
                         else { proteinInput }
                     } else {
@@ -228,24 +248,82 @@ struct RFD3ConfigurationFields: View {
 
     // MARK: Sequence design
 
+    private var modes: [RFD3DesignMode] {
+        RFD3DesignMode.allCases.filter {
+            guard let intention = project.designIntention else { return true }
+            return intention == .motif ? $0 == .motifScaffolding : intention == .optimize ? $0 == .partialDiffusion : $0 == .deNovo
+        }
+    }
+
+    private var modeSelection: Binding<RFD3DesignMode> {
+        Binding(get: { request.wrappedValue.designMode }, set: { mode in
+            var value = request.wrappedValue
+            guard value.designMode != mode else { return }
+            value.designMode = mode
+            if mode != .deNovo {
+                value.targetKind = .protein
+                value.reconcileSequenceModel()
+                value.reconcileVerification()
+            }
+            request.wrappedValue = value
+            inspector.reset()
+        })
+    }
+
+    private var kinds: [RFD3TargetKind] {
+        RFD3TargetKind.allCases.filter {
+            guard let intention = project.designIntention else { return true }
+            return intention == .smallMolecule ? $0 == .smallMolecule : $0 == .protein
+        }
+    }
+
+    private var kindSelection: Binding<RFD3TargetKind> {
+        Binding(get: { request.wrappedValue.targetKind }, set: { kind in
+            var value = request.wrappedValue
+            guard value.targetKind != kind else { return }
+            value.targetKind = kind
+            value.conditions = [:]
+            value.surfacePatchResidues = []
+            value.targetContig = ""
+            value.structureTargetSequence = ""
+            value.attachmentAtom = nil
+            value.attachmentLinkerAtom = nil
+            value.ligandIsConjugated = false
+            value.conformerPlan = []
+            value.originStrategy = kind == .smallMolecule ? .com : .surfaceScan
+            value.reconcileSequenceModel()
+            value.reconcileVerification()
+            request.wrappedValue = value
+            inspector.reset()
+            intelligence.reset()
+        })
+    }
+
+    private var modelSelection: Binding<RFD3SequenceModel> {
+        Binding(get: { request.wrappedValue.sequenceModel }, set: { request.wrappedValue.selectSequenceModel($0) })
+    }
+
+    private func canvas(_ prefix: [DesignWorkflowCanvas.Stage]) -> some View {
+        let value = request.wrappedValue
+        let mode = DesignWorkflowCanvas.Stage(slot: .treatment, selected: value.designMode.rawValue,
+            choices: modes.map { .init(key: $0.rawValue, title: $0.label) }) {
+            if let choice = RFD3DesignMode(rawValue: $0) { modeSelection.wrappedValue = choice }
+        }
+        let target = DesignWorkflowCanvas.Stage(slot: .target, selected: value.targetKind.rawValue,
+            choices: kinds.map { .init(key: $0.rawValue, title: $0.label) }) {
+            if let choice = RFD3TargetKind(rawValue: $0) { kindSelection.wrappedValue = choice }
+        }
+        let stages = prefix + [mode] + (value.designMode == .deNovo ? [target] : []) + DesignWorkflowCanvas.rfd3Stages(request,
+            openSearch: structureSearchTask == nil ? nil : { searchPolicy = $0 })
+        return Card(title: "Workflow", systemImage: "point.3.connected.trianglepath.dotted") {
+            DesignWorkflowCanvas(prefix: stages)
+        }
+    }
+
     private var modePicker: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Picker("RFdiffusion3 mode", selection: Binding(
-                get: { request.wrappedValue.designMode },
-                set: { mode in
-                    request.wrappedValue.designMode = mode
-                    if mode != .deNovo {
-                        request.wrappedValue.targetKind = .protein
-                        request.wrappedValue.reconcileSequenceModel()
-                        request.wrappedValue.reconcileVerification()
-                    }
-                    inspector.reset()
-                }
-            )) {
-                ForEach(RFD3DesignMode.allCases.filter {
-                    guard let intention = project.designIntention else { return true }
-                    return intention == .motif ? $0 == .motifScaffolding : intention == .optimize ? $0 == .partialDiffusion : $0 == .deNovo
-                }) { Text($0.label).tag($0) }
+            Picker("RFdiffusion3 mode", selection: modeSelection) {
+                ForEach(modes) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented)
             Text(request.wrappedValue.designMode.blurb)
@@ -257,7 +335,7 @@ struct RFD3ConfigurationFields: View {
     private var sequenceDesignSection: some View {
         let kind = request.wrappedValue.targetKind
         return VStack(alignment: .leading, spacing: 12) {
-            if request.wrappedValue.designMode == .partialDiffusion {
+            if workflowStages == nil && request.wrappedValue.designMode == .partialDiffusion {
                 Toggle("Keep the starting binder sequence", isOn: request.preservePartialSequence)
                     .toggleStyle(.checkbox)
                 Text("On preserves the input sequence and varies only its backbone. Off runs the selected inverse folder after diffusion.")
@@ -276,19 +354,12 @@ struct RFD3ConfigurationFields: View {
                 EmptyView()
             } else {
 
-            Picker("Inverse folder", selection: Binding(
-                get: { request.wrappedValue.sequenceModel },
-                set: { nv in
-                    var r = request.wrappedValue
-                    r.sequenceModel = nv
-                    r.sequenceTemperature = nv.defaultTemperature
-                    r.firstShellTemperature = nv.defaultFirstShellTemperature
-                    request.wrappedValue = r
+            if workflowStages == nil {
+                Picker("Inverse folder", selection: modelSelection) {
+                    ForEach(kind.sequenceModels) { Text($0.label).tag($0) }
                 }
-            )) {
-                ForEach(kind.sequenceModels) { Text($0.label).tag($0) }
+                .pickerStyle(.segmented).labelsHidden()
             }
-            .pickerStyle(.segmented).labelsHidden()
 
             Text(request.wrappedValue.sequenceModel.blurb)
                 .font(.caption).foregroundStyle(.secondary)
@@ -341,31 +412,8 @@ struct RFD3ConfigurationFields: View {
 
     private var targetKindPicker: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Picker("", selection: Binding(
-                get: { request.wrappedValue.targetKind },
-                set: { nv in
-                    var r = request.wrappedValue
-                    r.targetKind = nv
-                    r.conditions = [:]
-                    r.surfacePatchResidues = []
-                    r.targetContig = ""
-                    r.structureTargetSequence = ""
-                    r.attachmentAtom = nil
-                    r.attachmentLinkerAtom = nil
-                    r.ligandIsConjugated = false
-                    r.conformerPlan = []
-                    r.originStrategy = nv == .smallMolecule ? .com : .surfaceScan
-                    r.reconcileSequenceModel()
-                    r.reconcileVerification()
-                    request.wrappedValue = r
-                    inspector.reset()
-                    intelligence.reset()
-                }
-            )) {
-                ForEach(RFD3TargetKind.allCases.filter {
-                    guard let intention = project.designIntention else { return true }
-                    return intention == .smallMolecule ? $0 == .smallMolecule : $0 == .protein
-                }) { Text($0.label).tag($0) }
+            Picker("", selection: kindSelection) {
+                ForEach(kinds) { Text($0.label).tag($0) }
             }
             .pickerStyle(.segmented).labelsHidden().frame(width: 320)
             .accessibilityLabel("RFdiffusion3 target type")
@@ -1052,11 +1100,7 @@ struct RFD3ConfigurationFields: View {
     // MARK: Verification
 
     private var extraCheckChoices: [Predictor] {
-        // For a protein target Boltz is one option among several, so it appears
-        // in the list like everything else rather than being pinned above it.
-        request.wrappedValue.targetKind == .smallMolecule
-            ? Predictor.checkChoices.filter { $0 != .boltz && $0 != .boltzPotentials }
-            : Predictor.checkChoices
+        request.wrappedValue.verificationPredictorChoices
     }
 
     /// Boltz, pinned, for small-molecule campaigns.
@@ -1123,11 +1167,7 @@ struct RFD3ConfigurationFields: View {
                 .effectiveExtraPredictors(for: request.wrappedValue.targetKind)
                 .contains(p.checkingVariant) },
             set: { on in
-                var r = request.wrappedValue
-                if on { r.verification.extraPredictors.append(p.checkingVariant) }
-                else { r.verification.extraPredictors.removeAll { $0.checkingVariant == p.checkingVariant } }
-                r.reconcileVerification()
-                request.wrappedValue = r
+                request.wrappedValue.setVerificationPredictor(p, selected: on)
             }
         )) {
             VStack(alignment: .leading, spacing: 1) {

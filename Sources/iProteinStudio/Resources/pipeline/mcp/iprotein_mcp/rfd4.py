@@ -76,15 +76,19 @@ def prepare(output, request):
             family = identity['runtime']
             required.append(root / f'venvs/NanoHunter_{family}/bin/python')
             if cfg['search'] != 'native':
-                engines += [cfg['sequence_model']]
-                if cfg['task'] == 'ligand':
+                designer = cfg['sequence_model']
+                engines += [designer]
+                if designer == 'lasermpnn':
                     required += [root / 'venvs/NanoHunter_lasermpnn/bin/python',
                                  root / 'src/LASErMPNN/model_weights/laser_weights_0p1A_nothing_heldout.pt']
+                elif designer == 'antifold':
+                    required += [root / 'venvs/NanoHunter_antifold/bin/python',
+                                 root / 'src/AntiFold/antifold/main.py', root / 'src/AntiFold/models/model.pt']
                 else:
                     required += [root / 'venvs/NanoHunter_ligandmpnn/bin/python', root / 'src/LigandMPNN/run.py',
                              root / 'src/LigandMPNN/model_params' / {
                                  'solublempnn':'solublempnn_v_48_020.pt', 'proteinmpnn':'proteinmpnn_v_48_020.pt',
-                                 'abmpnn':'abmpnn.pt'}[cfg['sequence_model']]]
+                                 'abmpnn':'abmpnn.pt', 'ligandmpnn':'ligandmpnn_v_32_010_25.pt'}[designer]]
             # The selected portable runtime's model directory is preserved by
             # runtime_view; fingerprint its model receipts and files as well.
             models = root / 'models' / {'boltz':'boltz2','esmfold2':'esmfold2','intellifold':'intellifold','protenix':'protenix','protenix_constraint':'protenix_constraint','openfold3_mlx':'openfold3'}[family]

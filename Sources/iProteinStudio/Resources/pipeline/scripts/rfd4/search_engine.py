@@ -102,6 +102,7 @@ class Engine:
         if set(original) != {binder, *targets} or any(original[c] != seq for c, seq in targets.items()):
             raise ValueError('The parent target chains differ from the frozen target assembly.')
         sequence_done = unit / 'sequence_completed.json'
+        designer = None if native else cfg['sequence_model']
         if sequence_done.exists():
             saved = verify(sequence_done)
             if saved['parent_sha256'] != parent['structure_sha256']: raise ValueError('Saved sequence has a different parent.')
@@ -118,15 +119,27 @@ class Engine:
                 write_selected_pdb(parent['structure'], pdb, mapping)
             if sequences(pdb) != {mapping[c]: seq for c, seq in original.items()}:
                 raise ValueError('Parent conversion changed sequence or chain identity.')
+            extra = []
+            mutable = set()
+            if designer and cfg['task'] == 'nanobody':
+                from nanobody_cdrs import parse_explicit, resolve_cdrs
+                ranges = resolve_cdrs(original[binder], explicit=parse_explicit(cfg['cdr_ranges']))['ranges']
+                mutable = {i for a, b in ranges.values() for i in range(a, b+1)}
             if native:
                 sequence = original[binder]
+            elif designer == 'antifold':
+                from .antifold import design
+                sequence, logits_receipt = design(self.root, pdb, list(mapping.values()), self.output,
+                                                  original[binder], mutable, cfg['temperature'],
+                                                  proposal['sequence_seed'], cfg['omit_amino_acids'])
+                extra.append(logits_receipt)
             else:
                 repo = self.root / 'src/LigandMPNN'
                 model, checkpoint = {
                     'solublempnn': ('soluble_mpnn', 'solublempnn_v_48_020.pt'),
                     'proteinmpnn': ('protein_mpnn', 'proteinmpnn_v_48_020.pt'),
                     'abmpnn': ('protein_mpnn', 'abmpnn.pt'),
-                }[cfg['sequence_model']]
+                }[designer]
                 command = [str(self.root / 'venvs/NanoHunter_ligandmpnn/bin/python'),
                            str(self.scripts / 'mpnn_worker.py'), 'submit', str(self.worker), str(os.getpid()),
                            str(repo / 'run.py'), '--pdb_path', str(pdb), '--out_folder', str(attempt),
@@ -134,10 +147,7 @@ class Engine:
                            '--chains_to_design', 'A', '--temperature', str(cfg['temperature']),
                            '--seed', str(proposal['sequence_seed'])]
                 if cfg['omit_amino_acids']: command += ['--omit_AA', cfg['omit_amino_acids']]
-                if cfg['task'] == 'nanobody':
-                    from nanobody_cdrs import parse_explicit, resolve_cdrs
-                    ranges = resolve_cdrs(original[binder], explicit=parse_explicit(cfg['cdr_ranges']))['ranges']
-                    mutable = {i for a, b in ranges.values() for i in range(a, b+1)}
+                if mutable:
                     command += ['--redesigned_residues', ' '.join('A' + str(i) for i in sorted(mutable))]
                 with (attempt / 'mpnn.log').open('w') as log:
                     subprocess.run(command, cwd=repo, env=dict(os.environ, KMP_USE_SHM='0', OMP_NUM_THREADS='1', MKL_NUM_THREADS='1'),
@@ -148,13 +158,13 @@ class Engine:
                 records = parse_fasta(files[0])
                 if len(records) != 1: raise ValueError('Expected one sequence per search proposal.')
                 sequence = records[0][0]
-                if cfg['task'] == 'nanobody' and any(a != b for i, (a, b) in enumerate(zip(sequence, original[binder]), 1) if i not in mutable):
-                    raise ValueError('Sequence design changed the nanobody framework.')
             if len(sequence) != len(original[binder]) or set(sequence) - set('ACDEFGHIKLMNPQRSTVWY'):
                 raise ValueError('Designed sequence length or alphabet differs from the requested binder.')
+            if designer and cfg['task'] == 'nanobody' and any(a != b for i, (a, b) in enumerate(zip(sequence, original[binder]), 1) if i not in mutable):
+                raise ValueError('Sequence design changed the nanobody framework.')
             atomic(attempt / 'sequence.json', dict(sequence=sequence, parent_sha256=parent['structure_sha256']))
             seal(sequence_done, dict(sequence=sequence, parent_sha256=parent['structure_sha256']),
-                 [pdb, attempt / 'sequence.json'] + list(attempt.glob('parent.*')) + list((attempt / 'seqs').glob('*.fa')))
+                 [pdb, attempt / 'sequence.json'] + list(attempt.glob('parent.*')) + list((attempt / 'seqs').glob('*.fa')) + extra)
         inputs = unit / 'inputs'
         inputs.mkdir(exist_ok=True)
         msa = 'empty'
@@ -240,6 +250,7 @@ class Engine:
                       score_role='native_feedback' if self.cfg['search'] != 'native' else 'native_sequence_assessment',
                       prediction_and_audit_seconds=time.perf_counter()-started)
         from .contract import filter_verdict
+        if designer: record['sequence_model'] = designer
         record.update(filter_verdict(cfg, scores))
         if assembly is not None:
             record['assembly_audit']=assembly

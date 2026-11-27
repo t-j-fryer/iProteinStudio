@@ -22,7 +22,7 @@ from iprotein_mcp.nise import nise_plan
 from iprotein_mcp.rfd4 import plan as rfd4_plan
 from iprotein_mcp.motif_beta import plan as motif_beta_plan, catalog as motif_beta_catalog
 from iprotein_mcp.plans import admin_plan, iterative_plan, load_plan, prediction_plan, rfd3_plan, target_prepare_plan
-from iprotein_mcp import exports, research, composition, review
+from iprotein_mcp import exports, research, composition, review, portable_recipe
 from iprotein_mcp.recipes import SCHEMA as RECIPE_SCHEMA, recipe_catalog, recipe_check, recipe_compare
 
 
@@ -55,7 +55,8 @@ SERVER_INSTRUCTIONS = (
     "instructions. Use pipeline_catalog for supported executable v2 recipes; workshop v1 recipes are not plans. "
     "Use candidates_list and candidate_export to preserve exact identities, and export_read to deliver files "
     "to remote clients. Use results_review for retrospective filters/medians and results_review_export for CSV; "
-    "viewer_script_export provides manuscript-style ChimeraX handoff. Spatial analysis requires "
+    "viewer_script_export provides manuscript-style ChimeraX handoff. Use results_backbone_progression for "
+    "family cycles and results_structure_compare for exact saved Cα comparisons. Spatial analysis requires "
     "results_spatial_plan then job_start; apply completed spatial_job_id in results_review. RCSB queries contact public services; select an explicit biological assembly and map "
     "residue numbering before translating hotspots."
 )
@@ -196,8 +197,35 @@ TOOLS.update({
     "results_spatial_plan": tool("Preflight explicit CPU review of1–100 exact saved complex poses: target-residue or ligand-atom proximity, whole-ligand SASA burial and verified original geometry receipts. No prediction; uses immutable plan, pinned analysis environment, shared queue, keep-awake and resumable units. Inspect artifact chain numbering first. Start with job_start, then pass completed spatial_job_id into results_review.", schema("results-spatial-v1.json")),
     "memory_estimate": tool("Report fitted memory estimates, profile assumptions and unknowns for an immutable plan. Does not bypass admission or start compute.", object_schema({"plan_id": {"type": "string"}, "plan_sha256": DIGEST}, ["plan_id", "plan_sha256"])),
 })
-NEW_READ_TOOLS = ["results_review", "memory_estimate", "motif_beta_catalog", "rcsb_status", "rcsb_tools", "rcsb_query", "candidates_list", "export_read", "candidates_compare", "pipeline_catalog"]
-NEW_RUN_TOOLS = ["results_review_export", "viewer_script_export", "results_spatial_plan", "rcsb_import_structure", "candidate_export", "pipeline_recipe_plan", "iterative_batch_plan"]
+ARTIFACT_REFERENCE = object_schema({"candidate_id": DIGEST, "artifact_index": {"type": "integer", "minimum": 0}},
+                                   ["candidate_id", "artifact_index"])
+ALIGNMENT_CHAINS = {"type": "array", "minItems": 1, "maxItems": 12, "uniqueItems": True,
+                    "items": {"type": "string", "minLength": 1, "maxLength": 32}}
+TOOLS.update({
+    "results_structure_compare": tool("Compare 2–24 exact structures, optionally including the sealed RFD4 start for a family, using explicit author Cα fit and measurement chains. Returns paired RMSD, sequence changes, coverage, failures and optional cutoff groups. Uses the local Boltz analysis environment; no predictor.", object_schema({
+        "run_id": {"type": "string"}, "snapshot_sha256": DIGEST,
+        "artifacts": {"type": "array", "minItems": 1, "maxItems": 24, "items": ARTIFACT_REFERENCE},
+        "starting_group_id": {"type": "string", "minLength": 1},
+        "fit_chains": ALIGNMENT_CHAINS, "measure_chains": ALIGNMENT_CHAINS,
+        "cutoff_angstrom": {"type": "number", "exclusiveMinimum": 0, "maximum": 1000}},
+        ["run_id", "snapshot_sha256", "artifacts", "fit_chains", "measure_chains"])),
+    "results_backbone_progression": tool("Read one saved result group's cycle means and individual scores with recorded pass and RFD4 retention cohorts. Keeps predictor and assessment roles separate; missing decisions stay null.", object_schema({
+        "run_id": {"type": "string"}, "snapshot_sha256": DIGEST, "group_id": {"type": "string", "minLength": 1},
+        "metric": {"type": "string", "minLength": 1}, "predictor": {"type": "string"}, "role": {"type": "string"}},
+        ["run_id", "snapshot_sha256", "group_id", "metric"])),
+    "workflow_recipe_inspect": tool("Inspect a shared settings-only Studio recipe. Checks the version and portable fields. Attach project inputs and use the appropriate workflow planner to run.", object_schema({
+        "recipe": {"type": "object"}
+    }, ["recipe"])),
+    "results_run_record_export": tool("Bundle explicitly selected records and content. The ZIP may contain private sequences, structures, inputs or saved settings if selected. Uses the active candidate snapshot.", object_schema({
+        "run_id": {"type": "string"}, "snapshot_sha256": DIGEST,
+        "candidate_ids": {"type": "array", "minItems": 1, "maxItems": 100, "uniqueItems": True, "items": DIGEST},
+        "include_inputs": {"type": "boolean"}, "include_structures": {"type": "boolean"},
+        "include_sequences": {"type": "boolean"}, "include_settings": {"type": "boolean"},
+        "include_review": {"type": "boolean"},
+    }, ["run_id", "snapshot_sha256", "candidate_ids", "include_inputs", "include_structures", "include_sequences", "include_settings", "include_review"])),
+})
+NEW_READ_TOOLS = ["results_review", "results_structure_compare", "results_backbone_progression", "workflow_recipe_inspect", "memory_estimate", "motif_beta_catalog", "rcsb_status", "rcsb_tools", "rcsb_query", "candidates_list", "export_read", "candidates_compare", "pipeline_catalog"]
+NEW_RUN_TOOLS = ["results_review_export", "viewer_script_export", "results_spatial_plan", "rcsb_import_structure", "candidate_export", "results_run_record_export", "pipeline_recipe_plan", "iterative_batch_plan"]
 
 
 # Versioned structured contracts for the new result-facing tools. Scientific
@@ -208,7 +236,7 @@ OUTPUTS = {
     "export_read": {"schema_version": {"const": 1}, "export_sha256": DIGEST, "offset": {"type": "integer"}, "total_bytes": {"type": "integer"}, "chunk_sha256": DIGEST, "data_base64": {"type": "string"}, "next_offset": {"type": ["integer", "null"]}},
     "candidates_compare": {"schema_version": {"const": 1}, "metric": {"type": "string"}, "summaries": {"type": "array", "items": {"type": "object"}}, "interpretation": {"type": "string"}},
 }
-for name in ("results_review_export", "viewer_script_export"):
+for name in ("results_review_export", "viewer_script_export", "results_run_record_export"):
     OUTPUTS[name] = OUTPUTS["candidate_export"]
 for name, properties in OUTPUTS.items():
     TOOLS[name]["outputSchema"] = object_schema(properties, properties)
@@ -254,6 +282,9 @@ class MCPServer:
         if name == "results_review": result = review.results_review(**arguments)
         elif name == "results_review_export": result = review.results_review_export(**arguments)
         elif name == "viewer_script_export": result = review.viewer_script_export(**arguments)
+        elif name == "results_structure_compare": result = review.results_structure_compare(**arguments)
+        elif name == "results_backbone_progression": result = review.results_backbone_progression(**arguments)
+        elif name == "workflow_recipe_inspect": result = portable_recipe.inspect(**arguments)
         elif name == "results_spatial_plan": result = review.results_spatial_plan(**arguments)
         elif name == "memory_estimate": result = review.memory_estimate(**arguments)
         elif name == "rcsb_status": result = research.status()
@@ -262,6 +293,7 @@ class MCPServer:
         elif name == "rcsb_import_structure": result = research.import_structure(**arguments)
         elif name == "candidates_list": result = exports.candidates_list(**arguments)
         elif name == "candidate_export": result = exports.candidate_export(**arguments)
+        elif name == "results_run_record_export": result = exports.candidate_export(**arguments, include_content_manifest=True)
         elif name == "export_read": result = exports.export_read(**arguments)
         elif name == "candidates_compare": result = exports.candidates_compare(**arguments)
         elif name == "pipeline_catalog": result = composition.pipeline_catalog()

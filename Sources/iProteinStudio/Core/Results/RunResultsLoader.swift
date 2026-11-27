@@ -12,9 +12,11 @@ enum RunResultsLoader {
         let smallMolecule = isSmallMoleculeDesign(root: root, workflow: workflow)
         let settings = jsonObject(at: root.appendingPathComponent("rfd4_config.json"))?["settings"] as? [String: Any] ?? [:]
         let recordedChain = workflow == .rfd4 ? settings["binder_chain"] as? String : nil
+        let targetChains = workflow == .rfd4 ? settings["target_chain"] as? String : nil
         return rawLoad(root: root, workflow: workflow).map {
             var item = LigandGeometryResult.apply($0, required: required)
             if let recordedChain, !recordedChain.isEmpty { item.recordedDesignChains = [recordedChain] }
+            if let targetChains { item.recordedTargetChains = targetChains.split { $0 == "," || $0.isWhitespace }.map(String.init) }
             item.coordinateStamp = ResultFileStamp.read(item.structureURL)
             item.smallMoleculeDesign = item.smallMoleculeDesign || smallMolecule
             return item
@@ -74,7 +76,13 @@ enum RunResultsLoader {
                 }
             }
         }
-        return children + rows.compactMap { row in
+        let decisions = rfd4Decisions(root: root)
+        let descendantFamilies = Set(rows.compactMap { row in
+            row["parent_id"] == nil ? nil : row["family"] as? String
+        })
+        let starts = rfd4Starts(root: root, binderChain: settings["binder_chain"] as? String, families: descendantFamilies)
+        let startIDs = Set(starts.map(\.groupID))
+        return children + starts + rows.compactMap { row in
             guard let path = row["structure"] as? String, let id = row["id"] as? String else { return nil }
             let structure = URL(fileURLWithPath: path).standardizedFileURL.resolvingSymlinksInPath()
             guard structure.path.hasPrefix(root.standardizedFileURL.resolvingSymlinksInPath().path + "/"),
@@ -111,7 +119,9 @@ enum RunResultsLoader {
             }
             let parent = row["parent_id"] as? String
             let family = row["family"] as? String ?? id
-            return StudioResultItem(id: "rfd4|" + id, title: id,
+            let cycle = (row["cycle"] as? NSNumber)?.intValue
+            if parent == nil && cycle == nil && id == family && startIDs.contains(family) { return nil }
+            var item = StudioResultItem(id: "rfd4|" + id, title: id,
                 subtitle: assessmentMode.map { $0.capitalized + " · untemplated motif assessment · all requested hit gates" } ?? (parent.map { "Parent: " + $0 + " · selection: " + (row["selection_metric"] as? String ?? "design feedback") } ?? "RFD4 joint sequence/structure generation"),
                 structureURL: structure, sequence: sequence,
                 metrics: metrics, confidenceURL: confidence,
@@ -121,8 +131,85 @@ enum RunResultsLoader {
                 motifMapping: row["motif_mapping"] as? [String: String] ?? [:],
                 groupID: family, groupTitle: family, variantID: assessmentMode == nil ? id : parent, variantTitle: assessmentMode == nil ? id : parent,
                 artifactRole: assessmentMode == "apo" ? .binderAlone : assessmentMode == "holo" ? .complexReprediction : parent == nil ? .generatedBackbone : .designedComplex,
-                cycle: (row["cycle"] as? NSNumber)?.intValue)
+                cycle: cycle)
+            if assessmentMode == nil, let cycle {
+                item.retainedForSearch = decisions[family]?[cycle]?[id]
+            }
+            item.parentVariantID = parent
+            item.selectionMetricKey = row["selection_metric"] as? String ?? settings["selection_metric"] as? String
+            return item
         }
+    }
+
+    private static func rfd4Starts(root: URL, binderChain: String?, families: Set<String>) -> [StudioResultItem] {
+        let root = root.resolvingSymlinksInPath()
+        let generated = root.appendingPathComponent("generated.json")
+        let sealURL = root.appendingPathComponent("generation_completed.json")
+        func digest(_ data: Data) -> String {
+            SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+        }
+        guard !families.isEmpty, let binderChain,
+              generated.resolvingSymlinksInPath() == generated,
+              sealURL.resolvingSymlinksInPath() == sealURL,
+              let seal = jsonObject(at: sealURL)?["files"] as? [String: String],
+              let manifest = try? Data(contentsOf: generated),
+              seal[generated.path] == digest(manifest),
+              let rows = try? JSONSerialization.jsonObject(with: manifest) as? [[String: Any]] else { return [] }
+        let components = root.pathComponents
+        let store = components.lastIndex(of: "projects").map {
+            URL(fileURLWithPath: NSString.path(withComponents: Array(components.prefix($0))))
+                .appendingPathComponent("objects/agent/sha256")
+        }
+        return rows.compactMap { row in
+            guard let family = row["family"] as? String, families.contains(family),
+                  family.range(of: "^[A-Za-z0-9_-]+$", options: .regularExpression) != nil,
+                  let path = row["structure"] as? String,
+                  let expected = row["structure_sha256"] as? String,
+                  expected.range(of: "^[a-f0-9]{64}$", options: .regularExpression) != nil else { return nil }
+            let url = URL(fileURLWithPath: path).resolvingSymlinksInPath()
+            let inside = url.path.hasPrefix(root.path + "/")
+            guard inside || url.deletingLastPathComponent().path == store?.appendingPathComponent(expected).path else { return nil }
+            var coordinateHash = seal[url.path]
+            if coordinateHash == nil && inside {
+                let receipt = root.appendingPathComponent("generation/\(family)/completed.json")
+                if receipt.resolvingSymlinksInPath() == receipt,
+                   let data = try? Data(contentsOf: receipt), seal[receipt.path] == digest(data),
+                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                   let files = json["files"] as? [String: String] { coordinateHash = files[url.path] }
+            }
+            guard coordinateHash == expected, ["pdb", "cif", "mmcif"].contains(url.pathExtension.lowercased()),
+                  let data = try? Data(contentsOf: url), digest(data) == expected else { return nil }
+            let sequence = (row["sequences"] as? [String: String])?[binderChain]
+            return StudioResultItem(id: "rfd4|start|" + family, title: "Starting backbone · " + family,
+                                    subtitle: "Original RFD4 coordinates", structureURL: url, sequence: sequence,
+                                    metrics: [], confidenceURL: nil, stage: .startingStructure, scoreSource: "RFD4",
+                                    groupID: family, groupTitle: family, artifactRole: .startingStructure, cycle: 0)
+        }
+    }
+
+    private static func rfd4Decisions(root: URL) -> [String: [Int: [String: Bool]]] {
+        let directory = root.standardizedFileURL.resolvingSymlinksInPath().appendingPathComponent("decisions")
+        let linkKeys: Set<URLResourceKey> = [.isSymbolicLinkKey]
+        func isRegularPath(_ url: URL) -> Bool { (try? url.resourceValues(forKeys: linkKeys).isSymbolicLink) == false }
+        guard isRegularPath(directory) else { return [:] }
+        let families = (try? fm.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+        var result: [String: [Int: [String: Bool]]] = [:]
+        for family in families where isRegularPath(family) {
+            let files = (try? fm.contentsOfDirectory(at: family, includingPropertiesForKeys: nil)) ?? []
+            for file in files where file.pathExtension == "json" && isRegularPath(file) {
+                guard let row = jsonObject(at: file),
+                      let id = row["family"] as? String, id == family.lastPathComponent,
+                      let cycle = row["cycle"] as? Int, cycle >= 1,
+                      file.lastPathComponent == String(format: "cycle_%03d.json", cycle),
+                      let proposals = row["candidates"] as? [String], !proposals.isEmpty,
+                      let selected = row["selected"] as? [String],
+                      Set(proposals).count == proposals.count,
+                      Set(selected).count == selected.count, Set(selected).isSubset(of: Set(proposals)) else { continue }
+                let retained = Set(selected)
+                result[id, default: [:]][cycle] = Dictionary(uniqueKeysWithValues: proposals.map { ($0, retained.contains($0)) })
+            }
+        }
+        return result
     }
 
     /// Native writers publish only after their coordinate and confidence files close.
@@ -236,6 +323,8 @@ enum RunResultsLoader {
                 value.frameworkID = child.frameworkID; value.frameworkName = child.frameworkName
                 value.campaignID = child.id; value.designEngine = child.engine
                 value.designHitThreshold = iterativeHitThreshold(root: child.root)
+                value.retainedForSearch = item.retainedForSearch
+                value.passedSearchChecks = item.passedSearchChecks
                 return value
             }
         }

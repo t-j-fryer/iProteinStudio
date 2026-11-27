@@ -39,10 +39,11 @@ struct StructureTrajectoryFrame: Identifiable, Hashable {
 /// before exposing py2Dmol's scrubber, playback and speed controls.
 struct StructureTrajectoryViewer: View {
     let frames: [StructureTrajectoryFrame]
+    var alignmentChains: [String]? = nil
 
     var body: some View {
         Py2DmolViewer(structurePath: nil, trajectoryFrames: frames,
-                      selection: nil, showsControls: true)
+                      selection: nil, showsControls: true, alignmentChains: alignmentChains)
     }
 }
 
@@ -54,6 +55,9 @@ struct Py2DmolViewer: NSViewRepresentable {
     var selection: Binding<[String]>?
     var showsControls: Bool
     var pocketGeometryPayload: String? = nil
+    var alignmentChains: [String]? = nil
+    var spatialPicking: String? = nil
+    var onSpatialPicks: (([[String]]) -> Void)? = nil
 
     func makeCoordinator() -> Coordinator {
         Coordinator(selection: selection)
@@ -64,6 +68,7 @@ struct Py2DmolViewer: NSViewRepresentable {
         config.userContentController.add(context.coordinator, name: "hotspots")
         config.userContentController.add(context.coordinator, name: "viewerStatus")
         config.userContentController.add(context.coordinator, name: "pocketPNG")
+        config.userContentController.add(context.coordinator, name: "spatialPicks")
         let web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = context.coordinator
         web.setValue(false, forKey: "drawsBackground")
@@ -78,9 +83,11 @@ struct Py2DmolViewer: NSViewRepresentable {
     func updateNSView(_ web: WKWebView, context: Context) {
         web.evaluateJavaScript("window.studioSetReducedMotion && studioSetReducedMotion(\(reduceMotion ? "true" : "false"))", completionHandler: nil)
         context.coordinator.selection = selection
+        context.coordinator.spatialPicking = spatialPicking
+        context.coordinator.onSpatialPicks = onSpatialPicks
         context.coordinator.apply(structurePath: structurePath,
                                   trajectoryFrames: trajectoryFrames,
-                                  showsControls: showsControls, pocketGeometryPayload: pocketGeometryPayload)
+                                  showsControls: showsControls, pocketGeometryPayload: pocketGeometryPayload, alignmentChains: alignmentChains)
     }
 
     static func dismantleNSView(_ web: WKWebView, coordinator: Coordinator) {
@@ -89,12 +96,15 @@ struct Py2DmolViewer: NSViewRepresentable {
         web.configuration.userContentController.removeScriptMessageHandler(forName: "hotspots")
         web.configuration.userContentController.removeScriptMessageHandler(forName: "viewerStatus")
         web.configuration.userContentController.removeScriptMessageHandler(forName: "pocketPNG")
+        web.configuration.userContentController.removeScriptMessageHandler(forName: "spatialPicks")
         // Tear down canvases/animation loops instead of retaining a hidden scene.
         web.loadHTMLString("", baseURL: nil)
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         var selection: Binding<[String]>?
+        var spatialPicking: String?
+        var onSpatialPicks: (([[String]]) -> Void)?
         weak var web: WKWebView?
         private var ready = false
         private var loadedIdentity: String?
@@ -103,6 +113,7 @@ struct Py2DmolViewer: NSViewRepresentable {
         private var pendingControls = true
         private var lastPushed = Set<String>()
         private var pendingGeometry: String?
+        private var pendingAlignmentChains: [String]?
         private var lastGeometry: String?
 
         init(selection: Binding<[String]>?) {
@@ -112,21 +123,24 @@ struct Py2DmolViewer: NSViewRepresentable {
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             ready = true
             apply(structurePath: pendingPath, trajectoryFrames: pendingTrajectory,
-                  showsControls: pendingControls, pocketGeometryPayload: pendingGeometry, force: true)
+                  showsControls: pendingControls, pocketGeometryPayload: pendingGeometry,
+                  alignmentChains: pendingAlignmentChains, force: true)
         }
 
         func apply(structurePath: String?,
                    trajectoryFrames: [StructureTrajectoryFrame] = [],
-                   showsControls: Bool, pocketGeometryPayload: String? = nil, force: Bool = false) {
+                   showsControls: Bool, pocketGeometryPayload: String? = nil,
+                   alignmentChains: [String]? = nil, force: Bool = false) {
             pendingPath = structurePath
             pendingTrajectory = trajectoryFrames
             pendingControls = showsControls
             pendingGeometry = pocketGeometryPayload
+            pendingAlignmentChains = alignmentChains
             guard ready, let web else { return }
 
             let trajectoryIdentity = trajectoryFrames.map {
                 "\($0.id)|\($0.structurePath)"
-            }.joined(separator: "||")
+            }.joined(separator: "||") + "|fit:" + (alignmentChains?.joined(separator: ",") ?? "")
             if trajectoryFrames.count > 1,
                force || trajectoryIdentity != loadedIdentity {
                 let payload: [[String: String]] = trajectoryFrames.compactMap { frame in
@@ -143,8 +157,10 @@ struct Py2DmolViewer: NSViewRepresentable {
                    let json = String(data: data, encoding: .utf8) {
                     loadedIdentity = trajectoryIdentity
                     lastPushed = []
+                    let fitJSON = alignmentChains.flatMap { try? JSONEncoder().encode($0) }
+                        .flatMap { String(data: $0, encoding: .utf8) } ?? "null"
                     let script = "studioLoadTrajectoryB64(\(json),"
-                        + "\(showsControls ? "true" : "false"))"
+                        + "\(showsControls ? "true" : "false"),\(fitJSON))"
                     web.evaluateJavaScript(script, completionHandler: nil)
                 }
             } else if let path = structurePath,
@@ -159,6 +175,9 @@ struct Py2DmolViewer: NSViewRepresentable {
                     + "\(Self.js(name)),\(selection == nil ? "false" : "true"),"
                     + "\(showsControls ? "true" : "false"))"
                 web.evaluateJavaScript(script, completionHandler: nil)
+                if let spatialPicking {
+                    web.evaluateJavaScript("studioSetSpatialPicking(\(Self.js(spatialPicking)))", completionHandler: nil)
+                }
             }
 
             if force || lastGeometry != pocketGeometryPayload {
@@ -194,6 +213,12 @@ struct Py2DmolViewer: NSViewRepresentable {
             }
             if message.name == "viewerStatus" {
                 if let text = message.body as? String { print("py2Dmol: \(text)") }
+                return
+            }
+            if message.name == "spatialPicks", let text = message.body as? String,
+               text.utf8.count < 200_000, let data = text.data(using: .utf8),
+               let values = try? JSONDecoder().decode([[String]].self, from: data) {
+                DispatchQueue.main.async { self.onSpatialPicks?(values) }
                 return
             }
             guard message.name == "hotspots", let selection,

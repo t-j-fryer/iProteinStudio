@@ -3,6 +3,21 @@ import Foundation
 @main struct RFD4ConfigurationHarness {
     static func main() throws {
         precondition(RFD4Request().optimized_kernels)
+        let starts = ["start-1.pdb", "start-2.cif"]
+        var beam = RFD4Request.searchFromStructures(task: .protein, policy: .beam, paths: starts)!
+        precondition(beam.starting_structures == starts && beam.count == 2 && beam.search == .beam)
+        precondition(!beam.native_search && beam.source.isEmpty)
+        precondition(!beam.validationIssues.isEmpty, "An explicit target MSA policy is required")
+        beam.target_msa = "empty"
+        precondition(beam.validationIssues.isEmpty)
+        var ligandSearch = RFD4Request.searchFromStructures(task: .ligand, policy: .greedy, paths: starts)!
+        precondition(ligandSearch.predictor == "boltz" && ligandSearch.sequence_model == "lasermpnn")
+        precondition(!ligandSearch.validationIssues.isEmpty, "The ligand chemical state must be supplied explicitly")
+        ligandSearch.ligand_smiles = "CCO"
+        precondition(ligandSearch.validationIssues.isEmpty)
+        precondition(RFD4Request.searchFromStructures(task: .motif, policy: .beam, paths: starts) == nil)
+        precondition(RFD4Request.searchFromStructures(task: .protein, policy: .beam, paths: [starts[0], starts[0]]) == nil)
+        precondition(RFD4Request.searchFromStructures(task: .protein, policy: .greedy, paths: []) == nil)
         var motifRequest = RFD4Request(); motifRequest.task = .motif; motifRequest.source = "motif.pdb"
         var motif = RFD4Motif(); motif.residues = [.init(chain: "A", residue: 10, atoms: ["N", "CA", "C", "O"])]
         motifRequest.motif = motif; precondition(motifRequest.validationIssues.isEmpty)
@@ -19,6 +34,11 @@ import Foundation
         precondition(motifRequest.validationIssues.isEmpty && motifRequest.predictions == 2)
         let assessmentCopy = try JSONDecoder().decode(RFD4Request.self, from: JSONEncoder().encode(motifRequest))
         precondition(assessmentCopy == motifRequest)
+        var withoutPartner = motifRequest
+        withoutPartner.motif_assessment?.placement_rmsd_max = 2
+        withoutPartner.applyGuidedMotif(motif, ligandSMILES: nil)
+        precondition(withoutPartner.motif_assessment?.apo == true && withoutPartner.motif_assessment?.holo == false)
+        precondition(withoutPartner.motif_assessment?.placement_rmsd_max == nil)
         motifRequest.motif_assessment = nil
         motifRequest.motif?.fix_sequence = false; motifRequest.motif?.residues[0].atoms = ["CB"]
         precondition(!motifRequest.validationIssues.isEmpty)
@@ -55,6 +75,18 @@ import Foundation
         ligand.assess_native = true; ligand.selection_metric = "ligand_plddt"
         precondition(ligand.validationIssues.isEmpty)
         ligand.selection_metric = "pbind"; precondition(!ligand.validationIssues.isEmpty)
+        ligand.selection_metric = "ligand_plddt"; ligand.assess_native = false
+        ligand.search = .beam; ligand.sequence_model = "ligandmpnn"; ligand.omit_amino_acids = "CM"
+        precondition(ligand.availableSequenceDesigners.map(\.id) == ["lasermpnn", "ligandmpnn"])
+        precondition(ligand.validationIssues.isEmpty)
+        ligand.sequence_model = "lasermpnn"; precondition(!ligand.validationIssues.isEmpty)
+        ligand.omit_amino_acids = "C"; precondition(ligand.validationIssues.isEmpty)
+        ligand.sequence_model = "antifold"; precondition(!ligand.validationIssues.isEmpty)
+        multi.count = 3; multi.search = .iterative; multi.sequence_model = "antifold"
+        precondition(multi.availableSequenceDesigners.map(\.id) == ["abmpnn", "antifold"])
+        multi.cdr_ranges = "CDR1:26-35 CDR2:51-58 CDR3:97-110"
+        multi.target_msa = "empty"; multi.scaffold_msa = "auto"
+        precondition(multi.validationIssues.isEmpty)
         print("PASS RFD4 length allocation, validation, frozen settings and backward decoding")
     }
 }

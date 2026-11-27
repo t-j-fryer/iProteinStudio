@@ -207,6 +207,99 @@
     };
   }
 
+  function explicitPositions(frame, selectedChains) {
+    const positions = new Map();
+    const covered = new Set();
+    for (let i = 0; i < frame.coords.length; i++) {
+      const chain = String(frame.chains?.[i] ?? "");
+      if (frame.position_types?.[i] !== "P" || !selectedChains.includes(chain)) continue;
+      const residue = frame.residue_numbers?.[i];
+      if (residue == null || residue === "") throw new Error("A selected residue has no author number.");
+      const key = JSON.stringify([chain, residue]);
+      if (positions.has(key)) throw new Error("A selected Cα residue ID occurs more than once.");
+      const coordinate = frame.coords[i];
+      if (coordinate.length !== 3 || !coordinate.every(Number.isFinite)) throw new Error("Nonfinite coordinate.");
+      positions.set(key, i);
+      covered.add(chain);
+    }
+    if (positions.size < 3 || selectedChains.some(chain => !covered.has(chain))) {
+      throw new Error("Each selected chain must exist and the fit requires at least three Cα atoms.");
+    }
+    return positions;
+  }
+
+  function pairedPositions(reference, mobile, chains) {
+    const fixed = explicitPositions(reference, chains);
+    const moving = explicitPositions(mobile, chains);
+    if (fixed.size !== moving.size || [...fixed.keys()].some(key => !moving.has(key))) {
+      throw new Error("Selected chains need identical author Cα residue IDs in both structures.");
+    }
+    return {
+      reference: [...fixed.values()].map(index => reference.coords[index]),
+      fixedIndices: [...fixed.values()],
+      mobile: [...fixed.keys()].map(key => moving.get(key))
+    };
+  }
+
+  function noncollinear(points) {
+    const origin = points[0];
+    const vectors = points.slice(1).map(point => point.map((coordinate, axis) => coordinate - origin[axis]));
+    const norm = vector => Math.hypot(...vector);
+    const direction = vectors.find(vector => norm(vector) > 1e-5);
+    return direction && vectors.some(([x, y, z]) => norm([
+      direction[1] * z - direction[2] * y,
+      direction[2] * x - direction[0] * z,
+      direction[0] * y - direction[1] * x
+    ]) > 1e-5);
+  }
+
+  function fittedPair(reference, mobile, alignmentChains, measurementChains, fitWholeStructure = false) {
+    const fit = pairedPositions(reference, mobile, alignmentChains);
+    const measure = pairedPositions(reference, mobile, measurementChains);
+    const moving = fit.mobile.map(index => mobile.coords[index]);
+    if (!noncollinear(fit.reference) || !noncollinear(moving)) {
+      throw new Error("The reference atoms are collinear. Choose a chain with a defined three-dimensional fit.");
+    }
+    const fitted = rigidlyAlignCoordinates(fitWholeStructure ? mobile.coords : measure.mobile.map(index => mobile.coords[index]), moving, fit.reference);
+    const adjusted = fitWholeStructure ? measure.mobile.map(index => fitted[index]) : fitted;
+    const squared = measure.reference.reduce((sum, point, index) =>
+      sum + point.reduce((total, coordinate, axis) => total + (coordinate - adjusted[index][axis]) ** 2, 0), 0);
+    const standard = new Set("ALA ARG ASN ASP CYS GLU GLN GLY HIS ILE LEU LYS MET PHE PRO SER THR TRP TYR VAL".split(" "));
+    const referenceNames = measure.fixedIndices.map(i => reference.position_names?.[i]?.toUpperCase());
+    const mobileNames = measure.mobile.map(i => mobile.position_names?.[i]?.toUpperCase());
+    const substitutions = referenceNames.every(name => standard.has(name)) && mobileNames.every(name => standard.has(name))
+      ? referenceNames.reduce((count, name, i) => count + Number(name !== mobileNames[i]), 0) : null;
+    return {fitted, rmsd: Math.sqrt(squared / measure.reference.length), residues: measure.reference.length, substitutions};
+  }
+
+  window.studioCompareBackbones = function (payloads, alignmentChains, measurementChains) {
+    if (payloads.length < 2 || payloads.length > 24) throw new Error("Select 2–24 structures.");
+    const issues = [];
+    const frames = payloads.map((payload, index) => {
+      try {
+        const parsed = parsedFrames(payload);
+        if (parsed.length !== 1) throw new Error("A single coordinate model is required.");
+        return parsed[0];
+      } catch (error) {
+        issues.push(payload.name + ": " + String(error.message || error));
+        return null;
+      }
+    });
+    const distances = [];
+    for (let i = 0; i < frames.length; i++) {
+      for (let j = i + 1; j < frames.length; j++) {
+        if (!frames[i] || !frames[j]) continue;
+        try {
+          const {rmsd, residues, substitutions} = fittedPair(frames[i], frames[j], alignmentChains, measurementChains);
+          distances.push({i, j, rmsd, residues, substitutions});
+        } catch (error) {
+          issues.push(payloads[i].name + " / " + payloads[j].name + ": " + String(error.message || error));
+        }
+      }
+    }
+    return JSON.stringify({distances, issues});
+  };
+
   function syncTrajectoryCounter() {
     if (!trajectoryLabels.length || !frameSlider || !frameCounter) return;
     const index = Math.max(0, Math.min(trajectoryLabels.length - 1,
@@ -230,6 +323,7 @@
       if (!renderer) throw new Error("py2Dmol did not initialise.");
       report("");
       trajectoryLabels = [];
+      root.classList.remove("studio-explicit-fit");
       root.classList.toggle("studio-compact", !controls);
       const text = decodeBase64(encoded);
       const isCIF = String(format).toLowerCase() !== "pdb";
@@ -262,7 +356,7 @@
     }
   };
 
-  window.studioLoadTrajectoryB64 = function (payloads, controls) {
+  window.studioLoadTrajectoryB64 = function (payloads, controls, alignmentChains) {
     try {
       if (!renderer) throw new Error("py2Dmol did not initialise.");
       if (!Array.isArray(payloads) || payloads.length < 2) {
@@ -270,29 +364,41 @@
       }
       report("");
       root.classList.toggle("studio-compact", !controls);
+      root.classList.toggle("studio-explicit-fit", Boolean(alignmentChains));
       const frames = payloads.map((payload, index) => {
         const candidates = parsedFrames(payload);
         if (!candidates.length) throw new Error(`${payload.name || `Frame ${index + 1}`} has no readable coordinates.`);
+        if (alignmentChains && candidates.length !== 1) throw new Error("Comparison requires one coordinate model per structure.");
         return candidates[0];
       });
-      const referenceTarget = targetCoordinateMap(frames[0]);
-      if (referenceTarget.size < 3) {
-        throw new Error("Cycle 0 has fewer than three target Cα atoms on chains B onward; trajectory alignment was refused.");
-      }
       let maximumTargetDeviation = 0;
       let maximumTargetRMSD = 0;
       let alignmentImproved = true;
-      for (let index = 1; index < frames.length; index++) {
-        const fit = alignFrameTargetToReference(frames[index], referenceTarget,
-          payloads[index].name || `Frame ${index + 1}`);
-        maximumTargetDeviation = Math.max(maximumTargetDeviation, fit.maximum);
-        maximumTargetRMSD = Math.max(maximumTargetRMSD, fit.afterRMSD);
-        alignmentImproved = alignmentImproved && fit.afterRMSD <= fit.beforeRMSD + 1e-9;
+      let targetPositions;
+      if (alignmentChains) {
+        if (frames.length !== 2 || !alignmentChains.length) throw new Error("Choose reference chains for two structures.");
+        const fit = fittedPair(frames[0], frames[1], alignmentChains, alignmentChains, true);
+        frames[1].coords = fit.fitted;
+        maximumTargetRMSD = fit.rmsd;
+        targetPositions = fit.residues;
+      } else {
+        const referenceTarget = targetCoordinateMap(frames[0]);
+        targetPositions = referenceTarget.size;
+        if (targetPositions < 3) {
+          throw new Error("Cycle 0 has fewer than three target Cα atoms on chains B onward; trajectory alignment was refused.");
+        }
+        for (let index = 1; index < frames.length; index++) {
+          const fit = alignFrameTargetToReference(frames[index], referenceTarget,
+            payloads[index].name || `Frame ${index + 1}`);
+          maximumTargetDeviation = Math.max(maximumTargetDeviation, fit.maximum);
+          maximumTargetRMSD = Math.max(maximumTargetRMSD, fit.afterRMSD);
+          alignmentImproved = alignmentImproved && fit.afterRMSD <= fit.beforeRMSD + 1e-9;
+        }
       }
 
       suppressSelectionMessage = true;
       clearRenderer();
-      const objectName = "Protein Hunter trajectory";
+      const objectName = alignmentChains ? "Structure comparison" : "Protein Hunter trajectory";
       renderer.addObject(objectName);
       for (const frame of frames) renderer.addFrame(frame, objectName);
       renderer.selectionEnabled = false;
@@ -303,7 +409,7 @@
       trajectoryLabels = payloads.map((payload, index) => payload.name || `Frame ${index + 1}`);
       queueMicrotask(syncTrajectoryCounter);
       suppressSelectionMessage = false;
-      return {ok:true, frames:frames.length, targetPositions:referenceTarget.size,
+      return {ok:true, frames:frames.length, targetPositions,
         maximumTargetDeviation:maximumTargetDeviation,
         maximumTargetRMSD:maximumTargetRMSD, alignmentImproved:alignmentImproved};
     } catch (error) {

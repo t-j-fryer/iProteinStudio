@@ -9,9 +9,18 @@ struct RunResultsWindowRequest: Codable, Hashable {
     let title: String
 
     init(root: URL, workflow: StudioWorkflow, title: String? = nil) {
-        self.rootPath = root.path
+        self.rootPath = root.standardizedFileURL.path
         self.workflow = workflow
         self.title = title ?? "\(workflow.label) results"
+    }
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.rootPath == rhs.rootPath && lhs.workflow == rhs.workflow
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(rootPath)
+        hasher.combine(workflow)
     }
 
     var root: URL { URL(fileURLWithPath: rootPath, isDirectory: true) }
@@ -118,6 +127,13 @@ struct StudioResultItem: Identifiable, Hashable {
     var recordedDesignChains: [String] = []
     var coordinateStamp: String? = nil
     var cycle: Int? = nil
+    /// Explicit next-generation decision. Nil covers open cycles and artifacts
+    /// from writers that did not record a search decision.
+    var retainedForSearch: Bool? = nil
+    var passedSearchChecks: Bool? = nil
+    var parentVariantID: String? = nil
+    var selectionMetricKey: String? = nil
+    var recordedTargetChains: [String] = []
     var smallMoleculeDesign = false
 
     init(id: String, title: String, subtitle: String, structureURL: URL,

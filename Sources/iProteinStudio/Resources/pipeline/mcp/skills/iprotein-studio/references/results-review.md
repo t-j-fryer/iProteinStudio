@@ -1,4 +1,4 @@
-# Retrospective results and viewer exports (bridge61)
+# Retrospective results and viewer exports
 
 Read `results_overview` first. `results_review` selects saved hits or applies
 custom AND metric rules, sorting and per-family caps without rewriting original
@@ -14,6 +14,44 @@ first page. Changed snapshots require restarting the review. `results_review_exp
 exports every match (not just a page) as sequence/score CSV plus review JSON in a
 ZIP. Recorded missing sequences stay blank. Use `export_read`, verify chunk and
 whole-archive hashes, then deliver the actual file to the user.
+
+For bridge63, use `workflow_recipe_inspect` to read settings-only workflow
+recipes exported by a Design button. Attach the actual inputs to the
+appropriate scientific planner and review fresh settings. The recipe contains
+no run authorization and uses a different schema from `pipeline_recipe_plan`.
+For a selected set of saved candidates, `results_run_record_export` requires
+explicit choices for captured inputs, coordinate structures, sequences,
+settings and review decisions. Select these according to the intended recipient.
+Settings and coordinates may contain sequence or target information. Retrieve
+the file using `export_read` and check the manifest for missing captured files.
+
+## Backbone progression, alignment and diversity
+
+- In the app, open **Run Results → Hits**, group by **Backbones**, and select a
+  family row for its cycle chart. Expand its disclosure arrow to inspect the
+  individual designs. Flag at least two designs to access **Compare & Diversity**.
+- In MCP, get `run_id`, `snapshot_sha256`, `group_id`, candidate IDs and artifact
+  indices from `candidates_list`. Call `results_backbone_progression` with the
+  group and chosen metric. It separates predictor, assessment role and context.
+  Per-cycle means include all scored children in that scope. Report passed and
+  retained counts with their recorded denominators. A missing verdict or decision
+  is unknown. An entry in `generated_starts` identifies a sealed RFD4 start.
+- Call `results_structure_compare` for 2–24 structures. Supply exact
+  `artifacts` references and explicit author `fit_chains` and `measure_chains`.
+  Use `starting_group_id` to insert the original sealed start at index 0 and
+  choose only children from that family. If the start is unavailable, report
+  the missing reference and avoid substituting the first refold.
+- Use the binder chain for both fit and measurement to compare binder
+  conformation. Fit on the target and measure the binder for target-relative
+  pose change. Verify author chain IDs for each result. Fit and measurement
+  require identical Cα residue IDs, including insertion codes, with at least
+  three matched positions. Sequence identity is measured at those same positions.
+  Diverging lengths or numbering need an explicit correspondence outside this tool.
+- Compare like predictors, assessment roles and assembly contexts unless the
+  user wants a cross-method comparison. Report individual coverage and issues.
+  A cutoff groups compatible poses in input order, requiring every pair
+  within a group to meet the cutoff. Report excluded indices and failed pairs.
+  Use the same fit and measurement chains and cutoff across cohorts.
 
 For contacts/burial, choose exact IDs from `candidates_list` and inspect the exact
 coordinate artifact's author chain/residue or ligand atom names with

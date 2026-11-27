@@ -21,8 +21,9 @@ loading the model. Missing files, unsupported requests and failed audits stop
 the run. The released sampling schedule is preserved.
 
 Protein, nanobody and small-molecule inputs can use fixed-backbone sampling, iterative refinement,
-greedy search or beam search. SolubleMPNN is the protein-binder default; AbMPNN
-redesigns only the specified nanobody CDRs. The predictor menu groups ESMFold2
+greedy search or beam search. SolubleMPNN is the protein-binder default.
+For nanobodies, AbMPNN and AntiFold redesign only the specified CDRs. For
+small-molecule binders, choose LASErMPNN or LigandMPNN. The predictor menu groups ESMFold2
 Full/Fast/600M, Boltz-2, IntelliFold Flash/Full, Protenix v2/Mini/Constraint and
 OpenFold-3 by family. These reuse the existing resident adapters and require their
 own installed checkpoint; an absent engine is never substituted. Each proposal
@@ -48,7 +49,7 @@ completion and saved-artifact integrity checks remain enabled.
 
 This integration does not promote retrospective adaptive-depth allocation,
 multi-cycle inverse-fold/refold experiments, or unqualified conditioning profiles
-to defaults. Those remain research work. Ligand sequence proposals reuse NISE's LASErMPNN sampler and Boltz oracle, with P(bind) + ligand pLDDT/100 selection. NISE remains available as its own method. RFdiffusion3 DNA/RNA generation remains out of scope.
+to defaults. Those remain research work. Ligand sequence proposals can use NISE's LASErMPNN sampler or LigandMPNN. Boltz selection defaults to P(bind) + ligand pLDDT/100. NISE remains available as its own method. RFdiffusion3 DNA/RNA generation remains out of scope.
 
 Full CDR-only X-token starts are in **Protein Hunter → Nanobody**, not the RFD4
 generator. See [ESMFold2](ESMFOLD2.md). Whole-chain ESMFold2 X-token generation is
@@ -132,9 +133,23 @@ remain unsupported; Full can refine complete sequences or initialize supported
 fixed-framework CDR requests. RFD3 fixed-framework nanobody generation was tried unsuccessfully and is
 excluded from Studio; it is not an outstanding integration task.
 
-General coordinate-template-guided X-token motif generation is not implemented.
-The existing atomic-motif beta uses benchmark motifs, RFD3 starts and mapped
-Boltz template guidance; it is accessible directly from the motif chooser.
+For minibinders, nanobodies and small-molecule binders, **Search method** in
+the RFD3 or X-token workflow builder can start greedy or beam search from
+completed binder–target complexes. Choose one PDB or CIF per family. Studio
+uses the existing imported-structure runner and opens the standard settings
+for sequence design, prediction, ranking and search depth. Input generation
+is a separate submission. Greedy advances the best proposal per family and
+beam can advance several. The ligand workflow requires the exact SMILES.
+
+The RFD4 motif chooser can open the residue and atom editor directly from a
+supplied structure. The full form also prepares a structure from sequence.
+Select retained chains or ligands to enable holo assessment as well as apo
+assessment, and set RMSD hit cutoffs in the full form.
+
+The **Template-guided Boltz benchmark** in the motif chooser uses catalog motifs,
+RFD3 starts and mapped Boltz templates. Select fixed, iterative, greedy or
+beam policies and set beam width in the benchmark form. General
+coordinate-template-guided X-token motif generation remains unavailable.
 Protenix and IntelliFold sparse motif template features have CPU qualification
 only, not qualified model inference or automatic cycling. Ordinary target
 templates do not template the designed chain and are not a substitute for this.
@@ -157,7 +172,7 @@ Older-system inference remains untested. See [the dependency audit](MACOS_SUPPOR
   managed target-preparation job. Its time is separate from the design budget.
 - **Nanobody framework** loads its own CDR1/2/3 boundaries from the catalogue.
   Positions are one-based and inclusive in the nanobody sequence. They determine
-  which positions AbMPNN can change and which positions are masked in its MSA.
+  which positions AbMPNN or AntiFold can change and which positions are masked in the framework MSA.
   An advanced override is explicit and can be reset to the catalogue boundaries.
   The 3EAK boundaries were transferred by sequence alignment, not independently
   numbered. A custom annotated input needs explicit boundaries and an MSA policy.
@@ -202,7 +217,7 @@ SolubleMPNN/ProteinMPNN and AbMPNN retain their protein-backbone roles: the liga
 is retained in the parent assembly but these inverse folders are not claimed to
 score ligand interactions. Prediction and complete-assembly checks provide that
 structural context during search. This is separate from the dedicated free-ligand
-binder workflow, which uses LASErMPNN and the ligand affinity objective.
+binder workflow, which offers LASErMPNN or LigandMPNN and the ligand affinity objective with Boltz.
 
 Each prediction keeps its original output plus a complete `assembly.cif`, an
 explicit native-to-source atom map and `assembly_audit.json`. Missing atoms,
@@ -224,6 +239,16 @@ explicit **Backbone generator** choice. RFD3 and RFD4 retain their native
 execution and conditioning contracts. RFD3 fixed-framework nanobodies remain
 unavailable. The following additions are prepared locally; see Lab Book 0719
 for verification and remaining release qualification.
+
+For fixed, iterative, greedy and beam workflows, choose **Sequence designer**
+in Form or on the canvas. The recommended defaults are **AbMPNN** for
+fixed-framework nanobodies and **LASErMPNN** for small-molecule binders.
+**AntiFold** scores the parent nanobody in its protein target context and samples
+only the selected CDR positions. Studio verifies that the framework stays fixed
+with either nanobody designer. **LigandMPNN** uses the ligand coordinates already
+in the parent PDB, including `HETATM` records in imported starts. It supports
+custom amino-acid exclusions. Native generation and native rollout search use
+RFD4's own sequences.
 
 For nanobodies, enable **Use multiple catalogue frameworks**, select the desired
 frameworks and set positive relative weights. A weight of two receives twice the

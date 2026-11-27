@@ -50,7 +50,7 @@ struct ActivityCenterView: View {
                             HStack {
                                 Button("Progress & logs") { progressJob = job }
                                 if let request = job.resultsRequest {
-                                    Button("View live results") { openWindow(value: request) }
+                                    Button("Open Run") { openWindow(value: request) }
                                 }
                             }.controlSize(.small)
                         }
@@ -86,13 +86,6 @@ struct ActivityCenterView: View {
             projectFilter == nil || app.projects.first(where: { $0.slug == job.project })?.id == projectFilter
         }
     }
-    private func canResume(_ record: StudioRunRecord) -> Bool {
-        if jobs.active.contains(where: { $0.id == record.managedJobID }) { return false }
-        if isEngineBatch(record) || record.managedJobID == nil { return run.canStartAnother }
-        if record.workflow == .nise { return app.nise.canStartAnother }
-        return true
-    }
-
     private func refresh() { Task { await jobs.refresh(); history.refresh(projects: app.projects) } }
 
     private func liveRow(title: String, message: String, image: String,
@@ -134,18 +127,18 @@ struct ActivityCenterView: View {
                 }.controlSize(.small)
             }
             if record.isResumable {
-                Button(isEngineBatch(record) ? "Resume batch" : "Resume") { resume(record) }
+                Button("Resume") { app.resumeSavedRun(record); refresh() }
                     .controlSize(.small)
-                    .disabled(!canResume(record))
+                    .disabled(!app.canResumeSavedRun(record))
                     .help("Resume from saved checkpoints. If other work is active, this job waits in the queue.")
             }
-            if record.hasViewableResults {
+            if record.hasViewableResults || record.managedJobID != nil {
                 Button {
                     openWindow(value: RunResultsWindowRequest(
                         root: record.root, workflow: record.workflow,
                         title: "\(record.name) results"))
                 } label: {
-                    Label("View", systemImage: "cube.transparent")
+                    Label("Open Run", systemImage: "cube.transparent")
                 }
                 .controlSize(.small)
                 .help(record.state == .completed
@@ -164,31 +157,6 @@ struct ActivityCenterView: View {
         .background(RoundedRectangle(cornerRadius: 10).fill(.quaternary.opacity(0.35)))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(record.workflow.label), \(record.name), \(record.state.label), \(record.detail)")
-    }
-
-    private func isEngineBatch(_ record: StudioRunRecord) -> Bool {
-        FileManager.default.fileExists(atPath: record.root.appendingPathComponent("studio_engine_batch.json").path)
-            || jobs.jobs.contains { $0.id == record.managedJobID && $0.kind == "desktop_iterative_batch" }
-    }
-
-    private func resume(_ record: StudioRunRecord) {
-        app.selectedProjectID = record.projectID
-        if isEngineBatch(record) {
-            guard app.run.prepareNewRun() else { return }
-            app.updateSelected { $0.preferredMode = .iterative }
-            app.run.resume(record)
-        } else if record.workflow == .nise, let id = record.managedJobID {
-            guard app.nise.prepareNewRun() else { return }
-            app.updateSelected { $0.preferredMode = .nise }
-            app.nise.reattach(root: record.root, jobID: id, resume: true)
-        } else if let id = record.managedJobID, let job = jobs.jobs.first(where: { $0.id == id }) {
-            jobs.resume(job)
-        } else {
-            guard app.run.prepareNewRun() else { return }
-            app.run.resume(record)
-            if let root = app.run.campaignRoot { app.metrics.start(root: root) }
-        }
-        refresh()
     }
 
     private func tint(_ state: StudioRunState) -> Color {

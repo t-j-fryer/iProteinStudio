@@ -2,6 +2,15 @@ import Foundation
 
 extension AppState {
     @discardableResult
+    func importWorkflow(_ workflow: SavedDesignWorkflow) -> Bool {
+        guard storageAvailable else { return false }
+        var copy = workflow
+        copy.name = WorkspaceNaming.uniqueName(base: workflow.name, existing: savedWorkflows.map(\.name))
+        savedWorkflows.append(copy)
+        return save()
+    }
+
+    @discardableResult
     func saveWorkflow(name: String, project: Project, route: DesignWorkflowRoute) -> Bool {
         guard storageAvailable else { return false }
         let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -42,5 +51,49 @@ extension AppState {
             storageMessage = "This workflow could not be opened. Its saved settings were preserved: \(error.localizedDescription)"
             return false
         }
+    }
+}
+
+extension AppState {
+    func canResumeSavedRun(_ record: StudioRunRecord) -> Bool {
+        let jobs = JobCenter.shared
+        guard record.isResumable, !jobs.active.contains(where: { $0.id == record.managedJobID }) else { return false }
+        if isSavedEngineBatch(record) || record.managedJobID == nil { return run.canStartAnother }
+        if record.workflow == .nise { return nise.canStartAnother }
+        return true
+    }
+
+    func resumeSavedRun(_ record: StudioRunRecord) {
+        guard canResumeSavedRun(record) else { return }
+        let jobs = JobCenter.shared
+        selectedProjectID = record.projectID
+        if isSavedEngineBatch(record) {
+            guard run.prepareNewRun() else { return }
+            updateSelected { $0.preferredMode = .iterative }
+            run.resume(record)
+        } else if record.workflow == .nise, let id = record.managedJobID {
+            guard nise.prepareNewRun() else { return }
+            updateSelected { $0.preferredMode = .nise }
+            nise.reattach(root: record.root, jobID: id, resume: true)
+        } else if let id = record.managedJobID {
+            if let job = jobs.jobs.first(where: { $0.id == id }) { jobs.resume(job) }
+            else {
+                Task {
+                    do {
+                        let job = try await BrokerClient.call(["job-status", id], as: ManagedJob.self)
+                        if !job.isActive { jobs.resume(job) }
+                    } catch { jobs.reportOperationError(error.localizedDescription) }
+                }
+            }
+        } else {
+            guard run.prepareNewRun() else { return }
+            run.resume(record)
+            if let root = run.campaignRoot { metrics.start(root: root) }
+        }
+    }
+
+    private func isSavedEngineBatch(_ record: StudioRunRecord) -> Bool {
+        FileManager.default.fileExists(atPath: record.root.appendingPathComponent("studio_engine_batch.json").path)
+            || JobCenter.shared.jobs.contains { $0.id == record.managedJobID && $0.kind == "desktop_iterative_batch" }
     }
 }

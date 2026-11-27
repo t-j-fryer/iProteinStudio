@@ -123,9 +123,9 @@
     return result;
   };
   const trajectory=window.studioLoadTrajectoryB64;
-  window.studioLoadTrajectoryB64=function(values,controls){
+  window.studioLoadTrajectoryB64=function(values,controls,alignmentChains){
     ++generation;clear();payloads=[];chainStyles={};chainArt={};selectedArt=false;selectable=false;
-    const result=trajectory(values,controls);
+    const result=trajectory(values,controls,alignmentChains);
     if(result.ok){payloads=values;if(active)void enter();}else if(active)fail(Error(result.error));
     return result;
   };

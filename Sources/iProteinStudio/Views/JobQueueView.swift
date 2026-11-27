@@ -103,9 +103,10 @@ struct JobQueueView: View {
                 Text(message).font(.caption).foregroundStyle(.secondary).lineLimit(2)
             }
             HStack {
-                Button("Progress & logs") { selectedJob = job }
                 if let request = job.resultsRequest {
-                    Button(job.isActive ? "View live results" : "View results") { openWindow(value: request) }
+                    Button("Open Run") { openWindow(value: request) }
+                } else {
+                    Button("Progress & logs") { selectedJob = job }
                 }
                 if let project, job.resultsRequest == nil {
                     Button("Show run") { show(job, project: project) }

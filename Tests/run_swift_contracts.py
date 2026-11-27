@@ -39,9 +39,13 @@ with tempfile.TemporaryDirectory(prefix="studio-swift-contracts-") as raw:
     }
     cases["spatial_policy"] = [SOURCE + "Models/RunResult.swift", SOURCE + "Models/ResultSpatialPolicy.swift", SOURCE + "Core/Results/ResultFileStamp.swift", "Tests/ResultSpatialPolicyHarness.swift"]
     cases["chimerax_style"] = [SOURCE + "Core/ChimeraXPublicationStyle.swift", "Tests/ChimeraXStyleHarness.swift"]
-    cases["results_presentation"] = [SOURCE + name for name in ["Models/RunResult.swift", "Models/ResultAnalysis.swift", "Models/ResultPage.swift", "Core/Results/RunResultsLoader.swift", "Core/Results/NISEResults.swift", "Core/Results/ResultsRepository.swift", "Core/Results/ResultPresentationModel.swift", "Core/ExternalStructureViewer.swift"]] + ["Tests/ResultPresentationHarness.swift"]
+    cases["results_presentation"] = [SOURCE + name for name in ["Models/RunResult.swift", "Models/ResultAnalysis.swift", "Models/ResultPage.swift", "Core/Results/RunResultsLoader.swift", "Core/Results/NISEResults.swift", "Core/Results/ResultsRepository.swift", "Core/Results/ResultPresentationModel.swift", "Core/ExternalStructureViewer.swift", "Core/Results/ResultShortlistExport.swift"]] + ["Tests/ResultPresentationHarness.swift"]
     cases["result_analysis"] = [SOURCE + "Models/RunResult.swift", SOURCE + "Models/ResultAnalysis.swift", "Tests/ResultAnalysisHarness.swift"]
     cases['rfd4_configuration'] = [SOURCE + 'Models/RFD4Request.swift', 'Tests/RFD4ConfigurationHarness.swift']
+    cases['portable_recipe'] = [SOURCE + 'Models/' + model for model in MODELS
+                                if model != "RunResult.swift"] + [SOURCE + 'Models/' + model for model in
+                                ["NISERequest.swift", "WorkspaceOrganization.swift", "RecommendedDesign.swift", "PredictionRequest.swift"]] + [
+        SOURCE + 'Core/TemplateWriter.swift', SOURCE + 'Core/PortableDesignRecipe.swift', 'Tests/PortableRecipeContractHarness.swift']
     selected = os.environ.get('STUDIO_SWIFT_CASES', '').split(',')
     for name, sources in cases.items():
         if selected != [''] and name not in selected: continue

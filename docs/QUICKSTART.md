@@ -1,10 +1,41 @@
 # Your first workflows
 
+## Build and share a design recipe
+
+In **Design**, select a custom intention. Switch from **Form** to **Drag and
+drop**. Select a stage, then click a choice or drag its handle onto that stage.
+The same switch is available at the top of **Backbone design**, **Protein
+Hunter**, and **NISE**. Target inputs, detailed settings, and submission
+controls are below the canvas.
+
+With **RFdiffusion3**, choose the sequence designer and one or more supported
+verification engines. RFdiffusion3 samples sequences once per generated
+backbone. In partial diffusion you can keep the starting sequence. Small-molecule
+workflows also expose the supported ranking or screening routes.
+
+With **X-token Hallucination**, choose a starting engine, a sequence designer,
+single-cycle or iterative refinement, and independent structure checks.
+Choose a separate starting engine to use complete-sequence refiners such as
+ESMFold2 Fast. Enter the exact cycle count and other budgets in the form.
+RFD4 offers greedy and beam search as separate methods. NISE exposes its
+survivor count, selection objective, and structure checks.
+
+For RFD4 sequence search, the **Sequence designer** stage offers AbMPNN or
+AntiFold for nanobodies and LASErMPNN or LigandMPNN for small-molecule binders.
+
+Save a workflow using the design toolbar. Control-click its button and choose
+**Share recipe…** for a portable JSON file. **Import recipe…** creates a new
+button. Review settings and attach your inputs before a fresh run. Shared
+recipes contain supported reusable settings and ask recipients to supply
+sequences, structures, ligands, alignments, custom framework inputs and
+site-specific conditions.
+
 Install the app using the [first-launch guide](INSTALL_UNSIGNED_BETA.md).
-Open **Engines**, select the models you need, and let Studio download their
-runtimes and weights. Wait for the required engines to report installed before
-starting. The app manages dependencies; model size and macOS requirements still
-apply. Start small while establishing a workflow on your Mac.
+On first setup, **Open a saved example** opens an experimental T4 lysozyme
+structure without engine downloads. Choose **Predict a structure** or
+**Design a protein binder** to select the engines for that task. Review their
+purpose and additional installed size before downloading. **Choose other
+engines** opens the full selection. Use **Engines** to manage them later.
 
 ## Predict a structure
 
@@ -14,9 +45,10 @@ apply. Start small while establishing a workflow on your Mac.
 3. Select an installed prediction engine. Set each chain's MSA policy: a natural
    protein can use an imported/cached alignment or an explicit server request;
    a designed chain uses an empty alignment. Templates are engine-specific.
-4. Review **Prediction accuracy & compute**, then submit. Open **Jobs** to follow
-   progress; completed structures appear as the job publishes them.
-5. Open the saved prediction to inspect structures, scores and outputs.
+4. Review the parsed chains and lengths. Choose **Review & Run** to confirm
+   the input/engine tasks, template and alignment settings, and memory estimate.
+5. In **Jobs**, choose **Open Run** for progress, results, logs and saved files.
+   **Copy settings JSON** copies the current editable prediction request.
 
 Remote MSA requests send sequences to the configured service. Missing requested
 alignments fail instead of silently changing the experiment. See
@@ -46,8 +78,9 @@ and [nanobody guide](NANOBODY_DESIGN.md) explain compatible combinations.
 
 ## Generate backbones with RFdiffusion3
 
-1. Choose **Design → RFdiffusion3**, then de novo design, partial diffusion or
-   motif scaffolding.
+1. In **Design**, choose a custom workflow for your goal, select the backbone
+   generation method, then choose **RFdiffusion3** under **Generate with**.
+   Pick the supported operation for your input.
 2. Supply the target/complex and select chains. Use surface scanning for an
    unknown protein epitope; use explicit hotspots for a chosen site. Partial
    diffusion and motif scaffolding have their own structure/atom requirements.
@@ -77,8 +110,10 @@ route with NESSO/PSICHIC objectives.
 
 ## Review, stop or resume
 
-Use workspace **Runs**, the **All Runs** library or **Activity** to revisit work.
-**Jobs** shows queued/running jobs and their progress logs. Closing the window
+From workspace **Runs**, **Activity** or **Jobs**, choose **Open Run** for the
+same results window. Open **Progress & Logs** there for live or saved work.
+Eligible runs offer **Resume** and **Files & Settings** provides settings
+export and a reusable design workflow where a compatible request was saved. Closing the window
 does not stop a submitted job. Use **Stop** to cancel; supported **Resume**
 actions continue the saved experiment. Editing today's form does not modify an
 existing job's settings. See [jobs](JOB_QUEUE.md) and [results](RESULTS.md).

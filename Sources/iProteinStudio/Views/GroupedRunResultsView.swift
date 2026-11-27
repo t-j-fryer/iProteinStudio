@@ -89,7 +89,7 @@ struct LiveGroupedRunResultsPane: View {
     var body: some View {
         VStack(spacing: 0) {
             ResultBrowserControls(items: items, filter: $filter)
-            if hitsOnly { ResultHitReviewView(items: items.filter(filter.includes), root: root) }
+            if hitsOnly { ResultHitReviewView(items: items.filter(filter.includes), root: root, progressionItems: items) }
             else { GroupedRunResultsBrowser(items: items.filter(filter.includes)) }
         }
             .task(id: root.path) {
@@ -144,6 +144,13 @@ private struct StudioResultGroupRow: View {
 struct StudioResultGroupDetail: View {
     let group: StudioResultGroup
     let hitsOnly: Bool
+    var focused = false
+    var spatial: ResultSpatialRow? = nil
+    var preferredArtifactID: String? = nil
+    var flagged = false
+    var toggleFlag: (() -> Void)? = nil
+    var evidence: ResultDecisionEvidence? = nil
+    @State private var showDetails = false
     @State private var selectedArtifactID: String?
     @State private var variantPage = 0
 
@@ -165,34 +172,56 @@ struct StudioResultGroupDetail: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            header
-            Divider()
-            ScrollView(.vertical) {
-                LazyVStack(alignment: .leading, spacing: 18) {
-                    if !visibleItems.isEmpty {
-                        SelectedResultViewer(allItems: visibleItems,
-                                             trajectoryFrames: trajectoryFrames,
-                                             selection: $selectedArtifactID)
+        Group {
+            if focused && !visibleItems.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack {
+                        Text(group.title).font(.headline).lineLimit(1).help(group.title)
+                        Spacer(minLength: 8)
+                        if let toggleFlag {
+                            Button(action: toggleFlag) {
+                                Image(systemName: flagged ? "flag.fill" : "flag")
+                            }.help(flagged ? "Flagged for the shortlist" : "Add to shortlist")
+                                .accessibilityLabel(flagged ? "Manage shortlist flag" : "Add to shortlist")
+                        }
+                        Button { showDetails = true } label: {
+                            Label(evidence == nil ? "Details" : "Design evidence", systemImage: "info.circle")
+                        }
+                        .help("Scores, sequences, related structures and spatial measurements")
                     }
-
-                    if !group.primaryItems.isEmpty {
-                        ResultSectionHeader(
-                            title: group.id.hasPrefix("rfd3|") ? "Source RFdiffusion3 backbone" : "Source structure",
-                            detail: "The parent coordinates from which the sequence derivatives below were evaluated."
-                        )
-                        ArtifactComparisonGrid(items: group.primaryItems,
-                                               selectedArtifactID: $selectedArtifactID)
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    Divider()
+                    selectedViewer
+                }
+                .sheet(isPresented: $showDetails) {
+                    VStack(spacing: 0) {
+                        HStack {
+                            Text(group.title).font(.headline).lineLimit(1)
+                            Spacer()
+                            Button("Done") { showDetails = false }.keyboardShortcut(.cancelAction)
+                        }.padding(14)
+                        Divider()
+                        ScrollView {
+                            LazyVStack(alignment: .leading, spacing: 16) {
+                                if let evidence { evidence }
+                                if let spatial { ResultSpatialSummary(row: spatial) }
+                                artifactDetails
+                            }.padding(16)
+                        }
                     }
-
-                    ResultPageControls(count: visibleVariants.count, page: $variantPage)
-                    let range = ResultPage(count: visibleVariants.count, requested: variantPage).range
-                    ForEach(Array(visibleVariants[range])) { variant in
-                        StudioResultVariantSection(variant: variant,
-                                                   selectedArtifactID: $selectedArtifactID)
+                    .frame(width: 660, height: 460)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    header
+                    Divider()
+                    ScrollView(.vertical) {
+                        LazyVStack(alignment: .leading, spacing: 18) {
+                            if !visibleItems.isEmpty { selectedViewer }
+                            artifactDetails
+                        }.padding(16)
                     }
                 }
-                .padding(16)
             }
         }
         .onChange(of: variantPage) { _, _ in
@@ -201,6 +230,34 @@ struct StudioResultGroupDetail: View {
         }
         .onAppear { repairArtifactSelection() }
         .onChange(of: visibleItems.map(\.id)) { _, _ in repairArtifactSelection() }
+        .onChange(of: preferredArtifactID) { _, artifact in
+            if visibleItems.contains(where: { $0.id == artifact }) { selectedArtifactID = artifact }
+        }
+    }
+
+    private var selectedViewer: some View {
+        SelectedResultViewer(allItems: visibleItems, trajectoryFrames: trajectoryFrames,
+                             selection: $selectedArtifactID, fillsPane: focused)
+    }
+
+    @ViewBuilder private var artifactDetails: some View {
+        let selection = Binding(get: { selectedArtifactID }, set: { artifactID in
+            selectedArtifactID = artifactID
+            if focused { showDetails = false }
+        })
+        if !group.primaryItems.isEmpty {
+            ResultSectionHeader(
+                title: group.id.hasPrefix("rfd3|") ? "Source RFdiffusion3 backbone" : "Source structure",
+                detail: "The parent coordinates from which the sequence derivatives below were evaluated."
+            )
+            ArtifactComparisonGrid(items: group.primaryItems, selectedArtifactID: selection)
+        }
+
+        ResultPageControls(count: visibleVariants.count, page: $variantPage)
+        let range = ResultPage(count: visibleVariants.count, requested: variantPage).range
+        ForEach(Array(visibleVariants[range])) { variant in
+            StudioResultVariantSection(variant: variant, selectedArtifactID: selection)
+        }
     }
 
     private var header: some View {
@@ -233,7 +290,8 @@ struct StudioResultGroupDetail: View {
         let trajectoryID = SelectedResultViewer.trajectoryID
         let trajectorySelected = selectedArtifactID == trajectoryID && trajectoryFrames.count > 1
         if !trajectorySelected && !visibleItems.contains(where: { $0.id == selectedArtifactID }) {
-            selectedArtifactID = visibleItems.first?.id
+            selectedArtifactID = visibleItems.first(where: { $0.id == preferredArtifactID })?.id
+                ?? visibleItems.first?.id
         }
     }
 }
@@ -243,6 +301,7 @@ private struct SelectedResultViewer: View {
     let allItems: [StudioResultItem]
     let trajectoryFrames: [StructureTrajectoryFrame]
     @Binding var selection: String?
+    var fillsPane = false
 
     private var item: StudioResultItem {
         allItems.first { $0.id == selection } ?? allItems[0]
@@ -256,46 +315,50 @@ private struct SelectedResultViewer: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(showsTrajectory ? "Optimization trajectory" : "Selected structure")
-                        .font(.headline)
+                    if !fillsPane || showsTrajectory {
+                        Text(showsTrajectory ? "Optimization trajectory" : "Selected structure").font(.headline)
+                    }
                     Text(showsTrajectory
                          ? "Design-stage cycles · target-aligned on chains B onward"
                          : "\(item.artifactRole.label) · \(item.scoreSource)")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Picker("Displayed structure", selection: Binding(
-                    get: { selection ?? item.id }, set: { selection = $0 }
-                )) {
-                    if trajectoryFrames.count > 1 {
-                        Text("Trajectory · \(trajectoryFrames.first?.label ?? "start") → \(trajectoryFrames.last?.label ?? "final")")
-                            .tag(Self.trajectoryID)
-                        Divider()
+                if !fillsPane || allItems.count > 1 || trajectoryFrames.count > 1 {
+                    Picker("Displayed structure", selection: Binding(
+                        get: { selection ?? item.id }, set: { selection = $0 }
+                    )) {
+                        if trajectoryFrames.count > 1 {
+                            Text("Trajectory · \(trajectoryFrames.first?.label ?? "start") → \(trajectoryFrames.last?.label ?? "final")")
+                                .tag(Self.trajectoryID)
+                            Divider()
+                        }
+                        ForEach(allItems) { candidate in
+                            Text(pickerLabel(candidate)).tag(candidate.id)
+                        }
                     }
-                    ForEach(allItems) { candidate in
-                        Text(pickerLabel(candidate)).tag(candidate.id)
-                    }
+                    .labelsHidden()
+                    .frame(maxWidth: 310)
                 }
-                .labelsHidden()
-                .frame(maxWidth: 310)
             }
 
-            Group {
+            if !showsTrajectory { inlineScores }
+
+            ResultResizableStructurePane {
                 if showsTrajectory {
                     StructureTrajectoryViewer(frames: trajectoryFrames)
                 } else {
                     LigandGeometryStructureViewer(structureURL: item.structureURL)
                 }
             }
-                .frame(minHeight: 410, idealHeight: 470)
-                .background(RoundedRectangle(cornerRadius: 10).fill(.black.opacity(0.025)))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .frame(minHeight: fillsPane ? 0 : 410, idealHeight: 470,
+                       maxHeight: fillsPane ? .infinity : nil)
 
             HStack {
                 Text(showsTrajectory
                      ? "Use the bottom slider or Play control to move through target-fitted cycles."
                      : item.subtitle)
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(fillsPane ? 1 : nil)
                 Spacer()
                 if !showsTrajectory {
                     ExternalStructureViewerButton(structureURL: item.structureURL, recordedChains: item.recordedDesignChains)
@@ -306,9 +369,35 @@ private struct SelectedResultViewer: View {
                 }
             }
         }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 12).fill(.quaternary.opacity(0.16)))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(.quaternary))
+        .padding(fillsPane ? 8 : 12)
+        .background(RoundedRectangle(cornerRadius: 12).fill(.quaternary.opacity(fillsPane ? 0 : 0.16)))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(.quaternary.opacity(fillsPane ? 0 : 1)))
+    }
+
+    @ViewBuilder private var inlineScores: some View {
+        let priority: [StudioResultMetric.Kind] = [.boltzCombinedScore, .ipsaeMinimum, .iptm, .ptm, .plddt, .ligandPLDDT]
+        let scores = item.metrics.filter { $0.value.isFinite }.sorted {
+            (priority.firstIndex(of: $0.kind) ?? priority.count, $0.kind.label) <
+                (priority.firstIndex(of: $1.kind) ?? priority.count, $1.kind.label)
+        }
+        if !scores.isEmpty {
+            ScrollView(.horizontal) {
+                HStack(spacing: 14) {
+                    ForEach(scores) { metric in
+                        HStack(spacing: 4) {
+                            Text(metric.kind.label).foregroundStyle(.secondary)
+                            Text(metric.displayValue).monospacedDigit().fontWeight(.medium)
+                        }
+                        .help(metric.kind.explanation)
+                        .accessibilityElement(children: .combine)
+                    }
+                }.padding(.horizontal, 4)
+            }
+            .scrollIndicators(.hidden)
+            .font(.caption)
+            .frame(height: 20)
+            .accessibilityLabel("Scores for \(item.artifactRole.label)")
+        }
     }
 
     private func pickerLabel(_ candidate: StudioResultItem) -> String {

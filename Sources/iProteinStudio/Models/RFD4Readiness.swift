@@ -9,7 +9,14 @@ extension RFD4Request {
             if task == .ligand && predictor == "boltz" { result.append(.boltzAffinity) }
             if target_msa == "auto" || scaffold_msa == "auto" { result.append(.boltz) }
         }
-        if search != .native { result.append(task == .ligand ? .lasermpnn : task == .nanobody ? .abmpnn : .mpnn) }
+        if search != .native {
+            switch sequence_model {
+            case "lasermpnn": result.append(.lasermpnn)
+            case "abmpnn": result.append(.abmpnn)
+            case "antifold": result.append(.antifold)
+            default: result.append(.mpnn)
+            }
+        }
         return Array(Set(result))
     }
 }

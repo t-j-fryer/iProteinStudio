@@ -40,8 +40,7 @@ struct iProteinStudioApp: App {
 
         WindowGroup("Run Results", for: RunResultsWindowRequest.self) { request in
             if let request = request.wrappedValue {
-                RunResultsView(root: request.root, workflow: request.workflow,
-                               title: request.title)
+                RunHomeView(request: request, history: app.history)
                     .environmentObject(app)
                     .environmentObject(app.thumbnails)
                     .environmentObject(app.smilesThumbnails)

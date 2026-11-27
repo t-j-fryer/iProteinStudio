@@ -15,9 +15,11 @@ struct DesignFormView: View {
         self.run = run
     }
     @StateObject private var numericValidation = NumericInputValidation()
+    @AppStorage("design.workflowEditor.visual") private var visualWorkflow = false
     @State private var validationDestination: String?
     private let setupExperience: SetupExperience = .advanced
     @State private var showTargetPrep = false
+    @State private var searchPolicy: DesignSearchPolicy?
     @State private var showTargetTemplateImporter = false
     @State private var targetTemplateImportError: String?
     @StateObject private var ligandAtoms = BoltzLigandAtoms()
@@ -31,14 +33,35 @@ struct DesignFormView: View {
     }
 
     private var type: DesignType { request.wrappedValue.designType }
+    private var structureSearchTask: RFD4Task? {
+        guard !request.wrappedValue.usesNativeRegions, type == .minibinder || type == .nanobody else { return nil }
+        if type == .nanobody { return .nanobody }
+        return request.wrappedValue.targetKind == .ligand ? .ligand : .protein
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             ScrollViewReader { proxy in
             ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                header
+                HStack(alignment: .center) {
+                    header
+                    Spacer(minLength: 12)
+                    Picker("Workflow editor", selection: $visualWorkflow) {
+                        Text("Form").tag(false)
+                        Text("Drag and drop").tag(true)
+                    }.pickerStyle(.segmented).labelsHidden().frame(width: 210)
+                        .accessibilityLabel("Workflow editor")
+                }
                 modePicker
+                if visualWorkflow {
+                    Card(title: "Workflow", systemImage: "point.3.connected.trianglepath.dotted") {
+                        DesignWorkflowCanvas(prefix: DesignWorkflowCanvas.hunterStages(request, offerRFD3Start: true,
+                            openSearch: structureSearchTask == nil ? nil : { searchPolicy = $0 }))
+                    }
+                } else if structureSearchTask != nil {
+                    Button("Greedy or beam search from structures…") { searchPolicy = .greedy }
+                }
                 if !request.wrappedValue.usesNativeRegions && project.designIntention == nil {
                     ExamplesBar { example in
                         var r = request.wrappedValue
@@ -259,6 +282,13 @@ struct DesignFormView: View {
             Divider()
             startBar.padding(.horizontal, 28).padding(.vertical, 14)
                 .background(.bar)
+        }
+        .sheet(item: $searchPolicy) { policy in
+            if let task = structureSearchTask {
+                StructureSearchSheet(task: task, initialPolicy: policy) { draft in
+                    app.configureStructureSearch(draft, projectID: project.id, intention: project.designIntention)
+                }
+            }
         }
         .sheet(isPresented: $showTargetPrep) {
             TargetPrepView(
@@ -738,11 +768,7 @@ struct PredictorPicker: View {
     var prepareTarget: () -> Void
 
     private var checkChoices: [Predictor] {
-        // Everything that can re-fold, minus whichever engine did the designing —
-        // a predictor cannot independently check its own work.
-        Predictor.iterativeCheckChoices.filter { checker in
-            request.selectedDesignPredictors.contains { $0.independenceIdentity != checker.independenceIdentity }
-        }
+        request.independentCheckChoices
     }
 
     private var designChoices: [DesignEngine] {
@@ -750,18 +776,7 @@ struct PredictorPicker: View {
     }
 
     private var allowedDesignChoices: [Predictor] {
-        if request.usesNativeRegions && request.nativeBinderMode == "motifScaffolding" { return [.boltz, .boltzPotentials] }
-        if request.hasSeparateInitialization { return Predictor.designChoices.filter { request.targetKind != .ligand || $0 != .protenixConstraint } }
-        if request.hasTargetTemplate {
-            if request.targetTemplateMode == .strong {
-                return [.boltz, .boltzPotentials]
-            }
-            return [.boltz, .boltzPotentials, .protenixV2, .intellifold]
-        }
-        if request.targetKind == .ligand && !request.ligandContactAtoms.isEmpty {
-            return request.ligandContactForce ? [.boltzPotentials] : [.boltz, .boltzPotentials]
-        }
-        return request.initializationEngineChoices.map(\.predictor).filter { request.targetKind != .ligand || $0 != .protenixConstraint }
+        request.refinementPredictorChoices
     }
 
     private var usesIntelliFold: Bool {
@@ -784,7 +799,7 @@ struct PredictorPicker: View {
                     Picker("Starting engine", selection: Binding(
                         get: { request.startingEngine }, set: { request.initializationEngine = $0 }
                     )) {
-                        ForEach(request.initializationEngineChoices.filter { request.targetKind != .ligand || $0 != .protenixConstraint }) { Text($0.label).tag($0) }
+                        ForEach(request.initializationEngineChoices) { Text($0.label).tag($0) }
                     }
                     Text("Create cycle 00 with this engine, then release it before loading the refinement engine. MPNN designs complete sequences for cycles 01 onward.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -883,11 +898,7 @@ struct PredictorPicker: View {
                 ForEach(checkChoices) { p in
                     Toggle(isOn: Binding(
                         get: { request.effectivePostPredictors.contains(p) },
-                        set: { on in
-                            if on { request.postPredictors.append(p.checkingVariant) }
-                            else { request.postPredictors.removeAll { $0.checkingVariant == p } }
-                            request.reconcilePredictors()
-                        }
+                        set: { request.setIndependentCheck(p, selected: $0) }
                     )) {
                         HStack(spacing: 6) {
                             Text(p.label)
@@ -969,11 +980,7 @@ struct PredictorPicker: View {
                 if request.effectivePostPredictors.contains(.intellifold) {
                     Picker("IntelliFold checking model", selection: Binding(
                         get: { request.intellifoldModel ?? .v2flash },
-                        set: {
-                            // Freeze design choices before changing the independent checker.
-                            request.designEngines = request.selectedDesignEngines
-                            request.intellifoldModel = $0
-                        }
+                        set: { request.setIndependentIntelliFoldModel($0) }
                     )) {
                         ForEach(IntelliFoldModel.allCases) { model in
                             Text(model.label).tag(model)

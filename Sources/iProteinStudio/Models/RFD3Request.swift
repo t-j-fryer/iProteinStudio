@@ -559,10 +559,27 @@ struct RFD3Request: Codable, Hashable {
     /// Clamp the inverse folder to one that suits the current target.
     mutating func reconcileSequenceModel() {
         if !targetKind.sequenceModels.contains(sequenceModel) {
-            sequenceModel = targetKind.sequenceModels.first ?? .solublempnn
-            sequenceTemperature = sequenceModel.defaultTemperature
-            firstShellTemperature = sequenceModel.defaultFirstShellTemperature
+            selectSequenceModel(targetKind.sequenceModels.first ?? .solublempnn)
         }
+    }
+
+    mutating func selectSequenceModel(_ model: RFD3SequenceModel) {
+        guard model != sequenceModel, targetKind.sequenceModels.contains(model) else { return }
+        sequenceModel = model
+        sequenceTemperature = model.defaultTemperature
+        firstShellTemperature = model.defaultFirstShellTemperature
+    }
+
+    var verificationPredictorChoices: [Predictor] {
+        targetKind == .smallMolecule
+            ? Predictor.checkChoices.filter { $0 != .boltz && $0 != .boltzPotentials }
+            : Predictor.checkChoices
+    }
+
+    mutating func setVerificationPredictor(_ predictor: Predictor, selected: Bool) {
+        if selected { verification.extraPredictors.append(predictor.checkingVariant) }
+        else { verification.extraPredictors.removeAll { $0.checkingVariant == predictor.checkingVariant } }
+        reconcileVerification()
     }
 
     mutating func reconcileVerification() {

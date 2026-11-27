@@ -164,7 +164,8 @@ struct PredictView: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 ForEach(job.chains) { chain in
                                     HStack(alignment: .firstTextBaseline) {
-                                        Text("Chain \(chain.id)").font(.caption2.weight(.semibold))
+                                        Text(chain.kind == "protein" ? "Chain \(chain.id) · \(chain.sequence.count) aa" : "Chain \(chain.id) · ligand")
+                                            .font(.caption2.weight(.semibold))
                                         Text(chain.kind == "protein" ? chain.sequence : chain.smiles)
                                             .font(.system(.caption2, design: .monospaced))
                                             .textSelection(.enabled).lineLimit(2)
@@ -535,13 +536,22 @@ struct PredictView: View {
                 }
                 Spacer()
                 RunNameField(project: project, mode: .predict)
+                Button("Copy settings JSON") {
+                    let encoder = JSONEncoder()
+                    encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+                    if let data = try? encoder.encode(r), let text = String(data: data, encoding: .utf8) {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(text, forType: .string)
+                    }
+                }
+                .help("Copy the current prediction request, including parsed inputs and settings.")
+                .disabled(!r.isRunnable)
                 Button {
                     let current = app.projects.first(where: { $0.id == project.id }) ?? project
                     controller.start(request: r, outputDir: outputDir,
                                      name: current.runNames[WorkspaceMode.predict.rawValue] ?? "")
                 } label: {
-                    Label(willQueue ? "Add to Queue" : "Fold \(r.jobs.count) sequence\(r.jobs.count == 1 ? "" : "s")",
-                          systemImage: "play.fill").frame(minWidth: 200)
+                    Label("Review & Run", systemImage: "checklist").frame(minWidth: 150)
                 }
                 .buttonStyle(.borderedProminent).controlSize(.large)
                 .accessibilityLabel(willQueue ? "Add prediction run to queue" : "Start prediction run")
@@ -557,14 +567,20 @@ struct PredictView: View {
         isParsing = true
         parseError = nil
         warnings = []
-        controller.buildJobs(request: request.wrappedValue,
+        let requested = request.wrappedValue
+        let inputSignature = requested.inputSignature
+        controller.buildJobs(request: requested,
                              workDir: inputDir) { jobs, notes, error in
             isParsing = false
+            guard request.wrappedValue.inputSignature == inputSignature else {
+                parseError = "The input changed while it was being read. Read the current sequences again."
+                return
+            }
             parseError = error
             warnings = notes
             var updated = request.wrappedValue
             updated.jobs = jobs
-            updated.parsedInputSignature = jobs.isEmpty ? "" : updated.inputSignature
+            updated.parsedInputSignature = jobs.isEmpty ? "" : inputSignature
             updated.normalizeEngineOptions()
             request.wrappedValue = updated
         }

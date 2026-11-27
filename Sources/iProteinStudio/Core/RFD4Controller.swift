@@ -58,7 +58,14 @@ final class RFD4Controller: ObservableObject {
             try encoder.encode(frozen).write(to: directory.appendingPathComponent("studio_rfd4_request.json"), options: .atomic)
             outputRoot = directory; projectSlug = project.slug
             phase = .running; log = []; currentMessage = "Checking inputs and engine provenance…"
-            job.submit(project: project.slug, workflow: "rfd4", output: directory,
+            let starts = frozen.starting_structures.isEmpty ? "\(frozen.count) requested starting backbones" :
+                "\(frozen.starting_structures.count) imported starting structures"
+            let search = frozen.native_search ? "Native search" : frozen.search.label
+            let prediction = frozen.needsPrediction ? "Assessment predictor: " + frozen.predictor : "Backbone and sequence generation"
+            let budget = frozen.time_budget_minutes.map { "Active time budget: \($0.formatted()) minutes" } ?? ""
+            let review = [frozen.task.label + " · " + search, starts, prediction, budget]
+                .filter { !$0.isEmpty }.joined(separator: "\n")
+            job.submit(project: project.slug, workflow: "rfd4", output: directory, reviewSummary: review,
                        preparing: { [weak self] in self?.currentMessage = $0 },
                        update: receive, failure: { [weak self] in self?.phase = .failed($0) })
         } catch { phase = .failed(error.localizedDescription) }

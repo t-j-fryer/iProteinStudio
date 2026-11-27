@@ -3,10 +3,13 @@ import SwiftUI
 struct RFD4MotifAssessmentForm: View {
     @Binding var request: RFD4Request
     @ObservedObject var installer: PipelineInstaller
+    private var hasPartners: Bool {
+        !(request.motif?.partner_chains ?? []).isEmpty || !(request.motif?.ligand_ids ?? []).isEmpty
+    }
     private var enabled: Binding<Bool> {
         Binding(get: { request.motif_assessment != nil }, set: { on in
-            request.motif_assessment = on ? RFD4MotifAssessment() : nil
-            if on { request.search = .native; request.assess_native = false; request.native_search = false; if request.target_msa.isEmpty { request.target_msa = (request.motif?.partner_chains ?? []).isEmpty ? "empty" : "auto" } }
+            if on { request.enableMotifAssessment() }
+            else { request.motif_assessment = nil }
         })
     }
     private func mode(_ key: WritableKeyPath<RFD4MotifAssessment, Bool>) -> Binding<Bool> {
@@ -25,9 +28,13 @@ struct RFD4MotifAssessmentForm: View {
                 if request.motif == nil { Text("Choose motif residues and atoms first so the prediction can be compared with the exact input selection.").font(.caption) }
                 if let assessment = request.motif_assessment {
                     Toggle("Apo · scaffold alone", isOn: mode(\.apo))
-                    Toggle("Holo · scaffold with retained partners", isOn: mode(\.holo))
+                    Toggle("Holo · scaffold with retained partners", isOn: mode(\.holo)).disabled(!hasPartners)
+                    if !hasPartners {
+                        Text("Retain a chain or ligand in the motif editor to enable holo prediction.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                     Picker("Structure predictor", selection: $request.predictor) {
-                        ForEach(RFD4Predictor.allCases.filter { !assessment.holo || (request.motif?.ligand_ids ?? []).isEmpty || $0 == .boltz || $0.family == "ESMFold2" }) { option in
+                        ForEach(request.motifAssessmentPredictors) { option in
                             Text(option.label + (installer.isUsable(option.component) ? "" : " · install in Engines")).tag(option.rawValue)
                         }
                     }

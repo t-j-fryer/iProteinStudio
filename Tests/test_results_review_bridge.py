@@ -48,6 +48,83 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(review.results_review(**self.args,mode='saved')['selected_count'],1)
         rows=review.results_review(**self.args,descending=False)['candidates']
         self.assertEqual([r['candidate_id'] for r in rows],[r['candidate_id'] for r in self.records])
+
+    def test_recipe_and_selective_archive(self):
+        recipe = dict(format='iproteinstudio.design-recipe', schema=1, name='My shared recipe',
+                      intention='minibinder', route='rfd4',
+                      settings=dict(task='protein', search='beam', predictor='boltz', sequence_model='solublempnn', cycles=7))
+        inspected = MCPServer('read').tool_call('workflow_recipe_inspect', {'recipe': recipe})
+        self.assertTrue(inspected['requires_input_review'])
+        with self.assertRaisesRegex(common.StudioError, 'unsupported, private'):
+            MCPServer('read').tool_call('workflow_recipe_inspect', {'recipe': dict(recipe, settings=dict(recipe['settings'], source='local.cif'))})
+
+        for row in self.records:
+            row['source_manifests'] = []
+        imports = self.run / 'imports'
+        imports.mkdir()
+        (imports / 'input.pdb').write_text('captured input')
+        (imports / 'symlink.pdb').symlink_to(self.source)
+        args = dict(self.args, snapshot_sha256=common.canonical_digest(self.records),
+                    candidate_ids=[self.records[0]['candidate_id']], include_inputs=True,
+                    include_structures=False, include_settings=False, include_sequences=False, include_review=False)
+        result = MCPServer('run').tool_call('results_run_record_export', args)
+        with zipfile.ZipFile(result['local_path']) as archive:
+            manifest = json.loads(archive.read('manifest.json'))
+            files = archive.namelist()
+            inputs = [path for path in files if path.startswith('inputs/')]
+            self.assertEqual(len(inputs), 1)
+            self.assertEqual(archive.read(inputs[0]), b'captured input')
+            self.assertEqual(len(files), 2)
+            self.assertNotIn('is_hit', manifest['candidates'][0])
+            self.assertNotIn('sequence', manifest['candidates'][0])
+            self.assertFalse(manifest['included_content']['structures'])
+
+    def test_backbone_progression_checks_seals_and_keeps_missing_verdicts(self):
+        for record in self.records:
+            record['workflow'] = 'rfd4'
+            record['cycle'] = 1
+        self.records[0]['artifacts'][0]['is_hit'] = True
+        path = self.run.resolve() / 'decisions/family0/cycle_001.json'
+        saved = dict(family='family0', cycle=1, candidates=['proposal0', 'proposal1'], selected=['proposal1'])
+        common.atomic_json(path, saved)
+        common.atomic_json(self.run / 'search_completed.json', {'files': {str(path): common.file_digest(path)}})
+        args = dict(self.args, snapshot_sha256=common.canonical_digest(self.records), group_id='family0', metric='ipsae_min')
+        result = MCPServer('read').tool_call('results_backbone_progression', args)
+        cycle = result['series'][0]['cycles'][0]
+        self.assertAlmostEqual(cycle['mean'], .75)
+        self.assertEqual([cycle[key] for key in ('scored_count', 'passed_count', 'checks_recorded', 'retained_count', 'decisions_recorded')],
+                         [2, 1, 1, 1, 2])
+        self.assertEqual([row['retained'] for row in cycle['candidates']], [False, True])
+        self.assertIsNone(cycle['candidates'][1]['passed'])
+        common.atomic_json(path, dict(saved, selected=['proposal0']))
+        with self.assertRaisesRegex(common.StudioError, 'failed its completion hash'):
+            MCPServer('read').tool_call('results_backbone_progression', args)
+
+    def test_exact_comparison_prepends_content_addressed_start_and_checks_family(self):
+        sha = common.file_digest(self.source)
+        path = self.root.resolve() / 'objects/agent/sha256' / sha / 'roles.pdb'
+        path.parent.mkdir(parents=True)
+        path.write_bytes(self.source.read_bytes())
+        manifest = self.run.resolve() / 'generated.json'
+        common.atomic_json(manifest, [dict(family='family0', structure=str(path), structure_sha256=sha)])
+        common.atomic_json(self.run / 'generation_completed.json', {
+            'files': {str(manifest): common.file_digest(manifest), str(path): sha}})
+        python = self.root / 'venvs/NanoHunter_boltz/bin/python'
+        python.parent.mkdir(parents=True)
+        python.touch()
+        args = dict(self.args, fit_chains=['A'], measure_chains=['A'], starting_group_id='family0',
+                    artifacts=[dict(candidate_id=self.records[1]['candidate_id'], artifact_index=0)])
+        with patch('subprocess.run', return_value=subprocess.CompletedProcess([], 0, '{"distances": [], "issues": []}')) as worker:
+            result = MCPServer('read').tool_call('results_structure_compare', args)
+        self.assertEqual(result['artifacts'][0]['role'], 'starting_structure')
+        self.assertEqual(result['artifacts'][0]['sha256'], sha)
+        self.assertEqual(json.loads(worker.call_args.kwargs['input'])['sources'][0]['path'], str(path))
+        invalid = dict(args, artifacts=[dict(candidate_id=self.records[2]['candidate_id'], artifact_index=0)])
+        with self.assertRaisesRegex(common.StudioError, 'must belong'):
+            MCPServer('read').tool_call('results_structure_compare', invalid)
+        path.write_text('substitute')
+        with self.assertRaisesRegex(common.StudioError, 'failed their generation hash'):
+            MCPServer('read').tool_call('results_structure_compare', args)
     def test_catalog_retains_optional_scores_and_exact_native_feedback_pose(self):
         from iprotein_mcp import catalog
         scores=catalog._metrics(dict(run='1',cycle='2',ligand_plddt='80',pbind='0.6',custom_measured_score='4.2',is_hit='1',missing='nan'))

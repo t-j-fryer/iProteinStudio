@@ -1,5 +1,14 @@
 # iProteinStudio release notes
 
+## 0.2.46 (build117)
+
+- Build, edit and share settings-only workflows through the form or drag-and-drop canvas. Open saved recipes with explicit project inputs.
+- Configure greedy or beam search from completed RFD3 and Protein Hunter complexes. Expose guided RFD4 motif input and apo/holo assessment, and select catalog benchmark policies individually.
+- Offer AntiFold alongside AbMPNN and LigandMPNN alongside LASErMPNN on compatible RFD4 sequence searches.
+- Keep a resizable structure viewer in focus while reviewing hits. Group hits by backbone, see cycle progression, select from plots, and shortlist or compare filtered structures in bulk.
+- CLI/MCP bridge65 adds named local commands for workflow plans, result review, alignment and clustering, progression, and selective export. The CLI runs without a desktop or MCP connection.
+- Preserve pinned model runtimes and the optimized ESMFold2/RFD4 adapters. New plans record bridge65 and its workflow snapshot; previous jobs retain their bindings.
+
 ## 0.2.45 (build105)
 
 - Add the offline Molart renderer to prediction and design structure viewers, with 21 upstream protein illustration styles, per-chain choices, Science/Art modes, lighting and PNG export.

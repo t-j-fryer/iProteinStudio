@@ -186,7 +186,7 @@ final class PredictionController: ObservableObject {
         cacheHits = nil
         currentMessage = "Starting…"
         self.configURL = configURL
-        launch(configURL)
+        launch(configURL, reviewSummary: Self.reviewSummary(request))
     }
 
     func retry() {
@@ -198,12 +198,12 @@ final class PredictionController: ObservableObject {
         launch(configURL)
     }
 
-    private func launch(_ configURL: URL) {
+    private func launch(_ configURL: URL, reviewSummary: String = "") {
         let root = configURL.deletingLastPathComponent()
         if let id = BrokerClient.savedJobID(at: root) {
             job.attach(id: id, resume: true, update: receive, failure: { [weak self] in self?.phase = .failed($0) })
         } else {
-            job.submit(project: projectSlug, workflow: "prediction", output: root,
+            job.submit(project: projectSlug, workflow: "prediction", output: root, reviewSummary: reviewSummary,
                        preparing: { [weak self] in self?.currentMessage = $0 },
                        update: receive, failure: { [weak self] in self?.phase = .failed($0) })
         }
@@ -248,6 +248,24 @@ final class PredictionController: ObservableObject {
         guard isRunning else { return }
         currentMessage = "Stopping; waiting for worker processes to exit…"
         job.cancel()
+    }
+
+    static func reviewSummary(_ request: PredictionRequest) -> String {
+        let engines = request.effectivePredictors
+        let engineNames = engines.map(\.label).joined(separator: ", ")
+        let tasks = request.jobs.count * engines.count
+        let largest = request.jobs.max {
+            $0.chains.reduce(0) { $0 + $1.sequence.count } < $1.chains.reduce(0) { $0 + $1.sequence.count }
+        }
+        let largestLine = largest.map { "Largest protein assembly: \($0.name) · \($0.summary)" }
+        let template = request.hasTemplate ? "Template guidance for chains \(request.templateChainIDs.joined(separator: ", "))." : "Template guidance off."
+        let hasAlignments = request.jobs.contains { $0.chains.contains { $0.kind == "protein" && $0.msa == "auto" } }
+        let alignments: String
+        if !hasAlignments { alignments = "Single-sequence inputs." }
+        else if request.offlineOnly { alignments = "Alignments must be available locally. Server lookup is off." }
+        else { alignments = "The configured alignment service may receive sequences on a cache miss." }
+        return ["\(request.jobs.count) input assemblies · \(tasks) input/engine tasks", "Engines: " + engineNames,
+                largestLine ?? "", template, alignments].filter { !$0.isEmpty }.joined(separator: "\n")
     }
 
     static func config(request: PredictionRequest, outputDir: URL) -> PredictionConfig {

@@ -233,16 +233,16 @@ def normalize(request):
     if cfg['task'] == 'ligand' and (cfg['search'] != 'native' or cfg['assess_native'] or cfg['native_search']):
         if cfg['predictor'] not in ('boltz','esmfold2-full-mlx','esmfold2-fast-mlx','esmfold2-600-mlx') or not cfg['ligand_smiles']:
             raise ValueError('Choose a supported ligand predictor and the exact molecule SMILES.')
-        if cfg['search'] != 'native' and cfg['sequence_model'] != 'lasermpnn':
-            raise ValueError('Small-molecule sequence search requires LASErMPNN.')
-        if cfg['search'] != 'native' and cfg['omit_amino_acids'] != 'C':
-            raise ValueError('The qualified ligand sampler excludes cysteine; custom exclusions are not supported.')
+        if cfg['search'] != 'native' and cfg['sequence_model'] not in ('lasermpnn', 'ligandmpnn'):
+            raise ValueError('Small-molecule sequence search requires LASErMPNN or LigandMPNN.')
+        if cfg['search'] != 'native' and cfg['sequence_model'] == 'lasermpnn' and cfg['omit_amino_acids'] != 'C':
+            raise ValueError('LASErMPNN uses a fixed cysteine exclusion. Use LigandMPNN for custom exclusions.')
         if cfg['search'] == 'beam' and cfg['beam_width'] > cfg['proposals']:
             raise ValueError('The first generation must supply every beam place.')
     elif cfg['search'] != 'native' or cfg['assess_native'] or cfg['native_search']:
         if cfg['task'] not in ('protein', 'nanobody'):
             raise ValueError('Protein search requires a protein target or nanobody input. Ligand searches use NISE.')
-        expected = ('abmpnn',) if cfg['task'] == 'nanobody' else ('solublempnn', 'proteinmpnn')
+        expected = ('abmpnn', 'antifold') if cfg['task'] == 'nanobody' else ('solublempnn', 'proteinmpnn')
         if cfg['sequence_model'] not in expected: raise ValueError('Choose a sequence designer appropriate for this task.')
         if cfg['predictor'] not in PREDICTORS:
             raise ValueError('Choose a supported structure predictor.')

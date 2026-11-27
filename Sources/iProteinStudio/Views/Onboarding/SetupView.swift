@@ -15,6 +15,34 @@ struct SetupView: View {
 private struct InnerSetup: View {
     @ObservedObject var installer: PipelineInstaller
     @State private var showOptions = false
+    @State private var showExample = false
+    @State private var intent: SetupIntent = .predict
+
+    private enum SetupIntent: String, CaseIterable {
+        case predict = "Predict a structure"
+        case design = "Design a protein binder"
+
+        var engines: Set<InstallComponent> {
+            switch self {
+            case .predict: return [.boltz]
+            case .design: return [.rfd4, .esmfold2Full]
+            }
+        }
+
+        var detail: String {
+            switch self {
+            case .predict: return "Boltz-2 predicts structures from sequences."
+            case .design: return "RFD4 generates backbones. ESMFold2 Full scores protein complexes in the protein minibinder trial."
+            }
+        }
+    }
+
+    private var selectedComponents: Set<InstallComponent> {
+        var selected = installer.optionalSelection
+        selected.insert(.mpnn)
+        for component in installer.optionalSelection { selected.formUnion(component.requires) }
+        return selected
+    }
     @State private var pendingInstall: EngineInstallPlan?
 
     var body: some View {
@@ -45,8 +73,14 @@ private struct InnerSetup: View {
         }
         .safeAreaInset(edge: .bottom) { footnote }
         .background(StudioPalette.canvas)
+        .onAppear {
+            if !installer.isInstalling && !installer.completedWithIssues && installer.failure == nil {
+                installer.optionalSelection = intent.engines
+            }
+        }
+        .sheet(isPresented: $showExample) { FirstStructureExampleView() }
         .sheet(item: $pendingInstall) { plan in
-            EngineInstallReview(plan: plan) {
+            EngineInstallReview(plan: plan, installed: Set(plan.components.filter { installer.isUsable($0) })) {
                 installer.optionalSelection = Set(plan.components.filter { !$0.isCore })
                 pendingInstall = nil
                 installer.install()
@@ -64,36 +98,41 @@ private struct InnerSetup: View {
                 reuseCard(existing)
             }
 
-            Text("Base setup includes RFD4, ESMFold2 Full, Boltz-2 with its affinity head, SolubleMPNN, AbMPNN and LASErMPNN. Studio also installs their managed Python environments, shared ESMC encoder, chemical data and required libraries. ProteinMPNN and LigandMPNN share the core sequence-design installation. Other engines are optional. The complete base setup requires Apple Silicon and macOS 26.2 or newer.")
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            Button { showExample = true } label: {
+                Label("View T4 lysozyme", systemImage: "cube.transparent")
+            }
+            Text("Open the structure before installing engines.")
+                .font(.caption).foregroundStyle(.secondary)
+
+            Picker("I want to", selection: $intent) {
+                ForEach(SetupIntent.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .frame(maxWidth: 480)
+            .onChange(of: intent) { _, task in installer.optionalSelection = task.engines }
+            Text(intent.detail).font(.callout).foregroundStyle(.secondary)
+            ForEach(selectedComponents.filter { !$0.canInstallRuntime }.sorted { $0.label < $1.label }) { component in
+                Label(component.label + " needs " + component.runtimeRequirement,
+                      systemImage: "exclamationmark.triangle")
+                    .font(.caption).foregroundStyle(.orange)
+            }
 
             DisclosureGroup(isExpanded: $showOptions) {
                 optionalComponents
             } label: {
-                Text("Customize base setup and optional extras").font(.callout.weight(.medium))
+                Text("Choose other engines").font(.callout.weight(.medium))
             }
             .frame(maxWidth: 480)
 
-            Button("Use base selection") {
-                installer.optionalSelection = InstallComponent.baseSelection.subtracting([.mpnn])
-            }
-
             Button {
-                var selected = installer.optionalSelection
-                selected.insert(.mpnn)
-                for component in installer.optionalSelection {
-                    selected.formUnion(component.requires)
-                }
-                pendingInstall = EngineInstallPlan(components: Array(selected))
+                pendingInstall = EngineInstallPlan(components: Array(selectedComponents))
             } label: {
                 Label("Review Setup Downloads…", systemImage: "list.bullet.clipboard.fill")
                     .frame(maxWidth: 260)
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
-
+            .disabled(selectedComponents.contains { !$0.canInstallRuntime })
             Text("Portable engine packages include their own runtime dependencies; you do not need to install Python, Homebrew or Xcode. A source-build fallback requires Apple's Command Line Tools, which Studio checks before proceeding. The base setup downloads many gigabytes and can take a while on first run.")
                 .font(.caption)
                 .foregroundStyle(.tertiary)
@@ -238,5 +277,34 @@ private struct InnerSetup: View {
             .padding(.bottom, 16)
             .frame(maxWidth: .infinity)
             .background(StudioPalette.canvas)
+    }
+}
+
+
+private struct FirstStructureExampleView: View {
+    @Environment(\.dismiss) private var dismiss
+    private var bundledStructure: URL? {
+        AppPaths.webRoot?.deletingLastPathComponent()
+            .appendingPathComponent("examples/t4_lysozyme/2LZM.pdb")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                VStack(alignment: .leading) {
+                    Text("T4 lysozyme").font(.title2.bold())
+                    Text("Experimental structure · PDB 2LZM").foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
+            }
+            if let bundledStructure, FileManager.default.fileExists(atPath: bundledStructure.path) {
+                StructureViewer(structurePath: bundledStructure.path).frame(maxHeight: .infinity)
+            } else {
+                ContentUnavailableView("Example file unavailable", systemImage: "cube.transparent")
+            }
+        }
+        .padding(18)
+        .frame(width: 740, height: 500)
     }
 }

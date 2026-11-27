@@ -231,7 +231,7 @@ immutable plan; it does not grant an admission override. The app's per-submissio
 Proceed/Cancel report records consent, while headless planners retain explicit
 `memory_policy` admission. See [memory estimates](MEMORY_ESTIMATES.md).
 
-Clients must reconnect to load bridge61 and refreshed skill resources. If a
+Reconnect clients after installing bridge65 to load its tools and refreshed skill resources. If a
 client copied the portable skill into its own skill directory, replace that copy
 with the newly shipped directory; registration alone cannot update copied skills.
 No external-viewer app is installed or started by the bridge.

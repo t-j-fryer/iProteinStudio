@@ -17,7 +17,7 @@ struct SaveDesignWorkflowSheet: View {
             HStack {
                 Button("Cancel", role: .cancel) { dismiss() }
                 Spacer()
-                Button("Save button") { if save() { dismiss() } else { failed = true } }
+                Button("Save workflow") { if save() { dismiss() } else { failed = true } }
                     .buttonStyle(.borderedProminent).disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }.padding(24).frame(width: 450)
@@ -31,6 +31,9 @@ struct DesignHomeView: View {
     let onSelect: (WorkspaceMode) -> Void
     @State private var recommended: Recommendation?
     @State private var custom: DesignIntention?
+    @State private var shareRecipe: SavedDesignWorkflow?
+    @State private var recipeMessage: String?
+    @State private var recipeError: String?
 
     struct Recommendation: Identifiable {
         let intention: DesignIntention
@@ -58,19 +61,23 @@ struct DesignHomeView: View {
                                  ? "RFD4 → Boltz binding probability + ligand confidence"
                                  : "RFD4 → ESMFold2 Full").font(.callout).foregroundStyle(.secondary)
                             HStack {
-                                Button("Easy target") { recommended = .init(intention: intention, hard: false) }
-                                    .accessibilityLabel("\(intention.label) · easy target")
+                                Button("Set up native design") { recommended = .init(intention: intention, hard: false) }
+                                    .accessibilityLabel("\(intention.label) · set up native design")
                                     .accessibilityIdentifier("recommended-\(intention.rawValue)-easy")
-                                Button("Hard target · 7-cycle beam") { recommended = .init(intention: intention, hard: true) }
-                                    .accessibilityLabel("\(intention.label) · hard target · seven-cycle beam")
+                                Button("Explore with beam search") { recommended = .init(intention: intention, hard: true) }
+                                    .accessibilityLabel("\(intention.label) · explore with beam search")
                                     .accessibilityIdentifier("recommended-\(intention.rawValue)-hard")
                             }.buttonStyle(.bordered)
                         }
                         Spacer(minLength: 0)
                     }.padding(18).frame(maxWidth: .infinity, alignment: .leading).modifier(StudioSurface())
                 }
-                if !app.savedWorkflows.isEmpty {
+                HStack {
                     Text("Your workflows").font(.title2.weight(.semibold))
+                    Spacer()
+                    Button("Import recipe…", action: importRecipe)
+                }
+                if !app.savedWorkflows.isEmpty {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 240))], spacing: 12) {
                         ForEach(app.savedWorkflows) { workflow in
                             Button {
@@ -85,10 +92,16 @@ struct DesignHomeView: View {
                                     Spacer()
                                 }.padding(12).modifier(StudioSurface())
                             }.buttonStyle(.plain)
+                                .contextMenu {
+                                    Button("Share recipe…") { shareRecipe = workflow }
+                                }
                         }
                     }
-                    Text("Saved buttons open their settings and inputs for review before you start.").font(.caption).foregroundStyle(.secondary)
+                    Text("Open a saved workflow to review it. Control-click its button to share a settings-only recipe.").font(.caption).foregroundStyle(.secondary)
+                } else {
+                    Text("Save a configured workflow to add a button here.").font(.caption).foregroundStyle(.secondary)
                 }
+                if let recipeMessage { Text(recipeMessage).font(.callout) }
                 Text("Build a custom workflow").font(.title2.weight(.semibold))
                 HStack {
                     Button("NISE · small-molecule search") { openDirect(.nise, intention: .smallMolecule) }
@@ -117,6 +130,31 @@ struct DesignHomeView: View {
             .sheet(item: $custom) { intention in
                 CustomWorkflowSheet(project: project, intention: intention, onSelect: onSelect)
             }
+            .sheet(item: $shareRecipe) { workflow in
+                ShareDesignRecipeSheet(workflow: workflow)
+            }
+            .alert("Could not import recipe", isPresented: Binding(get: { recipeError != nil }, set: { if !$0 { recipeError = nil } })) {
+                Button("OK") { recipeError = nil }
+            } message: { Text(recipeError ?? "") }
+    }
+
+    private func importRecipe() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        panel.canChooseDirectories = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        do {
+            let handle = try FileHandle(forReadingFrom: url)
+            defer { try? handle.close() }
+            let data = try handle.read(upToCount: PortableDesignRecipe.maximumBytes + 1) ?? Data()
+            let policy = try PortableDesignRecipe.policy(in: AppPaths.bundledPipeline)
+            let recipe = try PortableDesignRecipe.read(data, policy: policy)
+            if app.importWorkflow(recipe) {
+                recipeMessage = "Recipe added. Open its button to attach inputs and review settings."
+            } else {
+                recipeError = app.storageMessage ?? "The workflow library is unavailable."
+            }
+        } catch { recipeError = error.localizedDescription }
     }
     private func openDirect(_ route: DesignWorkflowRoute, intention: DesignIntention) {
         app.updateProject(id: project.id) { p in
@@ -127,6 +165,43 @@ struct DesignHomeView: View {
             }
         }
         onSelect(route.mode)
+    }
+}
+
+private struct ShareDesignRecipeSheet: View {
+    let workflow: SavedDesignWorkflow
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var error: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Share workflow recipe").font(.title2.bold())
+            TextField("Shared recipe name", text: $name).textFieldStyle(.roundedBorder)
+                .accessibilityLabel("Shared recipe name")
+            Text("The JSON contains the selected route and supported reusable settings. Recipients supply their own sequences, molecules, structures, alignments and site-specific settings. Choose a name suitable for sharing.")
+                .foregroundStyle(.secondary)
+            if let error { Text(error).foregroundStyle(.red) }
+            HStack {
+                Button("Cancel", role: .cancel) { dismiss() }
+                Spacer()
+                Button("Save Recipe…", action: save).buttonStyle(.borderedProminent)
+            }
+        }.padding(22).frame(width: 460)
+        .onAppear { name = workflow.intention.label + " workflow" }
+    }
+
+    private func save() {
+        do {
+            let policy = try PortableDesignRecipe.policy(in: AppPaths.bundledPipeline)
+            let data = try PortableDesignRecipe.export(workflow, named: name, policy: policy)
+            let panel = NSSavePanel()
+            panel.nameFieldStringValue = WorkspaceNaming.slugify(name) + ".studio-recipe.json"
+            panel.allowedContentTypes = [.json]
+            guard panel.runModal() == .OK, let url = panel.url else { return }
+            try data.write(to: url, options: .atomic)
+            dismiss()
+        } catch { self.error = error.localizedDescription }
     }
 }
 
@@ -305,10 +380,24 @@ struct CustomWorkflowSheet: View {
     let intention: DesignIntention
     let onSelect: (WorkspaceMode) -> Void
     @State private var route: DesignWorkflowRoute = .rfd4
-    @State private var task: RFD4Task = .monomer
-    @State private var search: DesignSearchPolicy = .native
-    @State private var assess = false
+    @State private var draft = RFD4Request()
+    @AppStorage("design.workflowEditor.visual") private var visual = false
+    @State private var rfd3Draft = RFD3Request()
+    @State private var hunterDraft = DesignRequest()
+    @State private var rfd3RefinementDraft = DesignRequest()
+    @State private var niseDraft = NISERequest()
     @State private var showMotifBeta = false
+    @State private var showMotifEditor = false
+    @State private var importPolicy: DesignSearchPolicy?
+    @State private var startingComplexes: [String] = []
+
+    private var offersStructureSearch: Bool {
+        intention.structureSearchTask != nil && (route == .rfd3 || route == .proteinHunter)
+    }
+    private var importedDraft: RFD4Request? {
+        guard let importPolicy, let task = intention.structureSearchTask else { return nil }
+        return RFD4Request.searchFromStructures(task: task, policy: importPolicy, paths: startingComplexes)
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack {
@@ -318,39 +407,68 @@ struct CustomWorkflowSheet: View {
                     Text("Build your workflow").foregroundStyle(.secondary)
                 }
             }
-            Picker("Starting method", selection: Binding(get: { route == .rfd3 ? .rfd4 : route }, set: { route = $0 })) {
-                ForEach(intention.routes.filter { $0 != .rfd3 }, id: \.self) { option in
-                    Text(option == .rfd4 ? "Backbone generation" : option.label).tag(option)
-                }
-            }
-            if route == .rfd4 || route == .rfd3 {
-                Picker("Backbone generator", selection: $route) {
-                    Text("RFD4").tag(DesignWorkflowRoute.rfd4)
-                    if intention.routes.contains(.rfd3) { Text("RFdiffusion3").tag(DesignWorkflowRoute.rfd3) }
-                }
-                Text("The generator determines the available conditioning and search options.").font(.caption).foregroundStyle(.secondary)
-            }
-            if route == .rfd4 {
-                if intention.rfd4Tasks.count > 1 {
-                    Picker("Operation", selection: $task) {
-                        ForEach(intention.rfd4Tasks) { Text($0.label).tag($0) }
+            Picker("Workflow editor", selection: $visual) {
+                Text("Form").tag(false)
+                Text("Drag and drop").tag(true)
+            }.pickerStyle(.segmented).frame(maxWidth: 310)
+            if visual {
+                DesignWorkflowCanvas(prefix: canvasStages, request: route == .rfd4 ? $draft : nil,
+                    motifInputStage: route == .rfd4 ? DesignWorkflowCanvas.motifInputStage(draft,
+                        sequence: configureWorkflow, choose: chooseMotifSource, edit: { showMotifEditor = true }) : nil)
+            } else {
+                Picker("Starting method", selection: Binding(get: { route == .rfd3 ? .rfd4 : route }, set: { route = $0 })) {
+                    ForEach(intention.routes.filter { $0 != .rfd3 }, id: \.self) { option in
+                        Text(option == .rfd4 ? "Backbone generation" : option.label).tag(option)
                     }
                 }
-                if [.protein, .nanobody, .ligand].contains(task) {
-                    Picker("Sequence exploration", selection: $search) {
-                        ForEach(DesignSearchPolicy.allCases) { Text($0.label).tag($0) }
+                if route == .rfd4 || route == .rfd3 {
+                    Picker("Backbone generator", selection: $route) {
+                        Text("RFD4").tag(DesignWorkflowRoute.rfd4)
+                        if intention.routes.contains(.rfd3) { Text("RFdiffusion3").tag(DesignWorkflowRoute.rfd3) }
                     }
-                    if search == .native { Toggle("Score generated sequences", isOn: $assess) }
-                    Text(task == .ligand ? "Boltz assesses binding probability and ligand confidence."
-                         : "ESMFold2 Full refolds candidates. Choose another supported predictor in the next step.").font(.caption).foregroundStyle(.secondary)
+                    Text("The generator determines the available conditioning and search options.").font(.caption).foregroundStyle(.secondary)
                 }
+                if route == .rfd4 {
+                    if intention.rfd4Tasks.count > 1 {
+                        Picker("Operation", selection: Binding(get: { draft.task }, set: setTask)) {
+                            ForEach(intention.rfd4Tasks) { Text($0.label).tag($0) }
+                        }
+                    }
+                    if draft.canSearch {
+                        Picker("Sequence exploration", selection: $draft.search) {
+                            ForEach(DesignSearchPolicy.allCases) { Text($0.label).tag($0) }
+                        }
+                        if draft.search == .native { Toggle("Score generated sequences", isOn: $draft.assess_native) }
+                        Text(draft.task == .ligand ? "Boltz assesses binding probability and ligand confidence."
+                             : "ESMFold2 Full refolds candidates. Choose another supported predictor in the next step.").font(.caption).foregroundStyle(.secondary)
+                    }
+                    if intention == .motif {
+                        Button(draft.annotated_input ? "Choose annotated CIF…" : "Choose motif PDB or CIF…", action: chooseMotifSource)
+                        if !draft.annotated_input {
+                            HStack {
+                                Button("Predict from sequence…", action: configureWorkflow)
+                                Button("Choose residues and atoms…") { showMotifEditor = true }.disabled(draft.source.isEmpty)
+                            }
+                            if let motif = draft.motif { Text("\(motif.residues.count) motif residues selected").font(.caption) }
+                        }
+                    }
+                }
+            }
+            if offersStructureSearch {
+                if !visual {
+                    Picker("Search method", selection: $importPolicy) {
+                        Text("\(route.label) workflow").tag(nil as DesignSearchPolicy?)
+                        ForEach(StructureSearchSetup.policies) { Text("\($0.label) from structures").tag(Optional($0)) }
+                    }
+                }
+                if let importPolicy { StructureSearchSetup(policy: importPolicy, paths: $startingComplexes) }
             }
             if intention == .motif && route == .proteinHunter {
                 Text("Boltz X-token scaffolding preserves motif sequences; coordinates can move. Use RFD3 or RFD4 to constrain the motif's structure.").font(.caption).foregroundStyle(.secondary)
             }
             if intention == .motif {
-                Button("Atomic motif beta · template-guided Boltz") { showMotifBeta = true }
-                Text("Existing benchmark-motif pilots start from RFD3 and guide Boltz with mapped motif residues. General template-guided X-token scaffolding is not yet available.")
+                Button("Template-guided Boltz benchmark…") { showMotifBeta = true }
+                Text("Run fixed, iterative, greedy or beam search on motifs from the benchmark catalog.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Text("Continue to configure inputs, conditioning, search depth and assessment. Save your configured workflow as a button from the design toolbar.")
@@ -358,47 +476,123 @@ struct CustomWorkflowSheet: View {
             HStack {
                 Button("Cancel", role: .cancel) { dismiss() }
                 Spacer()
-                Button("Configure workflow") { configure(); dismiss(); onSelect(route.mode) }.buttonStyle(.borderedProminent)
+                Button(importPolicy == nil ? "Configure workflow" : "Configure search", action: configureWorkflow)
+                    .buttonStyle(.borderedProminent).disabled(importPolicy != nil && importedDraft == nil)
             }
-        }.padding(28).frame(width: 560)
-            .onAppear { task = intention.rfd4Tasks[0] }
+        }.padding(28).frame(width: visual ? 790 : 560)
+            .onAppear {
+                setTask(intention.rfd4Tasks[0])
+                rfd3Draft.targetKind = intention == .smallMolecule ? .smallMolecule : .protein
+                rfd3Draft.designMode = intention == .motif ? .motifScaffolding : intention == .optimize ? .partialDiffusion : .deNovo
+                rfd3Draft.reconcileSequenceModel()
+                rfd3Draft.reconcileVerification()
+                hunterDraft = initialHunterRequest()
+                rfd3RefinementDraft = initialHunterRequest()
+                rfd3RefinementDraft.initializationMethod = "rfd3"
+                rfd3RefinementDraft.designPredictor = .esmfold2Full
+                niseDraft = project.nise
+            }
+            .onChange(of: route) { _, _ in importPolicy = nil; startingComplexes = [] }
             .sheet(isPresented: $showMotifBeta) { MotifBetaView(project: project) }
+            .sheet(isPresented: $showMotifEditor) {
+                RFD4MotifEditor(source: draft.source, initial: draft.motif) { motif, smiles in
+                    draft.applyGuidedMotif(motif, ligandSMILES: smiles)
+                }
+            }
     }
+
+    private var canvasStages: [DesignWorkflowCanvas.Stage] {
+        let generator = DesignWorkflowCanvas.Stage(slot: .generator, selected: route.rawValue,
+            choices: intention.routes.map { .init(key: $0.rawValue, title: $0.label) }) {
+                if let method = DesignWorkflowRoute(rawValue: $0) { route = method }
+            }
+        if route == .rfd4 {
+            let operation = DesignWorkflowCanvas.Stage(slot: .treatment, selected: draft.task.rawValue,
+                choices: intention.rfd4Tasks.map { .init(key: $0.rawValue, title: $0.label) }) {
+                    if let task = RFD4Task(rawValue: $0) { setTask(task) }
+                }
+            return [generator, operation]
+        }
+        switch route {
+        case .rfd3:
+            return [generator] + DesignWorkflowCanvas.rfd3Stages($rfd3Draft, imported: importPolicy,
+                openSearch: offersStructureSearch ? { importPolicy = $0 } : nil)
+        case .proteinHunter:
+            return [generator] + DesignWorkflowCanvas.hunterStages($hunterDraft, imported: importPolicy,
+                openSearch: offersStructureSearch ? { importPolicy = $0 } : nil)
+        case .rfd3Monomer:
+            return [generator] + DesignWorkflowCanvas.hunterStages($rfd3RefinementDraft, lockRFD3Start: true)
+        case .nise:
+            return [generator] + DesignWorkflowCanvas.niseStages($niseDraft)
+        case .rfd4:
+            return [generator]
+        }
+    }
+
+    private func initialHunterRequest() -> DesignRequest {
+        var request = DesignRequest()
+        request.designType = intention == .nanobody ? .nanobody : [.monomer, .motif].contains(intention) ? .monomer : .minibinder
+        request.targetKind = intention == .smallMolecule ? .ligand : .protein
+        request.designer = intention == .nanobody ? .abmpnn : intention == .smallMolecule ? .lasermpnn : .solublempnn
+        request.postPredictors = [.esmfold2Full]
+        if request.designType == .monomer {
+            request.applyTypeDefaults()
+            request.postPredictors = []
+        }
+        if intention == .optimize { request.nativeBinderMode = "partialRedesign" }
+        if intention == .motif { request.nativeBinderMode = "motifScaffolding" }
+        return request
+    }
+
+    private func setTask(_ task: RFD4Task) {
+        if draft.task == task { return }
+        var request = RFD4Request()
+        if [.protein, .nanobody, .ligand].contains(task) {
+            request = RecommendedDesign.request(intention: task == .nanobody ? .nanobody : task == .ligand ? .smallMolecule : .minibinder,
+                                                hard: false, minutes: 60)
+            request.count = 1
+            request.time_budget_minutes = nil
+            request.search = draft.search
+            request.assess_native = draft.assess_native
+        }
+        request.task = task
+        request.annotated_input = task == .annotated
+        draft = request
+    }
+
+    private func chooseMotifSource() {
+        guard let path = chooseDesignStructures(annotated: draft.annotated_input).first, path != draft.source else { return }
+        draft.source = path
+        draft.motif = nil
+        draft.motif_assessment = nil
+    }
+
+    private func configureWorkflow() {
+        if let importedDraft {
+            app.configureStructureSearch(importedDraft, projectID: project.id, intention: intention)
+            dismiss()
+            onSelect(.rfdiffusion)
+        } else if importPolicy == nil {
+            configure()
+            dismiss()
+            onSelect(route.mode)
+        }
+    }
+
     private func configure() {
         app.updateProject(id: project.id) { p in
             p.designIntention = intention; p.preferredMode = route.mode
             switch route {
             case .rfd4:
-                var r = RFD4Request(); r.task = task
-                if [.protein, .nanobody, .ligand].contains(task) {
-                    r = RecommendedDesign.request(intention: task == .nanobody ? .nanobody : task == .ligand ? .smallMolecule : .minibinder,
-                                                  hard: false, minutes: 60)
-                    r.count = 1; r.time_budget_minutes = nil; r.search = search; r.assess_native = assess
-                }
-                r.annotated_input = task == .annotated
-                p.rfd4 = r; p.diffusionEngine = "rfd4"
+                p.rfd4 = draft; p.diffusionEngine = "rfd4"
             case .rfd3:
-                p.rfd3 = RFD3Request(); p.diffusionEngine = "rfd3"
-                p.rfd3.targetKind = intention == .smallMolecule ? .smallMolecule : .protein
-                p.rfd3.sequenceModel = intention == .smallMolecule ? .lasermpnn : .solublempnn
-                p.rfd3.designMode = intention == .motif ? .motifScaffolding : intention == .optimize ? .partialDiffusion : .deNovo
-            case .proteinHunter, .rfd3Monomer:
-                p.request = DesignRequest(); p.request.designType = intention == .nanobody ? .nanobody : .minibinder
-                p.request.targetKind = intention == .smallMolecule ? .ligand : .protein
-                p.request.postPredictors = [.esmfold2Full]
-                p.request.designer = intention == .nanobody ? .abmpnn : intention == .smallMolecule ? .lasermpnn : .solublempnn
-                if intention == .monomer {
-                    p.request.designType = .monomer; p.request.targetSequence = ""
-                    p.request.postPredictors = []; p.request.postOnlyHits = false
-                    p.request.postFilters.minimumIPTM = nil; p.request.postFilters.minimumIPSAEMin = nil
-                    if route == .rfd3Monomer {
-                        p.request.initializationMethod = "rfd3"
-                        p.request.designPredictor = .esmfold2Full
-                    }
-                }
-                if intention == .optimize { p.request.nativeBinderMode = "partialRedesign" }
-                if intention == .motif { p.request.designType = .monomer; p.request.applyTypeDefaults(); p.request.nativeBinderMode = "motifScaffolding" }
-            case .nise: break
+                p.rfd3 = rfd3Draft; p.diffusionEngine = "rfd3"
+            case .proteinHunter:
+                p.request = hunterDraft
+            case .rfd3Monomer:
+                p.request = rfd3RefinementDraft
+            case .nise:
+                p.nise = niseDraft
             }
         }
     }

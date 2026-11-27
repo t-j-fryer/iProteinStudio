@@ -42,7 +42,11 @@ struct ResultSpatialControls: View {
     @Binding var policy: ResultSpatialPolicy?
     let candidates: [ResultCandidate]
     @ObservedObject var controller: ResultSpatialController
+    var selectedPose: StudioResultItem? = nil
     @State private var expanded = false
+    @State private var showPicker = false
+
+    private var pose: StudioResultItem? { selectedPose ?? candidates.first?.analysisSource }
 
     private var value: Binding<ResultSpatialPolicy> {
         Binding(get: { policy ?? ResultSpatialPolicy() }, set: { policy = $0 })
@@ -88,9 +92,11 @@ struct ResultSpatialControls: View {
                     Text("Use author IDs/names from the exact predicted structure. No SMILES atom indices or numbering from a different PDB are substituted. Missing sites fail. Every candidate must satisfy these criteria before sorting and family limits.")
                         .font(.caption).foregroundStyle(.secondary)
                     HStack {
-                        Button("Inspect exact pose IDs") {
-                            if let source = candidates.first?.analysisSource { controller.inspect(source.structureURL) }
-                        }.disabled(controller.busy || candidates.isEmpty)
+                        Button("Pick sites on pose…") { showPicker = true }
+                            .disabled(controller.busy || pose == nil)
+                        Button("Inspect pose IDs") {
+                            if let pose { controller.inspect(pose.structureURL) }
+                        }.disabled(controller.busy || pose == nil)
                         Button("Analyze \(candidates.count) candidates") { controller.run(candidates: candidates, policy: value.wrappedValue) }
                             .disabled(controller.busy || candidates.isEmpty || value.wrappedValue.validationMessage != nil)
                         if controller.busy { ProgressView().controlSize(.small); Button("Cancel analysis") { controller.cancel() } }
@@ -124,6 +130,11 @@ struct ResultSpatialControls: View {
                 }
             }.textFieldStyle(.roundedBorder).padding(.top, 8)
         }.font(.callout)
+        .sheet(isPresented: $showPicker) {
+            if let pose {
+                SpatialPosePicker(pose: pose, policy: value, controller: controller)
+            }
+        }
         .onChange(of: policy != nil, initial: true) { _, enabled in if enabled { expanded = true } }
         .onChange(of: value.wrappedValue.mode) { _, mode in
             if policy != nil && mode == .protein {
@@ -131,5 +142,91 @@ struct ResultSpatialControls: View {
                 value.wrappedValue.minimumBurial = ""; value.wrappedValue.maximumBurial = ""
             }
         }
+    }
+}
+
+
+private struct SpatialPosePicker: View {
+    let pose: StudioResultItem
+    @Binding var policy: ResultSpatialPolicy
+    @ObservedObject var controller: ResultSpatialController
+    @Environment(\.dismiss) private var dismiss
+    @State private var picked: [[String]] = []
+
+    private var sites: [[String]] { picked.filter { $0.count == 4 } }
+    private var target: String? {
+        let chains = Set(sites.map { $0[0] })
+        guard chains.count == 1, let chain = chains.first, !chain.isEmpty else { return nil }
+        return chain
+    }
+    private struct Inventory: Decodable {
+        struct Chain: Decodable {
+            let protein_residues: [String]
+            let ligands: [String: [String]]
+        }
+        let chains: [String: Chain]
+    }
+
+    private var inventory: Inventory? {
+        guard controller.inventorySource == pose.structureURL, let raw = controller.inventory else { return nil }
+        return try? JSONDecoder().decode(Inventory.self, from: Data(raw.utf8))
+    }
+
+    private var valid: Bool {
+        guard let target, let record = inventory?.chains[target] else { return false }
+        let residueIDs = Set(sites.map { $0[1] + $0[2] })
+        if policy.mode == .protein { return residueIDs.isSubset(of: Set(record.protein_residues)) }
+        guard residueIDs.count == 1, let residue = residueIDs.first else { return false }
+        let names = Set(sites.map { $0[3] })
+        return !names.contains("") && record.ligands.contains { key, atoms in
+            key.hasPrefix(residue + ":") && names.isSubset(of: Set(atoms))
+        }
+    }
+
+    private var summary: String {
+        if controller.busy { return "Reading exact author IDs…" }
+        if inventory == nil { return controller.message ?? "Exact author IDs are unavailable." }
+        if sites.isEmpty { return "Select sites from one chain or ligand." }
+        return valid ? "Verified against the exact pose’s author IDs." : "The picks do not map to one chain or ligand in this pose."
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(policy.mode == .protein ? "Pick target residues" : "Pick ligand atoms").font(.title2.bold())
+                Text(pose.title + " · " + pose.scoreSource + " · " + pose.artifactRole.label)
+                    .font(.caption).foregroundStyle(.secondary)
+                Text(policy.mode == .protein
+                     ? "Click residues from one target chain. Pick again to deselect."
+                     : "Select one ligand and click its atoms. Pick again to deselect.")
+                    .font(.callout)
+            }
+            Py2DmolViewer(structurePath: pose.structureURL.path, selection: nil, showsControls: true,
+                          spatialPicking: policy.mode.rawValue, onSpatialPicks: { picked = $0 })
+            if !sites.isEmpty {
+                Text(sites.map { site in site[0] + ":" + site[1] + site[2] + (site[3].isEmpty ? "" : "/" + site[3]) }.joined(separator: ", "))
+                    .font(.caption.monospaced()).lineLimit(2).textSelection(.enabled)
+            }
+            HStack {
+                Text(summary)
+                    .font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Use picked sites") {
+                    guard valid, let target else { return }
+                    var updated = policy
+                    updated.targetChain = target
+                    if updated.mode == .protein {
+                        updated.residues = Set(sites.map { $0[1] + $0[2] }).sorted().joined(separator: ",")
+                    } else {
+                        updated.ligandResidue = sites[0][1] + sites[0][2]
+                        updated.atoms = Set(sites.map { $0[3] }).sorted().joined(separator: ",")
+                    }
+                    policy = updated
+                    dismiss()
+                }.buttonStyle(.borderedProminent).disabled(!valid)
+            }
+        }.padding(18).frame(width: 690, height: 520)
+        .task(id: pose.structureURL) { controller.inspect(pose.structureURL) }
     }
 }

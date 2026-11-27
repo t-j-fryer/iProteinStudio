@@ -60,7 +60,12 @@ def _complete_index(run_id):
             sequence_cache[source_id] = sequences
         if source_id not in source_cache:
             source_cache[source_id] = []
-            for relative in ('studio_run.json', 'studio_job.json', 'config/studio_request.json', 'rfd4_config.json', 'settings.json', 'target_ligands.json'):
+            manifests = ('studio_run.json', 'studio_job.json', 'config/studio_request.json', 'rfd4_config.json',
+                         'settings.json', 'target_ligands.json')
+            if kind == 'rfd4':
+                manifests += ('studio_rfd4_request.json', 'generation_completed.json', 'search_completed.json',
+                              'active_time.json', 'budget_result.json')
+            for relative in manifests:
                 path = (source_root/relative).resolve()
                 if path.is_file():
                     if source_root not in path.parents: raise StudioError('Unsafe source manifest.')
@@ -117,7 +122,11 @@ def candidates_list(run_id, limit=50, cursor=None):
     return dict(schema_version=1,run_id=run_id,snapshot_sha256=digest,total_count=len(records),
                 offset=offset,candidates=records[offset:end],next_cursor=next_cursor)
 
-def candidate_export(run_id, candidate_ids, snapshot_sha256):
+RUN_INPUT_EXTENSIONS = {'.pdb', '.cif', '.mmcif', '.a3m', '.fa', '.fasta', '.sdf', '.mol', '.mol2', '.json', '.txt', '.yaml', '.yml'}
+
+
+def candidate_export(run_id, candidate_ids, snapshot_sha256, *, include_inputs=False, include_structures=True,
+                     include_sequences=True, include_settings=True, include_review=True, include_content_manifest=False):
     if not isinstance(candidate_ids, list) or not 1 <= len(candidate_ids) <= 100:
         raise StudioError('Select between 1 and 100 candidates.')
     records = _index(run_id)
@@ -125,12 +134,18 @@ def candidate_export(run_id, candidate_ids, snapshot_sha256):
     by_id={r['candidate_id']:r for r in records}
     if len(set(candidate_ids))!=len(candidate_ids) or any(k not in by_id for k in candidate_ids):
         raise StudioError('Export requires distinct candidate IDs from the current run snapshot.')
+    if not any((include_inputs, include_structures, include_sequences, include_settings, include_review)):
+        raise StudioError('Choose at least one type of content to export.')
     selected=[by_id[k] for k in candidate_ids]
     files={}; total=0
     for candidate in selected:
         root=catalog.resolve_run(candidate['run_id'])
         for index,artifact in enumerate(candidate['artifacts']):
-            for key in ['path','confidence_json']:
+            for key, include in [('path', include_structures), ('confidence_json', include_review and include_structures)]:
+                if not include:
+                    artifact.pop(key,None)
+                    artifact.pop(key+'_sha256',None)
+                    continue
                 if not artifact.get(key):continue
                 relative=Path(artifact[key])
                 path=(root/relative).resolve()
@@ -147,10 +162,11 @@ def candidate_export(run_id, candidate_ids, snapshot_sha256):
                 files[name]=data
                 artifact[key]=name
                 artifact[key+'_sha256']=hashlib.sha256(data).hexdigest()
-    sources = {}
+    sources, missing_inputs, handled = {}, [], set()
     for candidate in selected:
         root = catalog.resolve_run(candidate['run_id'])
-        for item in candidate['source_manifests']:
+        source_manifests = candidate['source_manifests'] if include_settings else []
+        for item in source_manifests:
             path = (root/item['path']).resolve()
             name = 'sources/'+canonical_digest(candidate['run_id'])+'/'+item['path']
             if name in sources: continue
@@ -161,15 +177,51 @@ def candidate_export(run_id, candidate_ids, snapshot_sha256):
                 raise StudioError('Source manifest changed or exceeds the export limit.')
             files[name]=data
             sources[name]=dict(run_id=candidate['run_id'], source_path=item['path'])
+        if not include_settings:
+            candidate.pop('source_manifests', None)
+        if include_inputs and root not in handled:
+            handled.add(root)
+            imports = root / 'imports'
+            available = []
+            if imports.is_dir() and imports.resolve() == imports:
+                available = [p for p in sorted(imports.iterdir()) if p.is_file() and p.resolve() == p
+                             and p.suffix.lower() in RUN_INPUT_EXTENSIONS]
+            if not available:
+                missing_inputs.append(candidate['run_id'])
+            if len(available) > 128:
+                raise StudioError('Run contains more than 128 captured input files.')
+            for i, path in enumerate(available):
+                name = f"inputs/{canonical_digest(candidate['run_id'])}/{i+1:03d}{path.suffix.lower()}"
+                expected = file_digest(path) if path.stat().st_size <= MAX_EXPORT_BYTES-total else None
+                with path.open('rb') as handle:
+                    data = handle.read(MAX_EXPORT_BYTES-total+1)
+                total += len(data)
+                if total > MAX_EXPORT_BYTES or hashlib.sha256(data).hexdigest() != expected:
+                    raise StudioError('Captured input changed or exceeds the export limit.')
+                files[name] = data
+                sources[name] = dict(run_id=candidate['run_id'], source_path='imports/' + path.name)
+        if not include_review:
+            for key in ('is_hit', 'failed_filters', 'selection'):
+                candidate.pop(key, None)
+            candidate['artifacts'] = [{k: v for k, v in artifact.items() if k in
+                                      {'role', 'predictor', 'prediction_context', 'path', 'path_sha256'}}
+                                      for artifact in candidate['artifacts']]
     fasta=[]
     for candidate in selected:
+        if not include_sequences:
+            candidate.pop('sequence', None)
         seq=candidate.get('sequence')
         if seq:
             if not isinstance(seq,str) or not re.fullmatch('[A-Z]+',seq):raise StudioError('Invalid saved candidate sequence.')
             fasta.append('>'+candidate['candidate_id']+'\n'+seq+'\n')
-    files['sequences.fasta']=''.join(fasta).encode()
+    if include_sequences:
+        files['sequences.fasta']=''.join(fasta).encode()
     manifest=dict(schema_version=1,run_id=run_id,source_snapshot_sha256=snapshot_sha256,
-        candidates=selected,sources=sources,missing_sequences=[r['candidate_id'] for r in selected if not r.get('sequence')],files={k:dict(sha256=hashlib.sha256(v).hexdigest(),bytes=len(v)) for k,v in files.items()})
+        candidates=selected,sources=sources,missing_sequences=[r['candidate_id'] for r in selected if include_sequences and not r.get('sequence')],files={k:dict(sha256=hashlib.sha256(v).hexdigest(),bytes=len(v)) for k,v in files.items()})
+    if include_content_manifest:
+        manifest['included_content'] = dict(inputs=include_inputs, structures=include_structures,
+            sequences=include_sequences, settings=include_settings, review=include_review)
+        manifest['runs_without_captured_inputs'] = missing_inputs
     files['manifest.json']=json.dumps(manifest,indent=2,allow_nan=False).encode()
     stream=io.BytesIO()
     with zipfile.ZipFile(stream,'w',compression=zipfile.ZIP_DEFLATED) as archive:

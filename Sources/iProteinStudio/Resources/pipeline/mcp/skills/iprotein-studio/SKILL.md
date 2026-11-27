@@ -13,6 +13,12 @@ installed capabilities. Do not assume the current source checkout is deployed.
 No external server or hosted model is needed merely to operate Studio's local
 engines. Client/server prefixes on tool names vary.
 
+The installed `studioctl` also runs these workflows locally without an MCP
+server. Bridge65 includes `plan-rfd4`, `plan-recipe`, `review-results`,
+`compare-structures`, `backbone-progression`, and portable exports. Discover
+exact schemas with `studioctl tools --profile run`; named commands accept
+JSON files or `-` for standard input.
+
 ## Orient and route
 
 1. Discover the exposed tools. Call `system_detect` and `projects_list` when
@@ -86,10 +92,12 @@ do not choose a different best cycle per arm without declaring that analysis.
 Do not pool engine-specific scores as though calibrated. Return the result,
 candidate IDs, artifact references and remaining uncertainty succinctly.
 
-For retrospective filtering, scored-sequence CSV, exact-pose proximity/burial or
-manuscript-style ChimeraX exports, read [result review](references/results-review.md)
+For retrospective filtering, scored-sequence CSV, family cycle progression,
+explicit-chain structure alignment, diversity, exact-pose proximity/burial,
+settings-only recipes, selective run records or ChimeraX exports, read [result review](references/results-review.md)
 (`iprotein://skills/studio/results`).
-Discover bridge61 tools before calling them; reconnect clients after deployment.
+Discover the tools before calling them. Family progression and alignment require
+bridge62 or newer. Reconnect clients after deployment.
 
 ## Pipeline composition
 

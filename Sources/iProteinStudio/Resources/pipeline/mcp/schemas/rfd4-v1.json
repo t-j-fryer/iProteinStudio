@@ -166,7 +166,8 @@
         },
         "sequence_model": {
           "type": "string",
-          "default": "solublempnn"
+          "default": "solublempnn",
+          "description": "For downstream sequence search, use solublempnn or proteinmpnn for protein binders, abmpnn or antifold for nanobodies, and lasermpnn or ligandmpnn for small-molecule binders."
         },
         "predictor": {
           "type": "string",

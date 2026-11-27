@@ -43,7 +43,7 @@ struct ComponentsView: View {
             )
         }
         .sheet(item: $pendingInstall) { plan in
-            EngineInstallReview(plan: plan) {
+            EngineInstallReview(plan: plan, installed: Set(plan.components.filter { installer.isUsable($0) })) {
                 installer.optionalSelection = Set(plan.components.filter { !$0.isCore })
                 selection.removeAll()
                 pendingInstall = nil
@@ -296,6 +296,7 @@ struct EngineInstallPlan: Identifiable {
 
 struct EngineInstallReview: View {
     let plan: EngineInstallPlan
+    var installed: Set<InstallComponent> = []
     let onConfirm: () -> Void
     let onCancel: () -> Void
 
@@ -305,7 +306,7 @@ struct EngineInstallReview: View {
                 Text("Review downloads").font(.title2.bold())
                 Text("Nothing is downloaded until you choose Install now.")
                     .foregroundStyle(.secondary)
-                Text("Allow approximately \(plan.estimatedInstalledSize) of installed space, plus 3 GB kept free for macOS and temporary files.")
+                Text("Allow approximately \(EngineInstallPlan(components: plan.components.filter { !installed.contains($0) }).estimatedInstalledSize) of additional installed space, plus 3 GB kept free for macOS and temporary files.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -320,7 +321,7 @@ struct EngineInstallReview: View {
                                 HStack {
                                     Text(component.label).font(.headline)
                                     Spacer()
-                                    Text(component.approximateSize)
+                                    Text(installed.contains(component) ? "Installed" : component.approximateSize)
                                         .font(.caption.monospacedDigit())
                                         .foregroundStyle(.secondary)
                                 }

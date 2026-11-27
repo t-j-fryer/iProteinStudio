@@ -1,14 +1,16 @@
 # Exact-pose spatial review
 
-In Results → Hits (or Predict results → Filter & export), expand **Epitope,
-ligand contacts & burial** and enable spatial criteria. Score rules and the
-spatial criteria are combined before sorting and family limits. Select Custom
-filters to review designs beyond the original saved verdicts.
+In Results → Hits (or Predict results → Filter & export), open **Filters**, expand
+**Epitope, ligand contacts & burial** and enable spatial criteria. Score rules and the
+spatial criteria are combined before sorting and family limits. Select **Custom
+review** to review designs beyond the original saved verdicts.
 
-Choose protein residues or small-molecule atoms. **Inspect exact pose IDs** lists
-author chain/residue IDs, insertion codes and ligand atom names from the first
-assessed candidate. Enter the protein chains used for contacts and the target
-chain. Use explicit target residue IDs such as `40,99,107A`; ranges and numbering
+Choose protein residues or small-molecule atoms. **Inspect pose IDs** lists
+author chain/residue IDs, insertion codes and ligand atom names from the
+selected candidate’s assessed structure. **Pick sites on pose** lets you
+select the residues or atoms in that pose and verifies the picks against its
+author-ID inventory. Enter the protein chains used for contacts, and enter the
+target chain if you are specifying the IDs manually. Use explicit target residue IDs such as `40,99,107A`; ranges and numbering
 from a different PDB are not substituted. In ligand mode, select one ligand
 residue and exact predicted atom names; blank atom names means all ligand heavy
 atoms. A ligand may share the protein's author chain when its nonpolymer residue
@@ -46,12 +48,12 @@ Completed units are stored outside scientific run outputs under Studio's
 `analysis/results-spatial/v1` support directory, keyed by coordinate SHA256,
 selection and implementation. Separate assessment receipts record full policy,
 versions and geometry-receipt identity. Per-unit file locks prevent duplicate
-writers. Cancel or leave the Hits tab to stop; completed units resume from cache.
+writers. Cancel analysis, close the filter editor or leave Hits to stop. Completed units resume from cache.
 The row updates are batched so a large analysis does not rebuild the UI per unit.
 
-A bounded preview includes passing and failing measurements, even if no hits
-currently match. New matches, per-site distances, SASA values and receipt links
-appear in Hits.
+The filter editor previews bounded examples of passing and failing measurements.
+Click **Apply Filters** to show the matching designs. Select one and open
+**Details** to see per-site distances, SASA values and receipt links.
 The new metrics can be sorted/filtered like other recorded metrics and are
 included in CSV, with source pose, pose SHA256, policy SHA256 and receipt path.
 Changed pose metadata, source assessment or criteria invalidate old matches.

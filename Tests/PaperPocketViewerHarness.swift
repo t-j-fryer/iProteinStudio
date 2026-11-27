@@ -131,5 +131,39 @@ enum AppPaths {
         check(try evaluate("studioPNG()===null",web) as? Bool == true)
         check(try Data(contentsOf:pdbURL)==pdb && Data(contentsOf:cifURL)==cif)
         print("PASS stale-scene rejection and source-file preservation")
+        let pickingHost = NSHostingView(rootView: Py2DmolViewer(structurePath: pdbURL.path, selection: nil, showsControls: true))
+        let pickingWindow = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 820, height: 560),
+            styleMask: [.titled], backing: .buffered, defer: false)
+        pickingWindow.contentView = pickingHost
+        pickingWindow.orderFront(nil)
+        while descendants(pickingHost).compactMap({ $0 as? WKWebView }).isEmpty { spin() }
+        let pickingWeb = descendants(pickingHost).compactMap { $0 as? WKWebView }.first!
+        try wait("typeof studioPocketState==='function' && studioSurfaceBridge.renderer.currentFrame>=0", pickingWeb)
+        _ = try evaluate("studioSetSpatialPicking('ligand');true", pickingWeb)
+        try wait("studioPocketState().ready && studioPocketState().ligandCount>0", pickingWeb)
+        check(try evaluate("""
+        (() => {
+          const proto = $3Dmol.GLModel.prototype, original = proto.setClickable;
+          let picked;
+          proto.setClickable = function(selection, enabled, callback) {
+            if (enabled && selection.index?.length && callback && !picked) {
+              const atom = this.selectedAtoms(selection)[0];
+              if (atom) picked = [atom.chain, String(atom.resi), atom.icode || '', atom.atom];
+            }
+            return original.call(this, selection, enabled, callback);
+          };
+          try {
+            const ligand = document.getElementById('pocketLigand');
+            const benzene = [...ligand.options].find(option => option.value && JSON.parse(option.value)[3] === 'BNZ');
+            if (!benzene) return false;
+            ligand.value = benzene.value;
+            ligand.dispatchEvent(new Event('change'));
+            return picked?.length === 4 && !!picked[0] && !!picked[1] && !!picked[3];
+          } finally {
+            proto.setClickable = original;
+          }
+        })()
+        """, pickingWeb) as? Bool == true)
+        print("PASS local ligand picking exposes chain, author residue and atom name to the click handler")
     }
 }

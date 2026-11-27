@@ -15,11 +15,41 @@ from server import MCPServer
 from iprotein_mcp.broker import cancel_job, list_jobs, load_state, resume_job, run_worker, start_job, wait_job
 from iprotein_mcp.catalog import detect_engines, list_projects, list_runs, query_results, run_status
 from iprotein_mcp.common import StudioError, import_artifact, project_root, project_uuid, workflow_release, runtime_root
-from iprotein_mcp.plans import admin_plan, iterative_plan, prediction_plan, rfd3_plan, target_prepare_plan
+
+
+REQUEST_COMMANDS = {
+    "plan-nise": "nise_plan",
+    "plan-prediction": "prediction_plan",
+    "plan-target": "target_prepare_plan",
+    "plan-iterative": "iterative_design_plan",
+    "plan-rfd3-denovo": "rfd3_denovo_plan",
+    "plan-rfd3-partial": "rfd3_partial_diffusion_plan",
+    "plan-rfd3-motif": "rfd3_motif_scaffolding_plan",
+    "plan-rfd4": "rfd4_plan",
+    "plan-motif-beta": "motif_beta_plan",
+    "plan-recipe": "pipeline_recipe_plan",
+    "plan-engine-batch": "iterative_batch_plan",
+    "plan-spatial-review": "results_spatial_plan",
+    "list-candidates": "candidates_list",
+    "review-results": "results_review",
+    "compare-structures": "results_structure_compare",
+    "backbone-progression": "results_backbone_progression",
+    "memory-estimate": "memory_estimate",
+    "export-results": "results_review_export",
+    "export-run-record": "results_run_record_export",
+    "export-viewer-script": "viewer_script_export",
+}
 
 
 def emit(value):
     print(json.dumps(value, indent=2, sort_keys=True))
+
+
+def read_request(path):
+    if path == "-":
+        return json.load(sys.stdin)
+    with Path(path).open(encoding="utf-8") as handle:
+        return json.load(handle)
 
 
 def main() -> int:
@@ -30,8 +60,10 @@ def main() -> int:
     tools_list.add_argument("--profile", choices=["read", "run"], default="read")
     call = sub.add_parser("call", help="Invoke any deployed read/run MCP tool using a JSON request file")
     call.add_argument("tool")
-    call.add_argument("request_json")
+    call.add_argument("request_json", help="JSON request file or - for stdin")
     call.add_argument("--profile", choices=["read", "run"], default="read")
+    portable = sub.add_parser("recipe-inspect", help="Review a settings-only recipe exported by the app")
+    portable.add_argument("recipe")
     sub.add_parser("motif-catalog")
     sub.add_parser("evidence")
     guide = sub.add_parser("guide")
@@ -56,9 +88,9 @@ def main() -> int:
     results.add_argument("--limit", type=int, default=100)
     imported = sub.add_parser("import")
     imported.add_argument("path")
-    for name in ("plan-nise", "plan-prediction", "plan-target", "plan-iterative", "plan-rfd3-denovo", "plan-rfd3-partial", "plan-rfd3-motif", "plan-rfd4", "plan-motif-beta"):
-        command = sub.add_parser(name)
-        command.add_argument("request_json")
+    for name, tool in REQUEST_COMMANDS.items():
+        command = sub.add_parser(name, help=f"Run the local {tool} command")
+        command.add_argument("request_json", help="JSON request file or - for stdin")
     desktop = sub.add_parser("_desktop-submit")
     desktop.add_argument("request_json")
     review = sub.add_parser("_desktop-prepare")
@@ -89,7 +121,13 @@ def main() -> int:
             server = MCPServer(args.profile)
             emit({"profile": args.profile, "tools": [{"name": name, **TOOLS[name]} for name in sorted(set(server.allowed))]})
         elif args.command == "call":
-            emit(MCPServer(args.profile).tool_call(args.tool, json.loads(Path(args.request_json).read_text())))
+            emit(MCPServer(args.profile).tool_call(args.tool, read_request(args.request_json)))
+        elif args.command == "recipe-inspect":
+            with Path(args.recipe).open("rb") as handle:
+                data = handle.read(128 * 1024 + 1)
+            if len(data) > 128 * 1024:
+                raise StudioError("Recipe exceeds 128 KiB.")
+            emit(MCPServer("read").tool_call("workflow_recipe_inspect", {"recipe": json.loads(data)}))
         elif args.command == "motif-catalog":
             emit(MCPServer("read").tool_call("motif_beta_catalog", {}))
         elif args.command == "guide":
@@ -147,16 +185,8 @@ def main() -> int:
             emit(query_results(args.run_id, args.dataset, args.metric, args.hit_only, args.limit))
         elif args.command == "import":
             emit(import_artifact(args.path))
-        elif args.command.startswith("plan-"):
-            with open(args.request_json, encoding="utf-8") as handle:
-                request = json.load(handle)
-            tool_names = {
-                "plan-nise": "nise_plan",
-                "plan-prediction": "prediction_plan", "plan-target": "target_prepare_plan",
-                "plan-iterative": "iterative_design_plan", "plan-rfd3-denovo": "rfd3_denovo_plan",
-                "plan-rfd3-partial": "rfd3_partial_diffusion_plan", "plan-rfd3-motif": "rfd3_motif_scaffolding_plan", "plan-rfd4": "rfd4_plan", "plan-motif-beta": "motif_beta_plan",
-            }
-            emit(MCPServer("run").tool_call(tool_names[args.command], request))
+        elif args.command in REQUEST_COMMANDS:
+            emit(MCPServer("run").tool_call(REQUEST_COMMANDS[args.command], read_request(args.request_json)))
         elif args.command in ("_desktop-submit", "_desktop-prepare"):
             from iprotein_mcp.submission import submit
             request = json.loads(Path(args.request_json).read_text())

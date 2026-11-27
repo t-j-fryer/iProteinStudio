@@ -270,7 +270,8 @@ enum NISEResultsLoader {
                 for trajectory in trajectories {
                     let selected = Set(trajectory["selected"] as? [String] ?? [])
                     let tid = trajectory["trajectory"] as? Int
-                    for (name, row) in rows where (row["cycle"] as? Int) == cycle && (row["trajectory"] as? Int ?? self.trajectory(name)) == tid {
+                    for (name, row) in rows where provenance[name]?.0 == .optimisation &&
+                        (row["cycle"] as? Int) == cycle && (row["trajectory"] as? Int ?? self.trajectory(name)) == tid {
                         selection[name] = selected.contains(name)
                     }
                 }
@@ -353,6 +354,10 @@ enum NISEResultsLoader {
                 variantTitle: "Cycle \(cycle) · \(name)", artifactRole: isInitial ? .startingStructure : .designedComplex,
                 cycle: phase == .finalChecks ? nil : cycle)
             item.smallMoleculeDesign = true
+            if phase == .optimisation {
+                item.retainedForSearch = selection[name]
+                item.passedSearchChecks = candidateNames.contains(name) ? eligible : nil
+            }
             item = LigandGeometryResult.apply(item, required: settings["ligand_geometry"] is [String: Any])
             snapshot.records.append(NISERecord(item: item, phase: phase, cycle: cycle, geometryPassed: geometry,
                 eligible: candidateNames.contains(name) || isInitial ? eligible : nil, advanced: selection[name]))

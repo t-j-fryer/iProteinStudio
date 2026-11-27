@@ -84,12 +84,12 @@ enum AppPaths {
         check(try evaluate("!studioMolartState().art && studioMolartState().selectable && document.getElementById('molartNote').hidden && document.getElementById('molartNote').textContent==='' && !document.getElementById('molartTechnique')",web) as? Bool == true)
         // Build a display-only two-chain complex and a rigidly transformed copy.
         let lines=String(decoding:pdb,as:UTF8.self).split(separator:"\n").map(String.init).filter{$0.hasPrefix("ATOM  ")}
-        func transformed(_ moved:Bool)->String {
+        func transformed(_ moved:Bool, binderShift: Double = 0)->String {
             var result:[String]=[]
             for chain in ["A","B"] {for line in lines {
                 var chars=Array(line);guard chars.count>=54 else {continue};chars[21]=Character(chain)
                 let x=Double(String(chars[30..<38]).trimmingCharacters(in:.whitespaces))!,y=Double(String(chars[38..<46]).trimmingCharacters(in:.whitespaces))!,z=Double(String(chars[46..<54]).trimmingCharacters(in:.whitespaces))!
-                let shiftedX=x+(chain=="A" ? 30:0)
+                let shiftedX=x+(chain=="A" ? 30+binderShift:0)
                 let xyz=moved ? [y+20,-shiftedX+7,z-4]:[shiftedX,y,z]
                 chars.replaceSubrange(30..<54,with:Array(String(format:"%8.3f%8.3f%8.3f",xyz[0],xyz[1],xyz[2])));result.append(String(chars))
             }};return result.joined(separator:"\n")+"\nEND\n"
@@ -113,6 +113,23 @@ enum AppPaths {
         }
         _=try evaluate("studioSelectImageStyle('pocket');true",web);try wait("studioPocketState().ready",web)
         check(try evaluate("!studioMolartState().active && document.getElementById('playButton').disabled",web) as? Bool == true)
+        _=try evaluate("studioSelectImageStyle('illustration');true",web)
+        let shiftedPair = [payload[0], ["encoded": Data(transformed(true, binderShift: 2.5).utf8).base64EncodedString(),
+                                         "format": "pdb", "name": "Synthetic shifted binder"]]
+        let shiftedJSON = String(decoding: try JSONEncoder().encode(shiftedPair), as: UTF8.self)
+        check(try evaluate("""
+        (()=>{const fit=studioLoadTrajectoryB64(\(payloadJSON),true,['A']);
+          const distances=JSON.parse(studioCompareBackbones(\(payloadJSON),['B'],['A']));
+          const invalid=JSON.parse(studioCompareBackbones(\(payloadJSON),['Missing'],['A']));
+          const shape=JSON.parse(studioCompareBackbones(\(shiftedJSON),['A'],['A']));
+          const pose=JSON.parse(studioCompareBackbones(\(shiftedJSON),['B'],['A']));
+          return fit.ok && fit.targetPositions>100 && fit.maximumTargetRMSD<0.01 &&
+                 document.getElementById('studioViewerRoot').classList.contains('studio-explicit-fit') &&
+                 distances.distances.length===1 && distances.distances[0].rmsd<0.01 &&
+                 invalid.distances.length===0 && invalid.issues.length===1 &&
+                 shape.distances[0].rmsd<0.01 && Math.abs(pose.distances[0].rmsd-2.5)<0.01;})()
+        """,web) as? Bool == true)
+        print("PASS explicit two-pose fit, target-aligned binder distance and unavailable chain reporting")
         _=try evaluate("chooseMolartStyle('normal');true",web);try wait("studioMolartState().ready",web)
         _=try evaluate("studioLoadStructureB64(btoa('invalid'),'pdb','invalid.pdb',false,true);true",web)
         check(try evaluate("!studioMolartState().ready && studioMolartState().engine===null && document.getElementById('saveImageButton').disabled",web) as? Bool == true)

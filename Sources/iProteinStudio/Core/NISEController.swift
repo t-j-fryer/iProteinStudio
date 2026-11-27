@@ -46,7 +46,9 @@ final class NISEController: ObservableObject {
                 .write(to: directory.appendingPathComponent("nise_config.json"), options: .atomic)
             outputRoot = directory; projectSlug = project.slug
             phase = .running; log = []; currentMessage = "Checking inputs and engine provenance…"
-            job.submit(project: project.slug, workflow: "nise", output: directory,
+            let review = "NISE · up to \(request.max_cycles) optimization cycles\n"
+                + "\(request.trajectories) trajectories · up to \(request.optimizationPredictionBudget) optimization predictions"
+            job.submit(project: project.slug, workflow: "nise", output: directory, reviewSummary: review,
                        preparing: { [weak self] in self?.currentMessage = $0 },
                        update: receive, failure: { [weak self] in self?.phase = .failed($0) })
         } catch { phase = .failed(error.localizedDescription) }

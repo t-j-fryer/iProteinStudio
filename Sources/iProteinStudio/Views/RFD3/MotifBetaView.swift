@@ -10,6 +10,8 @@ struct MotifBetaView: View {
     @State private var roots = 1
     @State private var cycles = 2
     @State private var proposals = 4
+    @State private var policies: Set<String> = ["fixed", "iterative", "greedy", "beam"]
+    @State private var beamWidth = 4
     @State private var guidance = true
     @State private var guidanceSource = "rfd3-root"
 
@@ -39,9 +41,16 @@ struct MotifBetaView: View {
                     }
                     Stepper("Scaffold length: \(length) residues", value: $length, in: 50...400, step: 10)
                     Stepper("Pilot roots: \(roots)", value: $roots, in: 1...5)
-                    GroupBox("Paired comparison") {
+                    GroupBox("Search methods") {
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("LigandMPNN × LASErMPNN; fixed sampling, independent iteration, greedy and beam (width 4).")
+                            HStack {
+                                ForEach(DesignSearchPolicy.allCases.filter { $0 != .native }) { policy in
+                                    Toggle(policy.label, isOn: Binding(get: { policies.contains(policy.rawValue) }, set: { on in
+                                        if on { policies.insert(policy.rawValue) } else { policies.remove(policy.rawValue) }
+                                    }))
+                                }
+                            }
+                            if policies.contains("beam") { Stepper("Surviving parents: \(beamWidth)", value: $beamWidth, in: 1...8) }
                             Stepper("Cycles: \(cycles)", value: $cycles, in: 1...10)
                             Stepper("Proposals per cycle and arm: \(proposals)", value: $proposals, in: 1...32)
                             Toggle("Guide proposals with mapped motif residues", isOn: $guidance)
@@ -49,7 +58,7 @@ struct MotifBetaView: View {
                                 Text("Generated RFD3 residues").tag("rfd3-root")
                                 Text("Original benchmark residues").tag("benchmark-residues")
                             }.disabled(!guidance)
-                            Text("Boltz-2 cycling · \(roots * cycles * proposals) proposals per arm · untemplated checks drive selection.")
+                            Text("Each selected method runs with LigandMPNN and LASErMPNN. Untemplated Boltz-2 checks score each proposal.")
                                 .font(.caption).foregroundStyle(.secondary)
                         }.padding(6)
                     }
@@ -69,10 +78,10 @@ struct MotifBetaView: View {
                 }
             }
             HStack {
-                Button("Prepare inputs") { start("prepare") }.disabled(model.busy)
-                Button("Backbone pilot") { start("backbones") }.disabled(model.busy || !RFD3Controller.isAvailable)
-                Button("Run beta comparison") { start("cycles") }
-                    .buttonStyle(.borderedProminent).disabled(model.busy || !RFD3Controller.isAvailable)
+                Button("Prepare inputs") { start("prepare") }.disabled(model.busy || policies.isEmpty)
+                Button("Backbone pilot") { start("backbones") }.disabled(model.busy || !RFD3Controller.isAvailable || policies.isEmpty)
+                Button("Run selected methods") { start("cycles") }
+                    .buttonStyle(.borderedProminent).disabled(model.busy || !RFD3Controller.isAvailable || policies.isEmpty)
                 if model.busy { Button("Stop") { model.cancel() } }
                 if let folder = model.output { Button("Open files") { NSWorkspace.shared.open(folder) } }
             }
@@ -83,6 +92,7 @@ struct MotifBetaView: View {
     private func start(_ stage: String) {
         model.start(project: project, settings: ["schema": 1, "case_id": selected,
             "length": length, "roots": roots, "cycles": cycles, "proposals": proposals,
+            "policies": DesignSearchPolicy.allCases.map(\.rawValue).filter { policies.contains($0) }, "beam_width": beamWidth,
             "engine": "boltz", "guidance": guidance, "guidance_source": guidanceSource, "stage": stage])
     }
 }

@@ -184,6 +184,15 @@ final class AppState: ObservableObject {
         save()
     }
 
+    func configureStructureSearch(_ request: RFD4Request, projectID: Project.ID, intention: DesignIntention?) {
+        updateProject(id: projectID) { project in
+            project.rfd4 = request
+            project.diffusionEngine = "rfd4"
+            project.designIntention = intention
+            project.preferredMode = .rfdiffusion
+        }
+    }
+
     /// Ensure the catalog is loaded once the pipeline is staged (post-install).
     func reloadScaffoldsIfNeeded() {
         if scaffolds.isEmpty { scaffolds = ScaffoldCatalog.load() }

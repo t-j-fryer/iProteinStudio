@@ -83,6 +83,10 @@ native annotated CIFs. Optimized kernels default on for new requests; an explici
 `optimized_kernels=false` remains supported and saved jobs retain their settings.
 Fixed/iterative/greedy/beam sequence exploration and native RFD4 rollout search
 are separate choices. Read the schema and evidence reference before setting budgets.
+Use `sequence_model` `abmpnn` or `antifold` for CDR-only nanobody sequence search,
+and `lasermpnn` or `ligandmpnn` for small-molecule sequence search. LigandMPNN
+uses the bound ligand `HETATM` coordinates in the parent PDB and accepts
+`omit_amino_acids`. Native RFD4 generates its own sequences.
 Recommended protein/nanobody sequence targets use target_prepare_plan with Full
 and automatic per-chain MSAs first; preserve colon-separated B/C/... chains,
 explicit hotspot numbering and target preparation provenance. Bare hotspot

@@ -14,6 +14,7 @@ struct ResultCandidate: Identifiable {
     let spatial: ResultSpatialRow?
 
     private let scores: [StudioResultMetric.Kind: Double]
+    private let scoreOrigins: [StudioResultMetric.Kind: String]
     var metricKinds: Set<StudioResultMetric.Kind> { Set(scores.keys) }
 
     init(id: String, name: String, family: String, cycle: Int?, sequence: String?,
@@ -27,14 +28,22 @@ struct ResultCandidate: Identifiable {
             return a == b ? $0.id < $1.id : a < b
         }
         var values: [StudioResultMetric.Kind: Double] = [:]
+        var origins: [StudioResultMetric.Kind: String] = [:]
         for item in ordered {
             for metric in item.metrics where values[metric.kind] == nil {
-                if let value = ResultAnalysis.value(metric) { values[metric.kind] = value }
+                if let value = ResultAnalysis.value(metric) {
+                    values[metric.kind] = value
+                    origins[metric.kind] = item.scoreSource + " · " + item.artifactRole.label
+                }
             }
         }
         self.spatial = spatial
-        values.merge(spatial?.scores ?? [:]) { _, new in new }
+        if let spatial {
+            values.merge(spatial.scores) { _, new in new }
+            for kind in spatial.scores.keys { origins[kind] = "Spatial measurement · exact pose" }
+        }
         scores = values
+        scoreOrigins = origins
     }
 
     var analysisSource: StudioResultItem? {
@@ -46,7 +55,7 @@ struct ResultCandidate: Identifiable {
     }
 
     func metric(_ kind: StudioResultMetric.Kind) -> Double? { scores[kind] }
-
+    func scoreOrigin(_ kind: StudioResultMetric.Kind) -> String? { scoreOrigins[kind] }
 }
 
 enum ResultAnalysis {
@@ -70,7 +79,11 @@ enum ResultAnalysis {
         let groups = Dictionary(grouping: items, by: \.groupID).map { id, members in
             StudioResultGroup(id: id, title: members.first?.groupTitle ?? id, items: members)
         }
-        return groups.flatMap { group -> [ResultCandidate] in
+        return candidates(in: groups)
+    }
+
+    static func candidates(in groups: [StudioResultGroup]) -> [ResultCandidate] {
+        groups.flatMap { group -> [ResultCandidate] in
             if Task.isCancelled { return [] }
             let variants = group.variants
             let primary = variants.isEmpty ? [] : group.primaryItems
@@ -144,7 +157,7 @@ enum ResultAnalysis {
         }
     }
 
-    static func csv(_ candidates: [ResultCandidate], mode: String) -> String {
+    static func csv(_ candidates: [ResultCandidate], mode: String, includeSequences: Bool = true) -> String {
         let metrics = StudioResultMetric.Kind.allCases.filter { k in candidates.contains { $0.metric(k) != nil } }
         func text(_ value: String) -> String {
             let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -153,17 +166,61 @@ enum ResultAnalysis {
         }
         let hasSpatial = candidates.contains { $0.spatial != nil }
         let spatialHeaders = hasSpatial ? ["spatial_structure", "spatial_structure_sha256", "spatial_policy_sha256", "spatial_receipt"] : []
-        let header = ["design_name", "design_sequence", "family_id", "design_id", "cycle", "saved_hit", "selection_mode", "score_sources"]
+        let header = ["design_name"] + (includeSequences ? ["design_sequence"] : [])
+            + ["family_id", "design_id", "cycle", "saved_hit", "selection_mode", "score_sources"]
             + spatialHeaders + metrics.map { metricLabel($0) }
         var lines = [header.map(text).joined(separator: ",")]
         for candidate in candidates {
-            let fields = [candidate.name, candidate.sequence ?? "", candidate.family, candidate.id,
+            let fields = [candidate.name] + (includeSequences ? [candidate.sequence ?? ""] : []) + [candidate.family, candidate.id,
                           candidate.cycle.map(String.init) ?? "", candidate.savedHit.map { $0 ? "true" : "false" } ?? "",
                           mode, Array(Set(candidate.items.map(\.scoreSource))).sorted().joined(separator: "; ")]
             let extra = hasSpatial ? [candidate.spatial?.source ?? "", candidate.spatial?.source_sha256 ?? "", candidate.spatial?.policy_sha256 ?? "", candidate.spatial?.receipt ?? ""] : []
             lines.append(((fields + extra).map(text) + metrics.map { candidate.metric($0).map { String($0) } ?? "" }).joined(separator: ","))
         }
         return lines.joined(separator: "\r\n") + "\r\n"
+    }
+}
+
+struct ResultScoreSelection: Codable, Equatable {
+    struct Range: Codable, Equatable {
+        let lower: Double
+        let upper: Double
+        let includesUpper: Bool
+
+        func contains(_ score: Double) -> Bool {
+            score >= lower && (score < upper || (includesUpper && score == upper))
+        }
+
+        var label: String { String(format: "%.3g–%.3g", lower, upper) }
+    }
+
+    let metric: StudioResultMetric.Kind
+    let ranges: [Range]
+
+    func passes(_ candidate: ResultCandidate) -> Bool {
+        guard let value = candidate.metric(metric) else { return false }
+        return ranges.contains { $0.contains(value) }
+    }
+}
+
+struct ResultScoreBin: Identifiable {
+    let id: Int
+    let range: ResultScoreSelection.Range
+    let count: Int
+
+    static func make(_ values: [Double]) -> [Self] {
+        guard let minimum = values.min(), let maximum = values.max() else { return [] }
+        if minimum == maximum {
+            return [.init(id: 0, range: .init(lower: minimum, upper: maximum, includesUpper: true), count: values.count)]
+        }
+        let count = min(12, max(1, Int(ceil(sqrt(Double(values.count))))))
+        let width = (maximum - minimum) / Double(count)
+        let boundaries = (0..<count).map { minimum + Double($0) * width } + [maximum]
+        return (0..<count).map { index in
+            let range = ResultScoreSelection.Range(lower: boundaries[index], upper: boundaries[index + 1],
+                                                   includesUpper: index == count - 1)
+            return Self(id: index, range: range, count: values.filter(range.contains).count)
+        }
     }
 }
 
@@ -187,6 +244,7 @@ struct ResultHitPolicy: Codable, Equatable {
         }
     }
     var spatial: ResultSpatialPolicy? = nil
+    var scoreSelection: ResultScoreSelection? = nil
     var mode: Mode = .saved
     var rules: [Rule] = []
     var sortMetric: StudioResultMetric.Kind?
@@ -209,7 +267,7 @@ struct ResultHitPolicy: Codable, Equatable {
         let spatialKey = spatial?.digest
         let sorted = candidates.filter { candidate in
             let scorePass = mode == .saved ? candidate.savedHit == true : rules.allSatisfy { $0.passes(candidate) }
-            guard scorePass else { return false }
+            guard scorePass, scoreSelection?.passes(candidate) != false else { return false }
             if spatialKey != nil { return candidate.spatial?.policy_sha256 == spatialKey && candidate.spatial?.passed == true }
             return true
         }
@@ -227,6 +285,187 @@ struct ResultHitPolicy: Codable, Equatable {
             guard counts[candidate.family, default: 0] < limit else { return false }
             counts[candidate.family, default: 0] += 1
             return true
+        }
+    }
+}
+
+struct ResultBackboneGroup: Identifiable {
+    let id: String
+    let title: String
+    var matches: [ResultCandidate]
+
+    /// The previous ranking determines both family and candidate order.
+    static func grouping(_ matches: [ResultCandidate]) -> [Self] {
+        var groups: [Self] = []
+        var positions: [String: Int] = [:]
+        for candidate in matches {
+            if let index = positions[candidate.family] {
+                groups[index].matches.append(candidate)
+            } else {
+                positions[candidate.family] = groups.count
+                groups.append(Self(id: candidate.family,
+                    title: candidate.items.first?.groupTitle ?? candidate.family, matches: [candidate]))
+            }
+        }
+        return groups
+    }
+}
+
+enum ResultProgression {
+    struct Assessment: Hashable, Identifiable {
+        let engine: String
+        let stage: StudioResultStage
+        let role: StudioResultArtifactRole
+        var id: Self { self }
+        var label: String { "\(engine) · \(role.label)" }
+
+        init(_ item: StudioResultItem) {
+            engine = item.scoreSource
+            stage = item.stage
+            role = item.artifactRole
+        }
+    }
+
+    struct Candidate: Identifiable {
+        let id: String
+        let title: String
+        let cycle: Int
+        let value: Double?
+        let passed: Bool?
+        let retained: Bool?
+        let isStart: Bool
+        var artifactID: String? = nil
+    }
+
+    static func assessments(_ items: [StudioResultItem]) -> [Assessment] {
+        Array(Set(items.filter { $0.stage != .startingStructure && cycle($0) != nil }.map(Assessment.init)))
+            .sorted { ($0.stage == .design ? 0 : 1, $0.label, $0.role.rawValue) <
+                      ($1.stage == .design ? 0 : 1, $1.label, $1.role.rawValue) }
+    }
+
+    static func cycle(_ item: StudioResultItem) -> Int? {
+        if let cycle = item.cycle, cycle >= 0 { return cycle }
+        if let variant = item.variantID, variant.hasPrefix("cycle|"), let n = Int(variant.dropFirst(6)), n >= 0 { return n }
+        return nil
+    }
+
+    static func candidates(_ items: [StudioResultItem], assessment: Assessment,
+                           metric: StudioResultMetric.Kind) -> [Candidate] {
+        var records: [String: Candidate] = [:]
+        let selection = items.filter { $0.stage == .design && $0.retainedForSearch != nil }
+        let retained = Dictionary(selection.map { ($0.variantID ?? $0.id, $0.retainedForSearch!) },
+                                   uniquingKeysWith: { current, _ in current })
+        for item in items.sorted(by: { $0.id < $1.id }) {
+            let isStart = item.stage == .startingStructure || (item.artifactRole == .generatedBackbone && item.cycle == nil)
+            guard Assessment(item) == assessment || (isStart && item.scoreSource == assessment.engine),
+                  let cycle = cycle(item) ?? (isStart ? 0 : nil) else { continue }
+            let variant = item.variantID ?? item.id
+            let id = "\(cycle)|\(variant)"
+            let score = item.metrics.first(where: { $0.kind == metric }).flatMap(ResultAnalysis.value)
+            if isStart && score == nil { continue }
+            let old = records[id]
+            records[id] = Candidate(id: id, title: old?.title ?? item.variantTitle ?? item.title,
+                cycle: cycle, value: old?.value ?? score, passed: old?.passed ?? item.passedSearchChecks ?? item.isHit,
+                retained: old?.retained ?? item.retainedForSearch ?? retained[variant], isStart: isStart,
+                artifactID: old?.value == nil && score != nil ? item.id : old?.artifactID ?? item.id)
+        }
+        return records.values.sorted { ($0.cycle, $0.title, $0.id) < ($1.cycle, $1.title, $1.id) }
+    }
+}
+
+extension ResultProgression {
+    struct Index {
+        let assessmentOptions: [Assessment]
+        let metrics: [Assessment: [StudioResultMetric.Kind]]
+        let recordCount: Int
+
+        init(items: [StudioResultItem]) {
+            var available: [Assessment: Set<StudioResultMetric.Kind>] = [:]
+            for item in items where item.stage != .startingStructure && cycle(item) != nil {
+                let valid = item.metrics.lazy.filter { $0.value.isFinite }.map(\.kind)
+                available[Assessment(item), default: []].formUnion(valid)
+            }
+            metrics = available.mapValues { kinds in StudioResultMetric.Kind.allCases.filter(kinds.contains) }
+            assessmentOptions = assessments(items).filter { available[$0]?.isEmpty == false }
+            recordCount = Set(items.lazy.filter {
+                $0.stage != .startingStructure && !($0.artifactRole == .generatedBackbone && $0.cycle == nil)
+            }
+                .map { $0.variantID ?? $0.id }).count
+        }
+    }
+
+    struct Series {
+        struct Cycle: Identifiable {
+            let number: Int
+            let rows: [Candidate]
+            let mean: Double?
+            let scored: Int
+            let passed: Int
+            let checksRecorded: Int
+            let retained: Int
+            let decisionsRecorded: Int
+
+            var id: Int { number }
+
+            init(number: Int, rows: [Candidate]) {
+                self.number = number
+                self.rows = rows
+                let designs = rows.filter { !$0.isStart }
+                let values = designs.compactMap(\.value)
+                scored = values.count
+                mean = values.isEmpty ? nil : values.reduce(0) { $0 + $1 / Double(values.count) }
+                passed = designs.filter { $0.passed == true }.count
+                checksRecorded = designs.filter { $0.passed != nil }.count
+                retained = designs.filter { $0.retained == true }.count
+                decisionsRecorded = designs.filter { $0.retained != nil }.count
+            }
+        }
+
+        struct Dot {
+            let design: Candidate
+            let score: Double
+            let x: Double
+        }
+
+        struct Mean: Identifiable {
+            let cycle: Int
+            let score: Double
+            let segment: Int
+            var id: Int { cycle }
+        }
+
+        let cycles: [Cycle]
+        let dots: [Dot]
+        let means: [Mean]
+
+        init(rows: [Candidate]) {
+            let byCycle = Dictionary(grouping: rows, by: \.cycle)
+            cycles = byCycle.keys.sorted().compactMap { number in
+                byCycle[number].map { Cycle(number: number, rows: $0) }
+            }
+            dots = cycles.flatMap { cycle -> [Dot] in
+                var repeats: [Double: Int] = [:]
+                var sizes: [Double: Int] = [:]
+                let scored = cycle.rows.compactMap { row in row.value.map { (row, $0) } }
+                for (_, score) in scored { sizes[score, default: 0] += 1 }
+                return scored.map { design, score in
+                    // Spread only coincident points, bounded to the cycle's band.
+                    let count = sizes[score, default: 1]
+                    let index = repeats[score, default: 0]
+                    repeats[score] = index + 1
+                    let spread = min(0.36, Double(count - 1) * 0.07)
+                    let offset = count == 1 ? 0 : spread * (Double(index) / Double(count - 1) - 0.5)
+                    return Dot(design: design, score: score, x: Double(cycle.number) + offset)
+                }
+            }
+            var segment = 0
+            var previous: Int?
+            means = cycles.compactMap { cycle in
+                guard let mean = cycle.mean else { return nil }
+                if let previous, cycle.number - previous > 1 { segment += 1 }
+                previous = cycle.number
+                return Mean(cycle: cycle.number, score: mean, segment: segment)
+            }
         }
     }
 }

@@ -6,13 +6,31 @@ struct DiffusionView: View {
     let project: Project
     @ObservedObject var controller: RFD3Controller
     @ObservedObject var installer: PipelineInstaller
+    @AppStorage("design.workflowEditor.visual") private var visualWorkflow = false
+
+    private var generatorChoices: [DesignWorkflowCanvas.Choice] {
+        var choices = [DesignWorkflowCanvas.Choice(key: "rfd4", title: "RFD4")]
+        if project.designIntention?.routes.contains(.rfd3) ?? true {
+            choices.append(.init(key: "rfd3", title: "RFdiffusion3"))
+        }
+        return choices
+    }
+
+    private var workflowStages: [DesignWorkflowCanvas.Stage]? {
+        guard visualWorkflow else { return nil }
+        return [.init(slot: .generator, selected: engine.wrappedValue, choices: generatorChoices) {
+            engine.wrappedValue = $0
+        }]
+    }
+
     private var engine: Binding<String> {
         Binding(get: { app.projects.first(where: { $0.id == project.id })?.diffusionEngine ?? project.diffusionEngine },
                 set: { value in app.updateProject(id: project.id) { p in
+                    guard value != p.diffusionEngine else { return }
                     // These are shared molecule inputs, not generator-specific flags.
                     if value == "rfd3", p.rfd4.task == .ligand, p.rfd4.source.isEmpty, !p.rfd4.annotated_input {
                         p.rfd3.targetKind = .smallMolecule; p.rfd3.ligandSource = .smiles
-                        p.rfd3.sequenceModel = .lasermpnn
+                        p.rfd3.sequenceModel = p.rfd4.sequence_model == "ligandmpnn" ? .ligandmpnn : .lasermpnn
                         p.rfd3.smiles = p.rfd4.ligand_smiles
                         p.rfd3.ligand_geometry = p.rfd4.ligand_geometry
                         p.rfd3.attachmentAtom = p.rfd4.ligand_attachment_atom
@@ -23,7 +41,7 @@ struct DiffusionView: View {
                         p.rfd3.conformerPlan = (p.rfd4.ligand_conformers ?? []).map { ConformerChoice(label: $0.label, path: $0.path, weight: $0.weight) }
                     } else if value == "rfd4", p.rfd3.targetKind == .smallMolecule, p.rfd3.ligandSource == .smiles, p.rfd3.designMode == .deNovo {
                         p.rfd4.task = .ligand; p.rfd4.source = ""; p.rfd4.annotated_input = false
-                        p.rfd4.sequence_model = "lasermpnn"
+                        p.rfd4.sequence_model = p.rfd3.sequenceModel == .ligandmpnn ? "ligandmpnn" : "lasermpnn"
                         if !p.rfd4.selectionMetrics.contains(p.rfd4.selectedMetric) { p.rfd4.selection_metric = nil }
                         p.rfd4.ligand_smiles = p.rfd3.smiles
                         p.rfd4.ligand_geometry = p.rfd3.ligand_geometry
@@ -55,21 +73,30 @@ struct DiffusionView: View {
                         Text("Backbone design").font(.largeTitle.weight(.semibold))
                         Text("Configure your target, binding site and design workflow.").foregroundStyle(.secondary)
                     }
+                    Spacer(minLength: 12)
+                    Picker("Workflow editor", selection: $visualWorkflow) {
+                        Text("Form").tag(false)
+                        Text("Drag and drop").tag(true)
+                    }.pickerStyle(.segmented).labelsHidden().frame(width: 210)
+                        .accessibilityLabel("Workflow editor")
+                        .accessibilityIdentifier("backbone-workflow-editor")
                 }
-                Card(title: "Backbone generator", systemImage: "cube.transparent") {
-                    Picker("Generate with", selection: engine) {
-                        Text("RFD4").tag("rfd4")
-                        if project.designIntention?.routes.contains(.rfd3) ?? true {
-                            Text("RFdiffusion3").tag("rfd3")
+                if !visualWorkflow {
+                    Card(title: "Backbone generator", systemImage: "cube.transparent") {
+                        Picker("Generate with", selection: engine) {
+                            ForEach(generatorChoices) { Text($0.title).tag($0.key) }
                         }
-                    }.pickerStyle(.menu)
-                    Text("The generator changes the conditioning, sequence design and search options below.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .pickerStyle(.menu)
+                        Text("The generator changes the conditioning, sequence design and search options below.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                 }
                 if engine.wrappedValue == "rfd4" {
-                    RFD4ConfigurationFields(project: project, controller: app.rfd4, installer: installer, setupExperience: .constant(setupExperience))
+                    RFD4ConfigurationFields(project: project, controller: app.rfd4, installer: installer,
+                                            setupExperience: .constant(setupExperience), workflowStages: workflowStages)
                 } else {
-                    RFD3ConfigurationFields(project: project, controller: controller, installer: installer, setupExperience: .constant(setupExperience))
+                    RFD3ConfigurationFields(project: project, controller: controller, installer: installer,
+                                            setupExperience: .constant(setupExperience), workflowStages: workflowStages)
                 }
             }.padding(28).frame(maxWidth: 860, alignment: .leading).frame(maxWidth: .infinity)
         }
@@ -84,6 +111,7 @@ struct RFD4ConfigurationFields: View {
     @ObservedObject var installer: PipelineInstaller
     @State private var name = ""
     @Binding var setupExperience: SetupExperience
+    var workflowStages: [DesignWorkflowCanvas.Stage]? = nil
     @State private var hotspotText = ""
     @State private var hotspotError: String?
     @State private var checkpointText = "8, 15"
@@ -115,17 +143,66 @@ struct RFD4ConfigurationFields: View {
         let choices = intention?.rfd4Tasks ?? RFD4Task.allCases
         return choices.contains(value.task) ? choices : choices + [value.task]
     }
+    private var taskSelection: Binding<RFD4Task> {
+        Binding(get: { value.task }, set: { task in
+            guard task != value.task else { return }
+            var updated = value
+            updated.task = task
+            updated.search = .native
+            updated.assess_native = false
+            updated.native_search = false
+            updated.sequence_model = updated.availableSequenceDesigners[0].id
+            updated.scaffold_id = nil
+            updated.scaffold_weights = nil
+            updated.selection_metric = nil
+            updated.length_plan = nil
+            updated.hit_filters = nil
+            updated.ligand_conformers = nil
+            updated.ligand_conformer = nil
+            updated.ligand_atom_conditions = nil
+            updated.ligand_attachment_atom = nil
+            updated.ligand_attachment_linker_atom = nil
+            updated.ligand_is_conjugated = nil
+            updated.ligand_search_pdb = nil
+            updated.motif = nil
+            updated.motif_assessment = nil
+            updated.annotated_input = task == .annotated
+            if task == .ligand { updated.predictor = "boltz" }
+            if task == .nanobody, let scaffold = scaffolds.first(where: { $0.id == "7xl0_vobarilizumab" }) {
+                updated.scaffold_id = scaffold.id
+                updated.cdr_ranges = scaffold.cdrRanges
+                updated.scaffold_msa = "auto"
+            }
+            targetFromSequence = false
+            request.wrappedValue = updated
+        })
+    }
+
+    private func canvas(_ stages: [DesignWorkflowCanvas.Stage]) -> some View {
+        let task = DesignWorkflowCanvas.Stage(slot: .treatment, selected: value.task.rawValue,
+            choices: tasks.map { .init(key: $0.rawValue, title: $0.label) }) {
+                if let choice = RFD4Task(rawValue: $0) { taskSelection.wrappedValue = choice }
+            }
+        return Card(title: "Workflow", systemImage: "point.3.connected.trianglepath.dotted") {
+            DesignWorkflowCanvas(prefix: stages + [task], request: request,
+                motifInputStage: DesignWorkflowCanvas.motifInputStage(value,
+                    sequence: { if !targetPredictor.isRunning { targetFromSequence = true } },
+                    choose: chooseMotifSource, edit: { if !targetPredictor.isRunning { showMotif = true } }))
+        }
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             Group {
                 VStack(alignment: .leading, spacing: 20) {
+                    if let workflowStages { canvas(workflowStages) }
                     startingStructures
                     if value.task == .motif && !value.annotated_input { motifForm }
                     if value.task == .ligand && !value.ligand_smiles.isEmpty && value.source.isEmpty { ligandPreparation }
-                    if [.protein, .nanobody].contains(value.task) && !value.annotated_input { epitopeForm }
+                    if [.protein, .nanobody].contains(value.task) && !value.annotated_input && (value.starting_structures.isEmpty || value.native_search) { epitopeForm }
                     conditionsForm
                     if value.canSearch { searchForm }
-                    if value.task == .motif { RFD4MotifAssessmentForm(request: request, installer: installer) }
+                    if value.task == .motif && !value.annotated_input { RFD4MotifAssessmentForm(request: request, installer: installer) }
                     if setupExperience == .advanced && value.canSearch { nativeSearchForm }
                     if value.needsPrediction && value.task != .ligand && value.motif_assessment == nil { hitFilters }
                     if value.task == .ligand || (value.task == .motif && !(value.motif?.ligand_ids ?? []).isEmpty) {
@@ -142,11 +219,8 @@ struct RFD4ConfigurationFields: View {
         }.environment(\.numericInputValidation, numericValidation)
         .onAppear { synchronizeTextInputs() }
         .sheet(isPresented: $showMotif) {
-            RFD4MotifEditor(source: value.source, initial: value.motif, ligandSelected: { request.wrappedValue.ligand_smiles = $0 ?? ""; request.wrappedValue.ligand_geometry = nil }) { motif in
-                request.wrappedValue.motif = motif
-                request.wrappedValue.contig = ""
-                request.wrappedValue.hotspots = []; request.wrappedValue.hotspot_residues = nil
-                request.wrappedValue.conditions.removeAll { ["C_CRD", "C_CRDGRP", "C_SEQ", "C_IDX"].contains($0.condition) }
+            RFD4MotifEditor(source: value.source, initial: value.motif) { motif, smiles in
+                request.wrappedValue.applyGuidedMotif(motif, ligandSMILES: smiles)
             }
         }
         .sheet(isPresented: $showEpitope) {
@@ -164,15 +238,42 @@ struct RFD4ConfigurationFields: View {
             }.padding(20).frame(minWidth: 850, minHeight: 650)
         }
         .onChange(of: targetPredictor.phase) { _, phase in
-            if case .done(let path) = phase { request.wrappedValue.source = path; request.wrappedValue.source_target_chain = "" }
+            if case .done(let path) = phase { targetStructureSource.wrappedValue = path; request.wrappedValue.source_target_chain = "" }
         }
         .onChange(of: value.hotspot_residues) { _, _ in synchronizeTextInputs() }
         .onChange(of: value.hotspots) { _, _ in synchronizeTextInputs() }
         .onChange(of: value.native_checkpoints) { _, _ in synchronizeTextInputs() }
-        .onChange(of: value.source) { _, _ in request.wrappedValue.motif = nil }
         .onChange(of: value.annotated_input) { _, enabled in
-            if enabled { request.wrappedValue.motif = nil; targetFromSequence = false }
+            if enabled { clearMotif(); targetFromSequence = false }
         }
+    }
+
+    private func chooseMotifSource() {
+        guard !targetPredictor.isRunning, let path = chooseDesignStructures(annotated: value.annotated_input).first else { return }
+        targetFromSequence = false
+        motifSource.wrappedValue = path
+    }
+
+    private func clearMotif(in updated: inout RFD4Request) {
+        updated.motif = nil
+        updated.motif_assessment = nil
+        if updated.task == .motif { updated.ligand_smiles = ""; updated.ligand_geometry = nil }
+    }
+
+    private func clearMotif() {
+        var updated = value
+        clearMotif(in: &updated)
+        request.wrappedValue = updated
+    }
+
+    private var motifSource: Binding<String> {
+        Binding(get: { value.source }, set: { path in
+            guard value.source != path else { return }
+            var updated = value
+            clearMotif(in: &updated)
+            updated.source = path
+            request.wrappedValue = updated
+        })
     }
     private func synchronizeTextInputs() {
         hotspotText = (value.hotspots.map(String.init) + (value.hotspot_residues ?? [])).joined(separator: ", ")
@@ -191,27 +292,9 @@ struct RFD4ConfigurationFields: View {
     private var startingStructures: some View {
                 Card(title: "1 · Starting structures", systemImage: "cube.transparent") {
                     VStack(alignment: .leading, spacing: 10) {
-                        Picker("Design task", selection: request.task) {
-                            ForEach(tasks) { Text($0.label).tag($0) }
-                        }.onChange(of: value.task) { _, task in
-                            request.wrappedValue.search = .native
-                            request.wrappedValue.assess_native = false
-                            request.wrappedValue.native_search = false
-                            request.wrappedValue.sequence_model = task == .ligand ? "lasermpnn" : task == .nanobody ? "abmpnn" : "solublempnn"
-                            request.wrappedValue.scaffold_id = nil
-                            request.wrappedValue.scaffold_weights = nil; request.wrappedValue.selection_metric = nil
-                            request.wrappedValue.length_plan = nil; request.wrappedValue.hit_filters = nil
-                            targetFromSequence = false
-                            request.wrappedValue.ligand_conformers = nil; request.wrappedValue.ligand_conformer = nil; request.wrappedValue.ligand_atom_conditions = nil
-                            request.wrappedValue.ligand_attachment_atom = nil; request.wrappedValue.ligand_attachment_linker_atom = nil; request.wrappedValue.ligand_is_conjugated = nil; request.wrappedValue.ligand_search_pdb = nil
-                            if task == .ligand { request.wrappedValue.predictor = "boltz" }
-                            request.wrappedValue.motif = nil
-                            request.wrappedValue.motif_assessment = nil
-                            request.wrappedValue.annotated_input = task == .annotated
-                            if task == .nanobody, let scaffold = scaffolds.first(where: { $0.id == "7xl0_vobarilizumab" }) {
-                                request.wrappedValue.scaffold_id = scaffold.id
-                                request.wrappedValue.cdr_ranges = scaffold.cdrRanges
-                                request.wrappedValue.scaffold_msa = "auto"
+                        if workflowStages == nil {
+                            Picker("Design task", selection: taskSelection) {
+                                ForEach(tasks) { Text($0.label).tag($0) }
                             }
                         }
                         if value.task == .ligand {
@@ -220,10 +303,23 @@ struct RFD4ConfigurationFields: View {
                                 request.wrappedValue.ligand_conformers = nil; request.wrappedValue.ligand_atom_conditions = nil
                                 request.wrappedValue.ligand_attachment_atom = nil; request.wrappedValue.ligand_attachment_linker_atom = nil
                             }
-                            Text("One molecule with explicit stereochemistry and charge. A checked 3D conformer is prepared when no structure is supplied.").font(.caption).foregroundStyle(.secondary)
-                            DisclosureGroup("Use an existing molecule structure") { file("Molecule CIF", path: request.source) }
-                        } else if value.task != .monomer { targetInput }
-                        if value.task == .nanobody { frameworkPicker }
+                            if value.starting_structures.isEmpty {
+                                Text("One molecule with explicit stereochemistry and charge. A checked 3D conformer is prepared when no structure is supplied.").font(.caption).foregroundStyle(.secondary)
+                                DisclosureGroup("Use an existing molecule structure") { file("Molecule CIF", path: request.source) }
+                            } else {
+                                Text("Enter the exact chemical state used in the starting complexes, including stereochemistry and charge.")
+                                    .font(.caption).foregroundStyle(.secondary)
+                            }
+                        } else if value.task != .monomer {
+                            if value.starting_structures.isEmpty { targetInput }
+                            else if !value.source.isEmpty || value.native_search {
+                                DisclosureGroup("Reference target structure") { targetInput }
+                            }
+                        }
+                        if value.task == .nanobody {
+                            if value.starting_structures.isEmpty { frameworkPicker }
+                            else { DisclosureGroup("Framework settings") { frameworkPicker } }
+                        }
                         if value.starting_structures.isEmpty {
                             if [.monomer, .protein, .ligand].contains(value.task) {
                                 lengthForm
@@ -244,22 +340,24 @@ struct RFD4ConfigurationFields: View {
                                     .font(.caption).foregroundStyle(.secondary)
                             }
                         } else {
-                            Text("\(value.starting_structures.count) imported structures, one per family")
-                            Button("Generate new structures") { request.wrappedValue.starting_structures = []; request.wrappedValue.count = 1 }
+                            Text("\(value.starting_structures.count) imported starting complexes · one per family")
+                            HStack { field("Designed chain ID", text: request.binder_chain); field("First target chain ID", text: request.target_chain) }
+                            Text("Use the chain IDs in your files. All starting complexes must use the same target chains.")
+                                .font(.caption).foregroundStyle(.secondary)
+                            Button("Generate new structures with RFD4") { request.wrappedValue.starting_structures = []; request.wrappedValue.count = 1 }
                         }
                         if value.canSearch {
                             Button("Refine existing structures…") {
-                                let panel = NSOpenPanel(); panel.allowsMultipleSelection = true
-                                panel.canChooseDirectories = false
-                                if panel.runModal() == .OK {
-                                    request.wrappedValue.starting_structures = panel.urls.map(\.path)
-                                    request.wrappedValue.count = panel.urls.count
-                                    request.wrappedValue.search = .iterative
+                                let paths = chooseDesignStructures(multiple: true)
+                                if !paths.isEmpty {
+                                    request.wrappedValue.starting_structures = paths
+                                    request.wrappedValue.count = paths.count
+                                    if request.wrappedValue.search == .native { request.wrappedValue.search = .iterative }
                                 }
                             }
                         }
                         if setupExperience == .advanced { StudioFormField("Generation seed") { NumericTextField("Seed", value: request.seed) }.help("Sets the random starting point for reproducible generation. Each family uses the next seed.") }
-                        if value.task != .monomer && value.task != .motif {
+                        if value.task != .monomer && value.task != .motif && value.starting_structures.isEmpty {
                             field("Target chains in input structure", text: request.source_target_chain, hint: "Leave empty to retain all protein chains.")
                             if setupExperience == .advanced {
                             HStack { field("Designed chain ID", text: request.binder_chain); field("First target chain ID", text: request.target_chain) }
@@ -298,7 +396,7 @@ struct RFD4ConfigurationFields: View {
                         Text("Retained partners: " + ((motif.partner_chains ?? []).map { "chain " + $0 } + (motif.ligand_ids ?? [])).joined(separator: ", "))
                             .font(.caption).textSelection(.enabled)
                     }
-                    Button("Clear motif") { request.wrappedValue.motif = nil }
+                    Button("Clear motif", action: clearMotif)
                 }
                 Text("The guided form scaffolds residues from one protein chain. Native annotated CIFs remain available for multi-chain, ligand or metal motifs. Applying a guided selection replaces manual motif layout, geometry conditions and protein-binder hotspots.").font(.caption).foregroundStyle(.secondary)
             }
@@ -503,37 +601,46 @@ struct RFD4ConfigurationFields: View {
     private var searchForm: some View {
         Card(title: "2 · Sequence exploration and assessment", systemImage: "arrow.triangle.branch") {
             VStack(alignment: .leading, spacing: 10) {
-                Picker("Search", selection: request.search) { ForEach(DesignSearchPolicy.allCases) { Text($0.label).tag($0) } }.disabled(value.native_search)
-                if value.search == .native && !value.native_search { Toggle("Assess generated sequences", isOn: request.assess_native) }
+                if workflowStages == nil {
+                    Picker("Search", selection: request.search) { ForEach(DesignSearchPolicy.allCases) { Text($0.label).tag($0) } }.disabled(value.native_search)
+                    if value.search == .native && !value.native_search { Toggle("Assess generated sequences", isOn: request.assess_native) }
+                }
                 if value.needsPrediction {
-                    Picker("Structure predictor", selection: request.predictor) {
-                        ForEach(RFD4Predictor.families, id: \.self) { family in
-                            Section(family) {
-                                ForEach(RFD4Predictor.allCases.filter { $0.family == family && (value.task != .ligand || $0 == .boltz || (!value.native_search && $0.family == "ESMFold2")) }) { option in
-                                    Text(option.label + (installer.isUsable(option.component) ? "" : " · install in Engines")).tag(option.rawValue)
+                    if workflowStages == nil {
+                        Picker("Structure predictor", selection: request.predictor) {
+                            ForEach(RFD4Predictor.families, id: \.self) { family in
+                                Section(family) {
+                                    ForEach(value.availablePredictors.filter { $0.family == family }) { option in
+                                        Text(option.label + (installer.isUsable(option.component) ? "" : " · install in Engines")).tag(option.rawValue)
+                                    }
                                 }
                             }
                         }
-                    }
-                    .onChange(of: value.predictor) { _, _ in
-                        if !value.selectionMetrics.contains(value.selectedMetric) { request.wrappedValue.selection_metric = value.selectionMetrics.first }
-                    }
-                    Group {
-                        Picker("Select candidates by (higher is better)", selection: Binding(get: { value.selectedMetric }, set: { request.wrappedValue.selection_metric = $0 })) {
-                            ForEach(value.selectionMetrics, id: \.self) { metric in Text(RFD4Request.metricLabel(metric)).tag(metric) }
+                        .onChange(of: value.predictor) { _, _ in
+                            if !value.selectionMetrics.contains(value.selectedMetric) { request.wrappedValue.selection_metric = value.selectionMetrics.first }
+                        }
+                        Group {
+                            Picker("Select candidates by (higher is better)", selection: Binding(get: { value.selectedMetric }, set: { request.wrappedValue.selection_metric = $0 })) {
+                                ForEach(value.selectionMetrics, id: \.self) { metric in Text(RFD4Request.metricLabel(metric)).tag(metric) }
+                            }
                         }
                     }
                     if value.search != .native {
-                        Picker("Sequence designer", selection: request.sequence_model) {
-                            if value.task == .ligand { Text("LASErMPNN").tag("lasermpnn") }
-                            else if value.task == .nanobody { Text("AbMPNN").tag("abmpnn") }
-                            else { Text("SolubleMPNN").tag("solublempnn"); Text("ProteinMPNN").tag("proteinmpnn") }
+                        if workflowStages == nil {
+                            Picker("Sequence designer", selection: request.sequence_model) {
+                                ForEach(value.availableSequenceDesigners, id: \.id) { option in
+                                    Text(option.label).tag(option.id)
+                                }
+                            }
                         }
                         if value.search != .fixed { Stepper("Cycles: \(value.cycles)", value: request.cycles, in: 1...100) }
                         if value.search != .iterative { Stepper("Proposals per parent: \(value.proposals)", value: request.proposals, in: 1...64) }
                         if value.search == .beam { Stepper("Surviving parents: \(value.beam_width)", value: request.beam_width, in: 1...64) }
                         StudioFormField("Sequence sampling temperature") { NumericTextField("Temperature", value: request.temperature) }.help("Controls sequence diversity: lower values favour the designer’s most likely amino acids; higher values sample more broadly.")
-                        if value.task != .ligand { field("Excluded amino acids", text: request.omit_amino_acids, hint: "One-letter codes; C excludes cysteine. Empty allows all amino acids.") }
+                        if value.task != .ligand || value.sequence_model == "ligandmpnn" || value.omit_amino_acids != "C" {
+                            let hint = value.sequence_model == "lasermpnn" ? "Enter C for LASErMPNN." : "One-letter codes. C excludes cysteine. Empty allows all amino acids."
+                            field("Excluded amino acids", text: request.omit_amino_acids, hint: hint)
+                        }
                     }
                     if value.task != .ligand && !["esmfold2-fast-mlx", "esmfold2-600-mlx"].contains(value.predictor) {
                         file("Target sequence alignment (MSA)", path: request.target_msa, singleSequence: true)
@@ -564,12 +671,12 @@ struct RFD4ConfigurationFields: View {
             if targetFromSequence {
                 ProteinChainInputView(text: $targetSequence, startingAt: 1, placeholder: "Target protein sequence; separate chains with :", minimumLength: 5)
                     .disabled(targetPredictor.isRunning)
-                    .onChange(of: targetSequence) { _, _ in request.wrappedValue.source = ""; targetPredictor.reset() }
+                    .onChange(of: targetSequence) { _, _ in targetStructureSource.wrappedValue = ""; targetPredictor.reset() }
                 EngineRequirementWarning(issues: installer.missingRequirements(for: [targetEngine.component] + (targetEngine.isSequenceOnly ? [] : [.boltz])))
                 Picker("Target structure predictor", selection: $targetEngine) {
                     ForEach(TargetEngine.allCases) { Text($0.label).tag($0) }
                 }.disabled(targetPredictor.isRunning)
-                    .onChange(of: targetEngine) { _, _ in request.wrappedValue.source = ""; targetPredictor.reset() }
+                    .onChange(of: targetEngine) { _, _ in targetStructureSource.wrappedValue = ""; targetPredictor.reset() }
                 Text(value.task == .motif ? "Enter the motif-bearing chain and any provided partner sequence as separate chains. Predict them together to establish a proposed complex pose, then choose the motif and retained partner chains. This replaces the input reference with that predicted complex; it does not dock a separate partner onto an experimental motif." : "The target is predicted once using the shared queue and alignment cache. Its saved structure is then used for design; target preparation is separate from the design time limit.").font(.caption).foregroundStyle(.secondary)
                 if targetPredictor.isRunning {
                     ProgressView("Preparing target…")
@@ -582,7 +689,7 @@ struct RFD4ConfigurationFields: View {
                 if case .failed(let error) = targetPredictor.phase { Text(error).foregroundStyle(.red) }
                 if let path = targetPredictor.cifPath { Text("Ready: " + URL(fileURLWithPath: path).lastPathComponent).foregroundStyle(.secondary) }
             } else {
-                file(value.annotated_input && value.scaffold_id == nil ? "Annotated design structure (CIF)" : "Target structure (PDB or CIF)", path: request.source)
+                file(value.annotated_input && value.scaffold_id == nil ? "Annotated design structure (CIF)" : "Target structure (PDB or CIF)", path: targetStructureSource)
                 Text(value.task == .motif ? "Supply the structure containing your motif. Selected residues and atoms define the motif; the rest of the source is not automatically retained." : value.task == .nanobody && value.scaffold_id != nil ? "Supply the protein you want the nanobody to bind. Studio adds the selected framework; this file is not the nanobody framework." : "Supply the target protein or protein assembly. Target chains are retained together during design.").font(.caption).foregroundStyle(.secondary)
             }
             if [.protein, .nanobody].contains(value.task) {
@@ -591,6 +698,9 @@ struct RFD4ConfigurationFields: View {
                 }
             }
         }
+    }
+    private var targetStructureSource: Binding<String> {
+        value.task == .motif ? motifSource : request.source
     }
     private var validTargetSequence: Bool {
         if case .success = ProteinSequenceInput.parse(targetSequence, startingAt: 1, minimumLength: 5) { return true }
@@ -651,7 +761,7 @@ struct RFD4ConfigurationFields: View {
                     }
                 }
             } else { field("CDR boundaries (1-based, inclusive)", text: request.cdr_ranges, hint: "e.g. CDR1:26-33,CDR2:51-57,CDR3:97-110") }
-            Text("Only residues in these CDR ranges are redesigned by AbMPNN. The same ranges mask the framework alignment so the original CDR sequence does not guide prediction.").font(.caption).foregroundStyle(.secondary)
+            Text("AbMPNN and AntiFold redesign only residues in these CDR ranges. The same ranges mask the framework alignment so the original CDR sequence does not guide prediction.").font(.caption).foregroundStyle(.secondary)
         }
     }
     private var lengthForm: some View {

@@ -1,0 +1,709 @@
+{
+  "integer_fields": [
+    "affinity_batch_size",
+    "batchSize",
+    "beam",
+    "beam_width",
+    "binderMaxLen",
+    "binderMinLen",
+    "binder_max_len",
+    "binder_min_len",
+    "count",
+    "cycles",
+    "first_cycle_seqs",
+    "geometry_workers",
+    "initial_proposals",
+    "length",
+    "manualParallel",
+    "maxLength",
+    "max_cycles",
+    "minLength",
+    "motifMinimumGap",
+    "nativeMaskPercent",
+    "native_beam_width",
+    "native_branches",
+    "nesso_top_k",
+    "nise_ligand_sc_from_cycle",
+    "nise_seqs",
+    "noise_advance",
+    "noise_mpnn_seqs",
+    "noise_predictions",
+    "numBins",
+    "numCycles",
+    "numDesigns",
+    "num_starts",
+    "patience",
+    "phase0_gate_seqs",
+    "phase0_nesso_expand_top_k",
+    "phase0_nesso_refine_top_k",
+    "phase0_refine_cycles",
+    "phase0_seqs1",
+    "phase0_seqs2",
+    "proposals",
+    "queuesPerBin",
+    "recycles",
+    "resident_workers",
+    "rfd3_num_bins",
+    "search_policy_version",
+    "seed",
+    "seedBase",
+    "sequencesPerBackbone",
+    "timesteps",
+    "top_x",
+    "trajectories",
+    "trajectoriesPerScaffold"
+  ],
+  "routes": {
+    "nise": {
+      "indexed_numeric_maps": [],
+      "numeric": [
+        "search_policy_version",
+        "nesso_early_score_gate",
+        "psichic_early_score_gate",
+        "early_score_gate",
+        "initial_proposals",
+        "affinity_batch_size",
+        "min_improvement",
+        "num_starts",
+        "rfd3_num_bins",
+        "resident_workers",
+        "trajectories",
+        "nise_seqs",
+        "first_cycle_seqs",
+        "noise_radius",
+        "noise_percent",
+        "noise_predictions",
+        "noise_mpnn_seqs",
+        "noise_advance",
+        "max_cycles",
+        "patience",
+        "binder_min_len",
+        "binder_max_len",
+        "seed",
+        "top_x",
+        "phase0_refine_cycles",
+        "phase0_seqs1",
+        "phase0_seqs2",
+        "beam",
+        "nesso_top_k",
+        "phase0_nesso_refine_top_k",
+        "phase0_nesso_expand_top_k",
+        "phase0_gate_seqs",
+        "phase0_sc_ca",
+        "nise_sc_ca",
+        "nise_sc_lig",
+        "nise_ligand_sc_from_cycle",
+        "hotspot_distance",
+        "exposure_min_fraction",
+        "geometry_workers"
+      ],
+      "numeric_arrays": [],
+      "objects": {},
+      "option_arrays": {
+        "final_predictors": [
+          "esmfold2-full-mlx",
+          "esmfold2-fast-mlx",
+          "esmfold2-600-mlx",
+          "boltz",
+          "intellifold",
+          "intellifold-full",
+          "protenix-v2",
+          "protenix-mini",
+          "protenix-constraint-v0.5",
+          "openfold-3-mlx"
+        ]
+      },
+      "options": {
+        "backbone_method": [
+          "protein-hunter",
+          "rfdiffusion3"
+        ],
+        "exposure_mode": [
+          "sasa",
+          "biotin-carboxamide-v1"
+        ],
+        "folding_engine": [
+          "esmfold2-full-mlx",
+          "esmfold2-fast-mlx",
+          "esmfold2-600-mlx",
+          "boltz",
+          "intellifold",
+          "intellifold-full",
+          "protenix-v2",
+          "protenix-mini",
+          "protenix-constraint-v0.5",
+          "openfold-3-mlx"
+        ],
+        "scheduler": [
+          "resident",
+          "cycle-wave"
+        ],
+        "scoring_mode": [
+          "boltz",
+          "screening"
+        ],
+        "screening_engine": [
+          "nesso",
+          "psichic"
+        ]
+      },
+      "required": [
+        "folding_engine",
+        "scoring_mode",
+        "backbone_method"
+      ],
+      "switches": [
+        "selective_affinity",
+        "adaptive_proposals",
+        "partial_noising",
+        "preorganisation",
+        "nesso_screen",
+        "phase0_nesso_screen"
+      ]
+    },
+    "proteinHunter": {
+      "indexed_numeric_maps": [],
+      "numeric": [
+        "binderMinLen",
+        "binderMaxLen",
+        "helixKill",
+        "numDesigns",
+        "numCycles",
+        "hitThreshold",
+        "manualParallel",
+        "nativeMaskPercent",
+        "motifMinimumGap",
+        "trajectoriesPerScaffold"
+      ],
+      "numeric_arrays": [],
+      "objects": {
+        "postFilters": [
+          "minimumIPTM",
+          "minimumIPSAEMin",
+          "maximumComplexRMSD",
+          "minimumBinderPLDDT",
+          "maximumBinderRMSD",
+          "maximumMotifRMSD"
+        ]
+      },
+      "option_arrays": {
+        "designEngines": [
+          "boltz",
+          "boltzPotentials",
+          "intellifold",
+          "protenix_v2",
+          "protenix_mini",
+          "protenix_constraint_v0_5",
+          "openfold3",
+          "esmfold2_full",
+          "esmfold2_fast",
+          "esmfold2_600",
+          "intellifold_full"
+        ],
+        "designPredictors": [
+          "boltz",
+          "boltzPotentials",
+          "intellifold",
+          "protenix_v2",
+          "protenix_mini",
+          "protenix_constraint_v0_5",
+          "openfold3",
+          "esmfold2_full",
+          "esmfold2_fast",
+          "esmfold2_600"
+        ],
+        "postPredictors": [
+          "boltz",
+          "boltzPotentials",
+          "intellifold",
+          "protenix_v2",
+          "protenix_mini",
+          "protenix_constraint_v0_5",
+          "openfold3",
+          "esmfold2_full",
+          "esmfold2_fast",
+          "esmfold2_600"
+        ]
+      },
+      "options": {
+        "designPredictor": [
+          "boltz",
+          "boltzPotentials",
+          "intellifold",
+          "protenix_v2",
+          "protenix_mini",
+          "protenix_constraint_v0_5",
+          "openfold3",
+          "esmfold2_full",
+          "esmfold2_fast",
+          "esmfold2_600"
+        ],
+        "designType": [
+          "monomer",
+          "minibinder",
+          "nanobody",
+          "peptide"
+        ],
+        "designer": [
+          "antifold",
+          "abmpnn",
+          "proteinmpnn",
+          "solublempnn",
+          "ligandmpnn",
+          "lasermpnn"
+        ],
+        "initializationMethod": [
+          "rfd3",
+          "hallucination"
+        ],
+        "intellifoldModel": [
+          "v2-flash",
+          "v2"
+        ],
+        "nativeBinderMode": [
+          "deNovo",
+          "partialRedesign",
+          "motifScaffolding"
+        ],
+        "postCheckScope": [
+          "finalCycle",
+          "allCycles"
+        ],
+        "scaffoldID": [
+          "7xl0_vobarilizumab",
+          "7eow_caplacizumab",
+          "8coh_gefurulimab",
+          "8z8v_ozoralizumab_alb8",
+          "gontivimab",
+          "isecarosmab",
+          "sonelokimab",
+          "3eak_nbbcii10_fgla"
+        ],
+        "targetKind": [
+          "protein",
+          "ligand"
+        ]
+      },
+      "required": [
+        "designType",
+        "targetKind",
+        "designer",
+        "designPredictor"
+      ],
+      "switches": [
+        "equalScaffoldBudgets",
+        "postOnlyHits",
+        "postRunBinderAlone"
+      ]
+    },
+    "rfd3": {
+      "indexed_numeric_maps": [],
+      "numeric": [
+        "partialT",
+        "minLength",
+        "maxLength",
+        "numBins",
+        "numDesigns",
+        "timesteps",
+        "recycles",
+        "batchSize",
+        "queuesPerBin",
+        "seedBase",
+        "sequencesPerBackbone",
+        "sequenceTemperature",
+        "firstShellTemperature"
+      ],
+      "numeric_arrays": [
+        "explicitLengths"
+      ],
+      "objects": {
+        "verification": [
+          "useBoltzPotentials",
+          "runAffinityHead",
+          "runApoCheck",
+          "topN",
+          "extraPredictors",
+          "intellifoldModel",
+          "filters"
+        ],
+        "verification.filters": [
+          "minimumIPTM",
+          "minimumIPSAEMin",
+          "maximumComplexRMSD",
+          "minimumBinderPLDDT",
+          "maximumBinderRMSD",
+          "maximumMotifRMSD"
+        ]
+      },
+      "option_arrays": {
+        "verification.extraPredictors": [
+          "boltz",
+          "boltzPotentials",
+          "intellifold",
+          "protenix_v2",
+          "protenix_mini",
+          "protenix_constraint_v0_5",
+          "openfold3",
+          "esmfold2_full",
+          "esmfold2_fast",
+          "esmfold2_600"
+        ]
+      },
+      "options": {
+        "designMode": [
+          "deNovo",
+          "partialDiffusion",
+          "motifScaffolding"
+        ],
+        "ligandSource": [
+          "smiles",
+          "structureFile"
+        ],
+        "precision": [
+          "bf16",
+          "fp32"
+        ],
+        "sequenceModel": [
+          "antifold",
+          "abmpnn",
+          "proteinmpnn",
+          "solublempnn",
+          "ligandmpnn",
+          "lasermpnn"
+        ],
+        "targetKind": [
+          "protein",
+          "smallMolecule"
+        ],
+        "verification.intellifoldModel": [
+          "v2-flash",
+          "v2"
+        ]
+      },
+      "required": [
+        "designMode",
+        "targetKind",
+        "sequenceModel"
+      ],
+      "switches": [
+        "preservePartialSequence",
+        "preferStructured",
+        "searchPDB"
+      ]
+    },
+    "rfd3Monomer": {
+      "indexed_numeric_maps": [],
+      "numeric": [
+        "binderMinLen",
+        "binderMaxLen",
+        "helixKill",
+        "numDesigns",
+        "numCycles",
+        "hitThreshold",
+        "manualParallel",
+        "nativeMaskPercent",
+        "motifMinimumGap",
+        "trajectoriesPerScaffold"
+      ],
+      "numeric_arrays": [],
+      "objects": {
+        "postFilters": [
+          "minimumIPTM",
+          "minimumIPSAEMin",
+          "maximumComplexRMSD",
+          "minimumBinderPLDDT",
+          "maximumBinderRMSD",
+          "maximumMotifRMSD"
+        ]
+      },
+      "option_arrays": {
+        "designEngines": [
+          "boltz",
+          "boltzPotentials",
+          "intellifold",
+          "protenix_v2",
+          "protenix_mini",
+          "protenix_constraint_v0_5",
+          "openfold3",
+          "esmfold2_full",
+          "esmfold2_fast",
+          "esmfold2_600",
+          "intellifold_full"
+        ],
+        "designPredictors": [
+          "boltz",
+          "boltzPotentials",
+          "intellifold",
+          "protenix_v2",
+          "protenix_mini",
+          "protenix_constraint_v0_5",
+          "openfold3",
+          "esmfold2_full",
+          "esmfold2_fast",
+          "esmfold2_600"
+        ],
+        "postPredictors": [
+          "boltz",
+          "boltzPotentials",
+          "intellifold",
+          "protenix_v2",
+          "protenix_mini",
+          "protenix_constraint_v0_5",
+          "openfold3",
+          "esmfold2_full",
+          "esmfold2_fast",
+          "esmfold2_600"
+        ]
+      },
+      "options": {
+        "designPredictor": [
+          "boltz",
+          "boltzPotentials",
+          "intellifold",
+          "protenix_v2",
+          "protenix_mini",
+          "protenix_constraint_v0_5",
+          "openfold3",
+          "esmfold2_full",
+          "esmfold2_fast",
+          "esmfold2_600"
+        ],
+        "designType": [
+          "monomer",
+          "minibinder",
+          "nanobody",
+          "peptide"
+        ],
+        "designer": [
+          "antifold",
+          "abmpnn",
+          "proteinmpnn",
+          "solublempnn",
+          "ligandmpnn",
+          "lasermpnn"
+        ],
+        "initializationMethod": [
+          "rfd3",
+          "hallucination"
+        ],
+        "intellifoldModel": [
+          "v2-flash",
+          "v2"
+        ],
+        "nativeBinderMode": [
+          "deNovo",
+          "partialRedesign",
+          "motifScaffolding"
+        ],
+        "postCheckScope": [
+          "finalCycle",
+          "allCycles"
+        ],
+        "scaffoldID": [
+          "7xl0_vobarilizumab",
+          "7eow_caplacizumab",
+          "8coh_gefurulimab",
+          "8z8v_ozoralizumab_alb8",
+          "gontivimab",
+          "isecarosmab",
+          "sonelokimab",
+          "3eak_nbbcii10_fgla"
+        ],
+        "targetKind": [
+          "protein",
+          "ligand"
+        ]
+      },
+      "required": [
+        "designType",
+        "targetKind",
+        "designer",
+        "designPredictor"
+      ],
+      "switches": [
+        "equalScaffoldBudgets",
+        "postOnlyHits",
+        "postRunBinderAlone"
+      ]
+    },
+    "rfd4": {
+      "indexed_numeric_maps": [
+        "length_plan.counts"
+      ],
+      "numeric": [
+        "length",
+        "count",
+        "seed",
+        "partial_fraction",
+        "cycles",
+        "proposals",
+        "beam_width",
+        "temperature",
+        "native_beam_width",
+        "native_branches",
+        "native_partial_fraction",
+        "time_budget_minutes"
+      ],
+      "numeric_arrays": [
+        "native_checkpoints"
+      ],
+      "objects": {
+        "hit_filters": [
+          "ipsae_min",
+          "iptm",
+          "complex_plddt"
+        ],
+        "length_plan": [
+          "minimum",
+          "maximum",
+          "counts"
+        ],
+        "motif_assessment": [
+          "apo",
+          "holo",
+          "rmsd_max",
+          "placement_rmsd_max"
+        ],
+        "scaffold_weights": [
+          "7xl0_vobarilizumab",
+          "7eow_caplacizumab",
+          "8coh_gefurulimab",
+          "8z8v_ozoralizumab_alb8",
+          "gontivimab",
+          "isecarosmab",
+          "sonelokimab",
+          "3eak_nbbcii10_fgla"
+        ]
+      },
+      "option_arrays": {},
+      "options": {
+        "omit_amino_acids": [
+          "",
+          "C"
+        ],
+        "predictor": [
+          "esmfold2-full-mlx",
+          "esmfold2-fast-mlx",
+          "esmfold2-600-mlx",
+          "boltz",
+          "intellifold",
+          "intellifold-full",
+          "protenix-v2",
+          "protenix-mini",
+          "protenix-constraint-v0.5",
+          "openfold-3-mlx"
+        ],
+        "scaffold_id": [
+          "7xl0_vobarilizumab",
+          "7eow_caplacizumab",
+          "8coh_gefurulimab",
+          "8z8v_ozoralizumab_alb8",
+          "gontivimab",
+          "isecarosmab",
+          "sonelokimab",
+          "3eak_nbbcii10_fgla"
+        ],
+        "scaffold_msa": [
+          "auto",
+          "empty"
+        ],
+        "search": [
+          "native",
+          "fixed",
+          "iterative",
+          "greedy",
+          "beam"
+        ],
+        "selection_metric": [
+          "ipsae_min",
+          "iptm",
+          "ptm",
+          "complex_plddt",
+          "pbind_ligand_plddt",
+          "pbind",
+          "ligand_plddt"
+        ],
+        "sequence_model": [
+          "antifold",
+          "abmpnn",
+          "proteinmpnn",
+          "solublempnn",
+          "ligandmpnn",
+          "lasermpnn"
+        ],
+        "target_msa": [
+          "auto",
+          "empty"
+        ],
+        "task": [
+          "monomer",
+          "protein",
+          "ligand",
+          "nanobody",
+          "motif",
+          "partial",
+          "inverse",
+          "annotated"
+        ]
+      },
+      "required": [
+        "task",
+        "search",
+        "sequence_model",
+        "predictor"
+      ],
+      "switches": [
+        "annotated_input",
+        "assess_native",
+        "native_search"
+      ]
+    }
+  },
+  "upper_limits": {
+    "affinity_batch_size": 128,
+    "batchSize": 128,
+    "beam": 64,
+    "beam_width": 64,
+    "binderMaxLen": 2000,
+    "binderMinLen": 2000,
+    "binder_max_len": 250,
+    "binder_min_len": 250,
+    "count": 10000,
+    "cycles": 100,
+    "first_cycle_seqs": 4096,
+    "geometry_workers": 64,
+    "initial_proposals": 4096,
+    "length": 2000,
+    "maxLength": 2000,
+    "max_cycles": 1000,
+    "minLength": 2000,
+    "native_beam_width": 16,
+    "native_branches": 16,
+    "nesso_top_k": 4096,
+    "nise_seqs": 4096,
+    "noise_advance": 63,
+    "noise_mpnn_seqs": 4096,
+    "noise_predictions": 1024,
+    "numBins": 200,
+    "numCycles": 100,
+    "numDesigns": 10000,
+    "num_starts": 10000,
+    "patience": 1000,
+    "phase0_gate_seqs": 1024,
+    "phase0_nesso_expand_top_k": 10000,
+    "phase0_nesso_refine_top_k": 1024,
+    "phase0_refine_cycles": 20,
+    "phase0_seqs1": 1024,
+    "phase0_seqs2": 1024,
+    "proposals": 64,
+    "queuesPerBin": 128,
+    "recycles": 100,
+    "resident_workers": 2,
+    "rfd3_num_bins": 20,
+    "sequencesPerBackbone": 4096,
+    "timesteps": 2000,
+    "top_x": 64,
+    "trajectories": 1000,
+    "trajectoriesPerScaffold": 10000
+  }
+}

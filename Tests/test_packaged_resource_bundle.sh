@@ -31,7 +31,7 @@ print('PASS offline Molart bundle, licences, host and source-adapter identities'
 PYMOLART
 [[ -s "${BUNDLE}/pipeline/PIPELINE_VERSION" ]] \
   || fail "SwiftPM resource bundle is missing its pipeline sentinel"
-for resource in WORKFLOW_RELEASE.json scripts/workflow_release.py scripts/esmfold2_predict.py scripts/rfd4/metal.py scripts/rfd4/triangle_metal.py; do
+for resource in WORKFLOW_RELEASE.json scripts/workflow_release.py scripts/esmfold2_predict.py scripts/rfd4/metal.py scripts/rfd4/triangle_metal.py scripts/rfd4/antifold.py scripts/rfd4/ligand_search.py mcp/schemas/rfd4-v1.json; do
   cmp -s "${BUNDLE}/pipeline/${resource}" "${ROOT}/Sources/iProteinStudio/Resources/pipeline/${resource}" \
     || fail "workflow release resource is missing or stale: ${resource}"
 done
@@ -95,7 +95,7 @@ done
 import hashlib, sys
 from pathlib import Path
 source, bundle = map(Path, sys.argv[1:])
-files = [source/'scripts/results_spatial.py'] + sorted((source/'mcp').rglob('*'))
+files = [source/'scripts/results_spatial.py', source/'scripts/results_alignment.py'] + sorted((source/'mcp').rglob('*'))
 checked = 0
 for path in files:
     if not path.is_file() or '__pycache__' in path.parts or path.suffix == '.pyc': continue

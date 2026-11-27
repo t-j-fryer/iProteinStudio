@@ -237,7 +237,7 @@ final class ManagedJobSession {
         cancellationRequested = false
     }
 
-    func submit(project: String, workflow: String, output: URL,
+    func submit(project: String, workflow: String, output: URL, reviewSummary: String = "",
                 preparing: @escaping (String) -> Void = { _ in },
                 update: @escaping (ManagedJob) -> Void, failure: @escaping (String) -> Void) {
         self.update = update; self.failure = failure
@@ -269,7 +269,7 @@ final class ManagedJobSession {
                 guard !Task.isCancelled else { return }
                 progressTask.cancel()
                 preparing("Review estimated memory use. No job has been queued yet.")
-                guard !cancellationRequested && review.confirm() else {
+                guard !cancellationRequested && review.confirm(summary: reviewSummary) else {
                     hasSession = false
                     let bytes = try JSONSerialization.data(withJSONObject: [
                         "id": "", "project": project, "kind": workflow, "status": "cancelled",

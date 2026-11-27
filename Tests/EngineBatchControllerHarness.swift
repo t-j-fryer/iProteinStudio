@@ -70,7 +70,7 @@ enum RunResultsLoader { static func iterativeHitThreshold(root: URL) -> Double {
     static var lastAttachResumed = false
     static var holdSubmission = false
     static var pending: ManagedJobSession?
-    func submit(project: String, workflow: String, output: URL, preparing: @escaping (String) -> Void = { _ in }, update: @escaping (ManagedJob) -> Void, failure: @escaping (String) -> Void) {
+    func submit(project: String, workflow: String, output: URL, reviewSummary: String = "", preparing: @escaping (String) -> Void = { _ in }, update: @escaping (ManagedJob) -> Void, failure: @escaping (String) -> Void) {
         Self.submissions.append((workflow, output)); Self.receiver = update
         if Self.holdSubmission { Self.pending = self }
         else { id = "fixture-\(Self.submissions.count)" }

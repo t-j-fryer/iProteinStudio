@@ -1,19 +1,93 @@
-# Running everything from the command line
+# Run iProteinStudio from the command line
 
-The app is a front end. Everything it does is a script you can run yourself, and
-the app writes its settings to disk before running them — so any run started in
-the UI can be repeated, inspected, or scripted without it.
+Install and run workflows in Terminal or over SSH. The installed `studioctl`
+uses the same validated requests, shared queue and saved results as the app.
+It runs locally without an app session or a connected MCP client.
+[Headless installation](HEADLESS_INSTALL.md)
 
-RFD4 uses `studioctl.py plan-rfd4 request.json`, then
-the returned immutable plan ID and digest with `start`. Call the RFD4 workflow
-guide and detection first; do not invoke its scientific runner directly. The
-typed request covers generation, native rollout search and protein sequence
-search. See [RFD4](RFD4.md) for task inputs, local runtime availability and limits.
+## Start with the installed CLI
+
+From the extracted source archive or checkout, install only the components you
+want. The example below uses Boltz-2 and the bundled T4 lysozyme sequence.
+
+```bash
+bash install.sh --with-boltz
+studio="$HOME/.iproteinstudio/bin/studioctl"
+"$studio" doctor
+"$studio" detect
+"$studio" project-create demo
+"$studio" guide prediction
+
+sequence=$(awk '!/^>/ { printf "%s", $0 }' Sources/iProteinStudio/Resources/examples/t4_lysozyme/target.fasta)
+cat > t4-prediction.json <<EOF
+{
+  "project": "demo",
+  "request": {
+    "predictors": ["boltz"],
+    "jobs": [{"name": "t4-lysozyme", "chains": [
+      {"id": "A", "kind": "protein", "sequence": "$sequence", "msa": "empty"}
+    ]}],
+    "num_seeds": 1,
+    "diffusion_samples": 1,
+    "max_parallel": 1,
+    "batch_size": 1,
+    "offline_only": true
+  }
+}
+EOF
+"$studio" plan-prediction t4-prediction.json > t4-plan.json
+cat t4-plan.json
+```
+
+Review the returned settings, `id`, and `sha256`. Replace the placeholders
+below with those exact values and then the job ID returned by `start`.
+
+```bash
+"$studio" start PLAN_ID PLAN_SHA256
+"$studio" wait JOB_ID --timeout 30
+"$studio" job-status JOB_ID
+"$studio" runs --project demo
+```
+
+The example uses single-sequence prediction. Change the request to choose an
+alignment before planning if the workflow needs one. An unavailable required
+engine or input produces an error. Supported resumes use the saved job ID and
+its original runtime and inputs.
+
+### Command map
+
+| Action | Installed commands |
+| --- | --- |
+| Plan prediction or prepare a target | `plan-prediction`, `plan-target` |
+| Plan Protein Hunter, RFD3, or RFD4 | `plan-iterative`, `plan-rfd3-denovo`, `plan-rfd3-partial`, `plan-rfd3-motif`, `plan-rfd4` |
+| Plan ligand NISE or the catalog motif benchmark | `plan-nise`, `plan-motif-beta` |
+| Inspect or plan a recipe and engine batch | `recipe-inspect`, `plan-recipe`, `plan-engine-batch` |
+| Inspect predicted memory and manage jobs | `memory-estimate`, `start`, `jobs`, `job-status`, `job-log`, `wait`, `cancel`, `resume` |
+| Review scores, filters, and saved poses | `list-candidates`, `review-results`, `backbone-progression`, `compare-structures`, `plan-spatial-review` |
+| Save portable outputs | `export-results`, `export-run-record`, `export-viewer-script` |
+
+Named request commands accept a JSON file or `-` for JSON on standard input.
+For full request schemas, run `studioctl tools --profile run` and locate the
+underlying tool. `studioctl call TOOL request.json --profile run` also invokes
+any supported run tool locally. For example, use
+`studioctl call results_overview overview.json` with
+`{"run_id":"PROJECT/WORKFLOW_FOLDER/RUN"}` to read the saved result groups.
+Then use `list-candidates` to obtain exact artifact IDs and a snapshot digest
+for review, comparison and export. These exports return a local ZIP path.
+
+To search from an existing RFD3 or X-token result, inspect its saved complex,
+then use `plan-rfd4` with one `starting_structures` file per family and
+`search` set to `greedy` or `beam`. Set the exact chain roles, predictor,
+ranking metric, and search budget as described in the RFD4 request reference.
+Generation and search use separate plans. Interactive picking, charts and
+viewer gestures are app controls. Their saved inputs and computed results have
+CLI equivalents where the command map lists them.
+[RFD4 requests](RFD4.md) · [Result review examples](RESULTS_REVIEW.md)
 
 Throughout, `$ROOT` is the managed installation:
 
 ```bash
-export ROOT="$HOME/.iproteinstudio"        # created by the app on first launch
+export ROOT="$HOME/.iproteinstudio"        # created by Setup or install.sh
 export NANOHUNTER_ROOT="$ROOT"             # the pipeline reads this
 ```
 
@@ -39,8 +113,7 @@ only their configuration file formats differ.
 | `run` | Content-addressed input import, target inspection, immutable preflight plans, scientific jobs, cancellation and resume |
 | `admin` | Engine installation/repair and verified storage maintenance; disabled by default |
 
-Configure a trusted project after launching the app once, which stages the
-bridge at `$ROOT/mcp/`:
+Install with Setup or the headless installer to stage the bridge at `$ROOT/mcp/`.
 
 End users do not need these commands. The workspace toolbar's **AI** button and
 **Settings → AI assistants** install/remove user-level Codex and Claude Desktop
@@ -1047,6 +1120,11 @@ without the optional fields retain their original fixed-length/no-filter behavio
   to use its catalogue boundaries; explicit ranges override them. Positions are
   one-based, inclusive, and refer to the nanobody sequence. Set `scaffold_msa: "auto"` for the app’s automatic policy; a missing required alignment never becomes single-sequence
   silently. The 3EAK boundaries have alignment-derived provenance.
+- For downstream sequence search, set `sequence_model` to `abmpnn` or
+  `antifold` for CDR-only nanobody redesign, and to `lasermpnn` or
+  `ligandmpnn` for small-molecule binders. LigandMPNN reads bound ligand
+  `HETATM` coordinates from the parent PDB and accepts `omit_amino_acids`.
+  Native RFD4 generates its own sequences.
 - Protein/nanobody `predictor` choices are `esmfold2-full-mlx`,
   `esmfold2-fast-mlx`, `esmfold2-600-mlx`, `boltz`, `intellifold`,
   `intellifold-full`, `protenix-v2`, `protenix-mini`,
@@ -1213,11 +1291,15 @@ binding probability. The molecule selector offers 2D atom picking and an offline
 3D input conformer: drag rotates, scroll/pinch or +/− zooms, Control-drag pans,
 and Reset view refits. The preview is not a predicted bound pose.
 
-## Complete read/run tool access (bridge61)
+## Complete read/run tool access
 
 ```bash
 "$ROOT/bin/studioctl" tools --profile run
 "$ROOT/bin/studioctl" call results_review review.json --profile read
+"$ROOT/bin/studioctl" call results_backbone_progression progression.json --profile read
+"$ROOT/bin/studioctl" call results_structure_compare comparison.json --profile read
+"$ROOT/bin/studioctl" recipe-inspect shared.studio-recipe.json
+"$ROOT/bin/studioctl" call results_run_record_export run-record.json --profile run
 "$ROOT/bin/studioctl" call results_review_export review.json --profile run
 ```
 
@@ -1230,6 +1312,12 @@ plan, then `job_start`; use its completed job ID as `spatial_job_id` in result
 review. No predictor runs during that CPU analysis. All exports are retrieved
 with `export_read`, including CSV/review and portable ChimeraX ZIPs.
 See [review contracts](RESULTS_REVIEW.md) and [spatial semantics](RESULTS_SPATIAL_REVIEW.md).
+
+Bridge63 inspects the same settings-only JSON shared by a Design workflow
+button. Inspection returns the portable settings for review. Supply actual
+inputs to the scientific workflow planner and review its immutable plan
+before submitting. The recipe is distinct from the executable v2 pipeline
+recipe schema.
 
 Bridge61 forwards an explicit `memory_policy` from `pipeline_recipe_plan` into
 the recipe planner and its saved plan. This also applies through `studioctl call`;

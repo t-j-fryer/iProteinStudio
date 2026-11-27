@@ -835,7 +835,41 @@ struct DesignRequest: Codable, Equatable, Hashable {
     }
 
     var initializationEngineChoices: [DesignEngine] {
-        DesignEngine.initializationChoices + (designType == .nanobody ? [.esmfold2Full] : [])
+        (DesignEngine.initializationChoices + (designType == .nanobody ? [.esmfold2Full] : []))
+            .filter { targetKind != .ligand || $0 != .protenixConstraint }
+    }
+
+    var refinementPredictorChoices: [Predictor] {
+        if usesNativeRegions && nativeBinderMode == "motifScaffolding" { return [.boltz] }
+        if hasSeparateInitialization {
+            return Predictor.designChoices.filter { targetKind != .ligand || $0 != .protenixConstraint }
+        }
+        if hasTargetTemplate {
+            if targetTemplateMode == .strong { return [.boltz, .boltzPotentials] }
+            return [.boltz, .boltzPotentials, .protenixV2, .intellifold]
+        }
+        if targetKind == .ligand && !ligandContactAtoms.isEmpty {
+            return ligandContactForce ? [.boltzPotentials] : [.boltz, .boltzPotentials]
+        }
+        return initializationEngineChoices.map(\.predictor)
+    }
+
+    var independentCheckChoices: [Predictor] {
+        Predictor.iterativeCheckChoices.filter { checker in
+            selectedDesignPredictors.contains { $0.independenceIdentity != checker.independenceIdentity }
+                && (initializationMethod != "hallucination" || startingEngine.independenceIdentity != checker.independenceIdentity)
+        }
+    }
+
+    mutating func setIndependentCheck(_ predictor: Predictor, selected: Bool) {
+        if selected { postPredictors.append(predictor.checkingVariant) }
+        else { postPredictors.removeAll { $0.checkingVariant == predictor.checkingVariant } }
+        reconcilePredictors()
+    }
+
+    mutating func setIndependentIntelliFoldModel(_ model: IntelliFoldModel) {
+        designEngines = selectedDesignEngines
+        intellifoldModel = model
     }
 
     var isRunnable: Bool { validationIssues.isEmpty }

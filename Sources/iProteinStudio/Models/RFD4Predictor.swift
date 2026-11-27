@@ -1,5 +1,18 @@
 import Foundation
 
+extension RFD4Request {
+    var availablePredictors: [RFD4Predictor] {
+        RFD4Predictor.allCases.filter {
+            task != .ligand || $0 == .boltz || (!native_search && $0.family == "ESMFold2")
+        }
+    }
+
+    var motifAssessmentPredictors: [RFD4Predictor] {
+        let ligandHolo = motif_assessment?.holo == true && !(motif?.ligand_ids ?? []).isEmpty
+        return RFD4Predictor.allCases.filter { !ligandHolo || $0 == .boltz || $0.family == "ESMFold2" }
+    }
+}
+
 /// Options are independent of installation status. Installation is checked at
 /// submission, never by silently substituting a different checkpoint.
 enum RFD4Predictor: String, CaseIterable, Identifiable {
