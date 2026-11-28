@@ -128,7 +128,7 @@ Some optional services require an internet connection. In particular, requesting
 
 ## Research, development and reproducibility
 
-Start with the [public evidence index](docs/EVIDENCE.md) for qualification records and how to identify a run’s versions. The [Lab Book](LAB_BOOK.md) and [Validation records](Validation/README.md) retain the detailed engineering history. The app’s latest release follows its own schedule. Publication versions and data will be cited alongside the paper.
+Start with the [public evidence index](docs/EVIDENCE.md) for qualification records and how to identify a run’s versions. The [benchmark index](benchmarks/README.md) points to versioned measurements and reproduction materials. The app’s latest release follows its own schedule. Publication versions and data will be cited alongside the paper.
 
 The public repository includes the native application source code, workflow adapters, installation scripts and tests. To build the app from source on macOS, you need the appropriate Swift toolchain and SDK:
 
@@ -137,7 +137,7 @@ The public repository includes the native application source code, workflow adap
 open build/iProteinStudio.app
 ```
 
-See [architecture](ARCHITECTURE.md), [testing](docs/TESTING.md) and [engine implementations](docs/ENGINE_IMPLEMENTATIONS.md). The automated tests exercise software contracts and do not, on their own, establish performance on a new Mac or the experimental success of a design.
+See [architecture](docs/ARCHITECTURE.md), [testing](docs/TESTING.md) and [engine implementations](docs/ENGINE_IMPLEMENTATIONS.md). The automated tests exercise software contracts and do not, on their own, establish performance on a new Mac or the experimental success of a design.
 
 ## Acknowledgements and scientific attribution
 

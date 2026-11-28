@@ -177,7 +177,7 @@ Detailed limits and tool order are in the
 - There is no public tool for arbitrary engine installation, shell execution or
   self-modification. New engines need qualified adapters and integration tests.
 
-See the [MCP review](MCP_REVIEW.md) for qualification status and remaining work.
+See the [public evidence index](EVIDENCE.md) for qualification and its limits.
 These additions are bundled source features; the connected server's tool list
 is authoritative until an updated app is deployed.
 
@@ -191,7 +191,7 @@ app adapter and its bounded pilot/chemistry/memory checks; only Boltz automatic
 cycling is exposed. A one-root KSI technical pilot with both designers, four
 guided/untemplated predictions and real cancellation/replay passed; broader
 case/policy coverage and independent-family validation remain outstanding.
-See [release qualification](../lab_book/0579-qualify-and-release-studio-027.md).
+See [release qualification](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0579-qualify-and-release-studio-027.md).
 
 Read `iprotein://skills/studio/evidence` before recommending engines or budgets.
 The bundled skill links this dated evidence reference, including source Lab Book

@@ -31,7 +31,7 @@ was about **4–13×**, but that used different compute budgets and no longer
 represents the app defaults. Those
 numbers exclude loading, feature preparation and output decoding and are not
 whole-campaign estimates or an accuracy comparison. Both comparison inputs were
-sequence-only. See [Lab Book 0214](../lab_book/0214-test-esmfold2-fast.md).
+sequence-only. See [Lab Book 0214](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0214-test-esmfold2-fast.md).
 
 ## Where the options appear
 
@@ -93,7 +93,7 @@ computes in BF16. ESMC-6B uses BF16, with strict checkpoint loading.
 Learned inference runs on MLX/Metal. Feature preparation and decoding use CPU
 helpers, including the upstream small CPU SVD; this is not an all-GPU pipeline.
 The shipped runtime and asset manifests record package/file hashes and checkpoint
-revisions. See [0215](../lab_book/0215-integrate-esmfold2-mlx.md) for release checks,
+revisions. See [0215](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0215-integrate-esmfold2-mlx.md) for release checks,
 known limitations and untested cases.
 
 ## Protein Hunter refinement
@@ -164,7 +164,7 @@ model-call time and MLX memory counters. Standard confidence files expose pTM,
 ipTM when available, complex/per-chain pLDDT, ligand pLDDT on the 0–100 scale,
 PAE arrays and protein-interface ipSAE. Monomers rank by pTM; complexes by ipTM.
 These confidence scores describe predicted structures and interfaces, not binding affinity.
-See [integration qualification](../lab_book/0586-integrate-esmfold2-600-release.md)
+See [integration qualification](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0586-integrate-esmfold2-600-release.md)
 for tests and remaining limits.
 
 Synthyra's [FastPLMs documentation](https://github.com/Synthyra/FastPLMs/blob/main/docs/esmfold2.md)
@@ -174,7 +174,7 @@ its checkpoint coverage and isolated confidence-head arithmetic are checked,
 but whole-model PyTorch/CUDA parity and predictive accuracy remain unqualified.
 
 The user-requested four-target Figure 2a resident benchmark is recorded separately
-in [Lab Book 0582](../lab_book/0582-benchmark-esmfold2-600-figure2a.md). The citrate synthase dimer supplies a large-complex memory example; it does not
+in [Lab Book 0582](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0582-benchmark-esmfold2-600-figure2a.md). The citrate synthase dimer supplies a large-complex memory example; it does not
 establish broad complex accuracy.
 
 The completed benchmark recorded40 measured predictions plus8 warmups on M4 Max/64 GB.

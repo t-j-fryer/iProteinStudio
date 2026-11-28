@@ -58,19 +58,19 @@ first-install Gatekeeper approval.
 
 The 0.2.27 complete base installation passed in an initially empty isolated root,
 without preseeded models or external developer tools. Runtime relocation and
-native fixtures also passed; see [release qualification](../lab_book/0579-qualify-and-release-studio-027.md).
+native fixtures also passed; see [release qualification](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0579-qualify-and-release-studio-027.md).
 App checksums and update signatures are verified for each published release. A full old-app-to-new-app
 installation on a fresh second Mac is still a separate acceptance test. See
-[Lab Book 0177](../lab_book/0177-integrate-psichic-portable-runtimes.md) and
+[Lab Book 0177](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0177-integrate-psichic-portable-runtimes.md) and
 [licensing status](../LICENSING.md).
 
 The 0.2.28 ESMFold2Fast-600M integration also passed an initially empty
 600M-only installation and managed prediction/target-preparation tests without
-6B weights; see [600M qualification](../lab_book/0586-integrate-esmfold2-600-release.md).
+6B weights; see [600M qualification](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0586-integrate-esmfold2-600-release.md).
 
 The 0.2.29 release delivers the corrected 600M descriptions and acknowledgements.
 Public downloads, signatures, feed and local app installation are verified in
-[Lab Book 0610](../lab_book/0610-release-029-capability-labels.md). Active jobs keep
+[Lab Book 0610](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0610-release-029-capability-labels.md). Active jobs keep
 their saved code; the app defers managed workflow/bridge refresh until their
 execution lease is released.
 

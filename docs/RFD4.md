@@ -1,6 +1,6 @@
 # RFD4 in Studio
 
-Choose **Design → a recommended workflow**, or select an intention under **Build a custom workflow** and choose RFD4. The shared **Backbone design** form has a **Generate with** dropdown for RFD4 or RFdiffusion3; its fields change with the selected generator. Studio 0.2.27 uses the published [RFD4 portable runtime](https://github.com/t-j-fryer/iProteinStudio/releases/tag/runtimes-2026.10.26-1) and separately pinned model downloads. See [integration acceptance](../lab_book/0559-integrate-rfd4-and-design-search.md) and [release qualification](../lab_book/0579-qualify-and-release-studio-027.md) for tested routes and limits.
+Choose **Design → a recommended workflow**, or select an intention under **Build a custom workflow** and choose RFD4. The shared **Backbone design** form has a **Generate with** dropdown for RFD4 or RFdiffusion3; its fields change with the selected generator. Studio 0.2.27 uses the published [RFD4 portable runtime](https://github.com/t-j-fryer/iProteinStudio/releases/tag/runtimes-2026.10.26-1) and separately pinned model downloads. See [integration acceptance](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0559-integrate-rfd4-and-design-search.md) and [release qualification](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0579-qualify-and-release-studio-027.md) for tested routes and limits.
 
 | Task | Input and behavior |
 | --- | --- |
@@ -154,7 +154,7 @@ Protenix and IntelliFold sparse motif template features have CPU qualification
 only, not qualified model inference or automatic cycling. Ordinary target
 templates do not template the designed chain and are not a substitute for this.
 
-Implementation and bounded technical checks: [Lab Book 0574](../lab_book/0574-sequence-targets-and-workflow-capabilities.md).
+Implementation and bounded technical checks: [Lab Book 0574](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0574-sequence-targets-and-workflow-capabilities.md).
 
 ## macOS support
 
@@ -230,7 +230,7 @@ remain saved and default search ranking remains protein ipSAE; geometry is an ex
 hit gate. Imported mixed assemblies require the RFD4 CPU preparation component
 and chemically defined CIFs (or complete CCD-defined ligands in PDB files).
 
-Bounded end-to-end checks cover ten predictor profiles, eight catalogue frameworks, two protein lengths, and twelve mixed-target routes with two predictions each. One native nanobody start was reused from its audited generation after a serialization fix. These establish software integration, not binding efficacy or every possible framework/engine combination. See [qualification and limits](../lab_book/0684-preserve-mixed-target-context.md).
+Bounded end-to-end checks cover ten predictor profiles, eight catalogue frameworks, two protein lengths, and twelve mixed-target routes with two predictions each. One native nanobody start was reused from its audited generation after a serialization fix. These establish software integration, not binding efficacy or every possible framework/engine combination. See [qualification and limits](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0684-preserve-mixed-target-context.md).
 
 ### Shared backbone configuration (local candidate)
 

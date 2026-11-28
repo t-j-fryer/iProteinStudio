@@ -15,7 +15,7 @@ from runtime import digest
 
 class BranchTest(unittest.TestCase):
     def test_imported_assets_are_frozen_and_complete(self):
-        settings = json.loads((ROOT / "Validation/experiments/biotin_parent_noising_v1/request.json").read_text())
+        settings = json.loads((ROOT / "Tests/fixtures/nise-branch-preflight.json").read_text())
         with tempfile.TemporaryDirectory() as raw:
             out = Path(raw); inputs = out / "branch_test_inputs"; inputs.mkdir()
             parent = dict(name="candidate", sequence="ACD", passed=True,

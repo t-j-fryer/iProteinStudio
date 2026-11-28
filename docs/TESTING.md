@@ -107,7 +107,11 @@ Do not overwrite the managed runtime beneath an active validation campaign to
 perform GUI acceptance. Record exact commands, failures and omissions in the
 project Lab Book. Never report fixture timing as an inference benchmark.
 
-Initialization helix control (project0101): the active CLI/MCP and GUI emit only `--negative-helix-constant`, applied at initialization. The shell fixture checks ordinary cycling and idempotent resume; retired refinement CLI requests must fail. Journal/library tests preserve the ability to inspect historical experiments. The cross-engine campaign contract lives in `Validation/experiments/helix_strength_all_engines_v1/test_campaign.py`.
+The initialization helix control uses `--negative-helix-constant` in the CLI,
+MCP and app. The shell fixture checks cycling, idempotent resume and rejection
+of retired refinement requests. Journal and library tests cover historical
+results. The [archived cross-engine campaign contract](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/Validation/experiments/helix_strength_all_engines_v1/test_campaign.py)
+records the original validation protocol.
 
 
 `test_nesso_screen.py` executes per-trajectory shortlisting, partial-screen

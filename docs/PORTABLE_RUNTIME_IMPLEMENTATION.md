@@ -1,6 +1,6 @@
 # Portable runtime distribution and experimental PSICHIC
 
-Runtime release profile: `runtimes-2026.09.20-1`. App and MCP versions advance independently; `VERSION`, `BUILD_NUMBER` and the bundled `MCP_VERSION` are authoritative. See [Lab Book 0177](../lab_book/0177-integrate-psichic-portable-runtimes.md) and [qualification record](../Validation/experiments/portable_runtimes_v1/release_qualification.json).
+Runtime release profile: `runtimes-2026.09.20-1`. App and MCP versions advance independently; `VERSION`, `BUILD_NUMBER` and the bundled `MCP_VERSION` are authoritative. See [Lab Book 0177](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0177-integrate-psichic-portable-runtimes.md) and [qualification record](../Validation/receipts/portable-runtime-release.json).
 
 PSICHIC is an optional **experimental** alternative wherever the NESSO ligand screen is offered: NISE initial/refinement and optimisation screening, and ligand Protein Hunter/RFdiffusion3 shortlist verification. Existing settings continue to select NESSO. PSICHIC ranks **1 − predicted_nonbinder**, reports affinity and three class probabilities, and has no ligand-placement-confidence term. Boltz retains NISE structural checks and its final objective. PSICHIC uses MPS ESM batches of eight, CPU graph batches of sixteen and four CPU threads. Complete sequences up to 700 residues are supported.
 
@@ -44,7 +44,7 @@ ROOT="$HOME/.iproteinstudio"
 
 It tests only creation/removal of its own empty probe folder and reports JSON;
 it never enumerates or clears shared contents. The one-time repair in
-[Lab Book 0178](../lab_book/0178-repair-mps-scratch-stall.md) preserved the affected
+[Lab Book 0178](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0178-repair-mps-scratch-stall.md) preserved the affected
 directory with user authorization. That incident does not justify a filesystem
 check before every scientific job. Removal of that automatic check is recorded
-in [Lab Book 0179](../lab_book/0179-simplify-startup-and-refresh-distribution-docs.md).
+in [Lab Book 0179](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0179-simplify-startup-and-refresh-distribution-docs.md).

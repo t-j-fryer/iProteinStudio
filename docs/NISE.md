@@ -509,8 +509,8 @@ second daemon, nor by overlapping independent GPU owners.
 The original NISE and current small-molecule RFdiffusion3 affinity runner use
 directory/shard model reuse, reloading between calls. Studio's protein iterative
 and RFdiffusion verification paths already use the measured engine policy in
-[0046](../lab_book/0046-implement-campaign-resident-predictors.md) and
-[0068](../lab_book/0068-reuse-resident-predictors-for-rfd3-validation.md). Those
+[0046](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0046-implement-campaign-resident-predictors.md) and
+[0068](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0068-reuse-resident-predictors-for-rfd3-validation.md). Those
 measurements are for their stated protein workloads/hardware, not a ligand
 throughput benchmark. Full Protenix v2's measured cycle-wave exception remains
 unchanged.
@@ -557,7 +557,7 @@ Directory membership, input hashes and processed ligand assets are recorded.
 Future predictions use Boltz's request-level random stream: changing the pending
 membership/order can change unfinished predictions, so this does not promise
 bitwise equality with singleton submissions. It does not enable early exposure
-termination. The feature remains opt-in; see [Lab Book 0152](../lab_book/0152-resume-biotin-with-stage-batches.md)
+termination. The feature remains opt-in; see [Lab Book 0152](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0152-resume-biotin-with-stage-batches.md)
 for interruption/affinity validation and untested cases.
 
 An explicit two-worker continuation can use `PoolBackend` with a version-2
@@ -596,7 +596,7 @@ explicitly experimental.
 | `pipeline/scripts/nise/` | Versioned upstream science, lightweight request contract and durable adapter |
 | `pipeline/scripts/resident_predictor.py` | Shared checksummed model-worker protocol and distinct Boltz checkpoint cache |
 | `Core/Results/RunResultsLoader.swift` | Run-relative candidate artifacts and separately labeled ligand/apo metrics |
-| `Validation/experiments/nise_integration_v1/` | Declared real-model acceptance driver; generated raw data stays in ignored `Validation/output/` |
+| [Archived NISE integration protocol](https://github.com/t-j-fryer/iProteinStudio/tree/v0.2.47-beta/Validation/experiments/nise_integration_v1) | Real-model acceptance protocol and driver |
 
 All runtime paths derive from `NANOHUNTER_ROOT`. There is no execution-time import
 from either development sibling repository, and no model weights in the app
@@ -646,8 +646,8 @@ independent model-family validation.
 
 ## Validation status
 
-See [Project Lab Book 0095](../lab_book/0095-integrate-ligand-nise.md) and
-[Validation Lab Book 0013](../Validation/lab_book/0013-nise-integration-acceptance.md).
+See [Project Lab Book 0095](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0095-integrate-ligand-nise.md) and
+[Validation Lab Book 0013](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/Validation/lab_book/0013-nise-integration-acceptance.md).
 The bounded real-model acceptance exercises two holo predictions separated by
 real LASErMPNN sampling, a separate apo prediction and a no-new-inference replay.
 Deterministic fixtures execute the full search and Phase-0 interruption/replay.
@@ -656,20 +656,20 @@ long-term memory stability, or cross-hardware throughput.
 
 
 The additional screening/advancement integration is recorded in
-[Project Lab Book 0102](../lab_book/0102-separate-nise-stages-and-add-nesso.md).
+[Project Lab Book 0102](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0102-separate-nise-stages-and-add-nesso.md).
 Its fixtures exercise full-search beam advancement, screening isolation,
 interruption/replay, score/artifact corruption and saved-request migration.
 A new real-model NESSO screening campaign, ranking-accuracy comparison and
 cross-cycle memory soak have not been run for this Studio port.
 
 The initial-generator option and its original 100-start default are recorded in
-[Project Lab Book 0103](../lab_book/0103-select-nise-backbone-generator.md).
+[Project Lab Book 0103](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0103-select-nise-backbone-generator.md).
 Model-boundary fixtures exercise both search branches, the real ligand-preparation
 script, interrupted generation, batch model reuse and corruption refusal. A new
 real-model RFdiffusion3-to-NISE campaign has not been run for this integration.
 
 The requested new defaults of 1,000 starts, 30 maximum cycles and four-cycle
-patience are recorded in [Project Lab Book 0135](../lab_book/0135-fluorescein-nise-adaptive-retrospective.md).
+patience are recorded in [Project Lab Book 0135](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0135-fluorescein-nise-adaptive-retrospective.md).
 The fluorescein retrospective audited 5,440 predictions: adaptive 16→32→64
 subsets with a >0.01 stopping threshold saved 12.0% of proposals conditionally,
 but missed the full-batch winner by more than 0.01 in 7.2% of simulated decisions.
@@ -678,7 +678,7 @@ benchmark or an adaptive campaign. Adaptive sampling stays off by default.
 The existing shared 0.01 improvement tolerance is unchanged pending a policy
 decision; the analysis recommends separating patience and top-up tolerances.
 Four-cycle patience can miss late gains. See the
-[analysis record](../Validation/lab_book/0025-fluorescein-nise-adaptive-retrospective.md)
+[analysis record](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/Validation/lab_book/0025-fluorescein-nise-adaptive-retrospective.md)
 for distributions, missing-affinity exclusions and replay limitations.
 
 For optional campaign-wide screening in the other design tabs, see [NESSO screening](NESSO_SCREENING.md).
@@ -774,7 +774,7 @@ Software fixtures cover both backbone generators, both NESSO choices,
 interruption/replay, empty/rejected branches, heavy-atom neighbourhood mapping,
 mask seeds, worker seed isolation and legacy migration. **No new real-model
 partial-noising campaign or binding-quality validation has been run.** See
-[Lab Book 0137](../lab_book/0137-nise-fixed-budgets-and-partial-noising.md).
+[Lab Book 0137](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0137-nise-fixed-budgets-and-partial-noising.md).
 
 ## Viewing progress and structures
 

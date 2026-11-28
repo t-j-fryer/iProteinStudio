@@ -25,4 +25,4 @@ for supported models and power-adapter recommendations.
 High Power permits more cooling and can increase fan noise and energy use.
 The effect on throughput depends on the Mac and workload; this control does not
 promise a particular speedup. Release qualification and limitations are recorded
-in [Lab0827](../lab_book/0827-publish-power-and-audit-github.md).
+in [Lab0827](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0827-publish-power-and-audit-github.md).

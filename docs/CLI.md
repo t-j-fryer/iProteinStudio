@@ -915,7 +915,7 @@ running under an older worker must be stopped through their original client;
 new cancellation semantics cannot safely be retrofitted to a live worker.
 
 The native Activity view reads this registry across workspaces. Runtime staging
-and maintenance use its execution lock. See [Architecture](../ARCHITECTURE.md)
+and maintenance use its execution lock. See [Architecture](ARCHITECTURE.md)
 and [Testing](TESTING.md) for recovery, archive and acceptance boundaries.
 
 
@@ -1017,7 +1017,7 @@ upstream sampling with the original per-proposal RNG resets, initialization,
 temperature and residue masks. It is owned by the campaign process and exits when
 the campaign stops. `IPROTEINSTUDIO_MPNN_PERSISTENT=0` selects the original separate
 processes for diagnostics. This is startup amortization, not a new design algorithm.
-Validation and measurement limits: [Lab Book 0272](../lab_book/0272-openfold-residency-and-figure3-scheduling.md).
+Validation and measurement limits: [Lab Book 0272](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0272-openfold-residency-and-figure3-scheduling.md).
 
 
 ## Native Protein Hunter region design

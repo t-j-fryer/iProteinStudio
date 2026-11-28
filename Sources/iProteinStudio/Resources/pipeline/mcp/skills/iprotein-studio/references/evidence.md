@@ -51,14 +51,15 @@ resident session per condition. Preserve source timing/memory definitions.
 
 ## Find the underlying data
 
-In a source checkout, use LAB_BOOK.md and Validation/LAB_BOOK.md to locate the
-numbered entries above. Each entry names its manifest, raw outputs, audit and
-untested cases. Released skill copies can use the repository sources:
+Use the public evidence index to locate qualifying results and the versioned
+release snapshots for older numbered entries. Released skill copies can use
+the repository sources:
 
 - [ESMFold2 comparison](https://github.com/t-j-fryer/iProteinStudio/blob/main/docs/ESMFOLD2.md)
 - [RFD4 acceptance and capabilities](https://github.com/t-j-fryer/iProteinStudio/blob/main/docs/RFD4.md)
 - [Motif beta qualification](https://github.com/t-j-fryer/iProteinStudio/blob/main/docs/MOTIF_BETA.md)
-- [Project Lab Book](https://github.com/t-j-fryer/iProteinStudio/blob/main/LAB_BOOK.md)
+- [Public evidence index](https://github.com/t-j-fryer/iProteinStudio/blob/main/docs/EVIDENCE.md)
+- [Historical Lab Book at 0.2.47](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/LAB_BOOK.md)
 
 For the user's current data, use projects_list → runs_list → run_status →
 results_overview before results_query. Report attempted/completed counts, exact

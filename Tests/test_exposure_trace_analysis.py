@@ -3,7 +3,7 @@ import importlib.util
 from pathlib import Path
 import unittest
 
-PATH = Path(__file__).resolve().parents[1] / 'Validation/experiments/biotin_single_particle_v1/analyse.py'
+PATH = Path(__file__).resolve().parents[1] / 'benchmarks/biotin-exposure-0.2.47/biotin_single_particle_v1/analyse.py'
 SPEC = importlib.util.spec_from_file_location('exposure_analysis', PATH)
 MODULE = importlib.util.module_from_spec(SPEC); SPEC.loader.exec_module(MODULE)
 

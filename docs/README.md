@@ -33,10 +33,10 @@
 
 ## Developing and extending Studio
 
-- [Architecture](../ARCHITECTURE.md)
+- [Architecture](ARCHITECTURE.md)
+- [Contributing](../CONTRIBUTING.md)
 - [Portable runtimes, registry and reproducibility](PORTABLE_RUNTIME_IMPLEMENTATION.md)
 - [CLI and MCP contracts](CLI.md)
-- [MCP review, external precedent and proposed extensions](MCP_REVIEW.md)
 - [Resident inference and scheduling evidence](RESIDENT_INFERENCE.md)
 - [Testing](TESTING.md)
 - [Release procedure](UPDATES_AND_RELEASES.md#maintainer-release-procedure)
@@ -46,15 +46,10 @@
 - [Public evidence index](EVIDENCE.md)
 - [Memory by engine and length](MEMORY_BENCHMARK.md)
 
-The [project Lab Book](../LAB_BOOK.md) and
-[Validation](../Validation/README.md) retain experiments, failures and promotion
-records. [Dated research](research/README.md) records earlier distribution and
-acceleration proposals; those documents are not current installation instructions
-or promises about supported hardware.
+- [Benchmark data and archived analysis](../benchmarks/README.md)
+- [Software and runtime qualification](../Validation/README.md)
 
 The bundled [workflow evidence reference](../Sources/iProteinStudio/Resources/pipeline/mcp/skills/iprotein-studio/references/evidence.md)
 connects workflow choices to measured findings, technical checks and their limits.
-
-- [Current capability synchronization audit](RELEASE_0_2_44.md)
 
 - [Molart protein illustration styles](MOLART_VIEWER.md)

@@ -8,10 +8,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     files = sorted(ROOT.glob('*.md')) + sorted((ROOT / 'docs').glob('*.md'))
-    files += [ROOT / 'docs/research/README.md', ROOT / 'Validation/README.md',
+    files += sorted((ROOT / 'Validation').glob('*.md'))
+    files += sorted((ROOT / 'benchmarks').rglob('*.md'))
+    files += [ROOT / '.claude/skills/iprotein-run/SKILL.md',
               ROOT / 'Sources/iProteinStudio/Resources/pipeline/mcp/README.md']
-    # The Lab Book is an immutable history index with local-only artifact links.
-    files = [p for p in files if p.name != 'LAB_BOOK.md']
     failures = []
     links = 0
     for source in files:

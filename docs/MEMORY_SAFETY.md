@@ -144,10 +144,9 @@ variants, concurrency, samples, missing counters, unsupported modes, native/MCP
 agreement and queued memory changes before execution. Queue/provenance suites
 use inert workers with explicit synthetic memory workloads.
 
-`Validation/experiments/memory_admission_v1/audit_profiles.py` reproduces coefficients from the
-existing memory export without loading any model. This is retrospective
-coverage of calibration data, not independent validation. Sampling may miss
-transients; hardware/runtime differences and long resident sessions remain
-unqualified. Promoting new domains or relaxed calibrated limits requires bounded validation
-and Lab Book entries; explicit user overrides do not promote those limits. No installed app or active campaign is changed merely by
-editing these repository sources.
+The [memory evidence](MEMORY_BENCHMARK.md) records the measured scopes and the
+[versioned observation table](../benchmarks/memory-0.2.47/README.md) identifies
+its released source. Sampling can miss transients. The measurements cover
+one hardware and runtime configuration. Validate new domains or relaxed
+calibrated limits with measured workload and lifecycle tests. Explicit user
+overrides apply to the submitted job.

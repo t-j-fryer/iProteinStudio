@@ -1,0 +1,12 @@
+{
+  "partial_noising": true,
+  "adaptive_proposals": false,
+  "scheduler": "resident",
+  "trajectories": 1,
+  "nesso_screen": false,
+  "phase0_nesso_screen": false,
+  "preorganisation": false,
+  "selective_affinity": true,
+  "noise_predictions": 2,
+  "noise_mpnn_seqs": 3
+}

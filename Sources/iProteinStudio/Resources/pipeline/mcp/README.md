@@ -17,8 +17,7 @@ The v1 recipe workshop remains a non-executing prototype. Executable v2
 recipes use `pipeline_catalog` and `pipeline_recipe_plan`, compiling supported
 routes through the existing scientific planners. Arbitrary graphs are not executed. Discover the connected server's actual tools and
 schemas rather than assuming source features are deployed. The
-[MCP review](../../../../../docs/MCP_REVIEW.md) records proposed improvements and
-external integrations separately from supported operations.
+[Evidence index](../../../../../docs/EVIDENCE.md) covers the qualification of current routes.
 
 ## Discovery, batches and exports
 

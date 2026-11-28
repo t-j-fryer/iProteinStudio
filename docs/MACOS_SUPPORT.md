@@ -37,4 +37,4 @@ Those general statements do not override the exact libraries Studio ships.
 No OS gate, scientific default or runtime archive was changed by this audit.
 Binary deployment metadata is necessary evidence; it does not prove successful
 inference on an untested OS. The audit and reproducible counts are recorded in
-[Lab Book 0619](../lab_book/0619-rfd4-label-and-macos-audit.md).
+[Lab Book 0619](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0619-rfd4-label-and-macos-audit.md).

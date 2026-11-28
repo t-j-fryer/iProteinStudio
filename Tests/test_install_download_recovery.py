@@ -123,7 +123,7 @@ class ComponentRecoveryTests(unittest.TestCase):
 
     def test_shipped_source_manifest_matches_tensor_equivalence_audit(self):
         manifest = json.loads((PIPELINE/'scripts/abmpnn_sources.json').read_text())['sources']
-        audit = json.loads((ROOT/'lab_book/artifacts/0123-abmpnn-mirror-verification.json').read_text())
+        audit = json.loads((ROOT/'Tests/fixtures/abmpnn-mirror-verification.json').read_text())
         self.assertEqual(manifest[0]['sha256'], audit['original_sha256'])
         self.assertEqual(manifest[1]['sha256'], audit['mirror_sha256'])
         self.assertEqual(manifest[1]['url'], audit['url'])

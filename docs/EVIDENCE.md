@@ -6,7 +6,8 @@
 | [Engine implementations](ENGINE_IMPLEMENTATIONS.md) | Current package references, settings and runtime identity |
 | [Workflow evidence](../Sources/iProteinStudio/Resources/pipeline/mcp/skills/iprotein-studio/references/evidence.md) | Workflow qualification and the limits of each test |
 | [Automated tests](TESTING.md) | Offline contracts, native build and reproducibility checks |
-| [Tracked validation](../Validation/README.md) and [Lab Book archive](../LAB_BOOK.md) | Dated protocols, prior results and development records |
+| [Runtime qualification](../Validation/README.md) | Version-specific package, relocation and numerical-equivalence records |
+| [Benchmarks and reproduction](../benchmarks/README.md) | Versioned measurements, analysis entry points and historical protocols |
 
 For a run created in the app, open **Files & Settings** in Run Results. For
 headless work, save the plan ID and digest and export the run record with

@@ -250,7 +250,7 @@ reading user molecules or run outputs.
 - Removes Protein Hunter's 96-trajectory form limit while retaining bounded
   worker concurrency. Target Prep caches distinguish scientific settings.
 - See [settings and limits](docs/PREDICTION_PROFILES.md) and
-  [release checks](lab_book/0234-publish-prediction-profiles.md).
+  [release checks](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0234-publish-prediction-profiles.md).
 
 ## 0.2.15 — predictable Jobs panel dismissal
 

@@ -153,7 +153,7 @@ staging/maintenance; use the reviewed source route or public distribution bundle
 
 ## Qualification limits
 
-See [Lab0832](../lab_book/0832-qualify-headless-installation.md) for the precise
+See [Lab0832](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0832-qualify-headless-installation.md) for the precise
 tests and actual clean-root installation results. Fixture tests and package
 installation do not establish inference accuracy, every optional engine's fresh
 installation, another Mac's compatibility, or Enverge-specific performance.
