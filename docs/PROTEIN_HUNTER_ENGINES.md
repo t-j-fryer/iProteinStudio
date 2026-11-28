@@ -105,6 +105,5 @@ Single-engine campaigns and old run manifests remain resumable. The multi-engine
 operation is a native Studio batch adapter; existing public iterative CLI/MCP
 single-engine contracts remain unchanged.
 
-See [Lab Book 0108](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0108-protein-hunter-engine-checklist.md) for tests
-and limitations. Tests exercise real broker workers with inert engine scripts;
+Tests exercise real broker workers with inert engine scripts;
 this change has not been evaluated in a new neural-inference campaign.

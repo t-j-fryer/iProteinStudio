@@ -190,12 +190,10 @@ server before using them. Both planners also have executable v2 recipe routes.
 app adapter and its bounded pilot/chemistry/memory checks; only Boltz automatic
 cycling is exposed. A one-root KSI technical pilot with both designers, four
 guided/untemplated predictions and real cancellation/replay passed; broader
-case/policy coverage and independent-family validation remain outstanding.
-See [release qualification](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0579-qualify-and-release-studio-027.md).
+case/policy coverage and independent-family validation remain outstanding. See [motif qualification](MOTIF_BETA.md).
 
 Read `iprotein://skills/studio/evidence` before recommending engines or budgets.
-The bundled skill links this dated evidence reference, including source Lab Book
-entries, measured hardware/scope, smoke-test limits and failed routes. Use current
+The bundled evidence reference records the measured hardware, scope and smoke-test limits. Use current
 `results_overview`/`results_query` data for campaign-specific recommendations;
 never infer an experimental hit or universal ranking from the presets.
 

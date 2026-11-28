@@ -17,8 +17,7 @@ their existing admission rules unless their caller explicitly selects override.
 
 ## What the number means
 
-The source is Lab0851's M4 Max40-GPU-core/64GB analysis,
-`Validation/output/memory_scaling_models_v1/models.json`. Twelve process-footprint
+The fitted models come from a 64 GB M4 Max with a 40-core GPU. Twelve process-footprint
 fits and anchors, their measured settings, and the ESMFold2 BF16 loading
 receipts are packaged with provenance hashes in `scripts/memory_profiles.json`.
 The app, CLI and MCP share the same fitting data and profile selection. Job
@@ -72,5 +71,3 @@ unconditioned generation and CPU MPNN measurements appear in the public table.
 Changing the review or frozen inputs invalidates its confirmation. Existing
 broker leases, pinned runtimes, checkpoint/resume and memory sampling continue
 through the normal execution path. No engine settings are silently changed.
-
-Lab0856 and Validation0414 record CPU/native-build qualification and its limits.

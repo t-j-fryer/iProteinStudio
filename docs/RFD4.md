@@ -1,6 +1,6 @@
 # RFD4 in Studio
 
-Choose **Design → a recommended workflow**, or select an intention under **Build a custom workflow** and choose RFD4. The shared **Backbone design** form has a **Generate with** dropdown for RFD4 or RFdiffusion3; its fields change with the selected generator. Studio 0.2.27 uses the published [RFD4 portable runtime](https://github.com/t-j-fryer/iProteinStudio/releases/tag/runtimes-2026.10.26-1) and separately pinned model downloads. See [integration acceptance](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0559-integrate-rfd4-and-design-search.md) and [release qualification](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0579-qualify-and-release-studio-027.md) for tested routes and limits.
+Choose **Design → a recommended workflow**, or select an intention under **Build a custom workflow** and choose RFD4. The shared **Backbone design** form has a **Generate with** dropdown for RFD4 or RFdiffusion3; its fields change with the selected generator. Studio 0.2.27 uses the published [RFD4 portable runtime](https://github.com/t-j-fryer/iProteinStudio/releases/tag/runtimes-2026.10.26-1) and separately pinned model downloads. See [the evidence index](EVIDENCE.md) for tested routes and limits.
 
 | Task | Input and behavior |
 | --- | --- |
@@ -154,8 +154,6 @@ Protenix and IntelliFold sparse motif template features have CPU qualification
 only, not qualified model inference or automatic cycling. Ordinary target
 templates do not template the designed chain and are not a substitute for this.
 
-Implementation and bounded technical checks: [Lab Book 0574](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0574-sequence-targets-and-workflow-capabilities.md).
-
 ## macOS support
 
 Studio currently gates RFD4 at macOS 26.2. The shipped runtime manifest and
@@ -230,15 +228,14 @@ remain saved and default search ranking remains protein ipSAE; geometry is an ex
 hit gate. Imported mixed assemblies require the RFD4 CPU preparation component
 and chemically defined CIFs (or complete CCD-defined ligands in PDB files).
 
-Bounded end-to-end checks cover ten predictor profiles, eight catalogue frameworks, two protein lengths, and twelve mixed-target routes with two predictions each. One native nanobody start was reused from its audited generation after a serialization fix. These establish software integration, not binding efficacy or every possible framework/engine combination. See [qualification and limits](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0684-preserve-mixed-target-context.md).
+Bounded end-to-end checks cover ten predictor profiles, eight catalogue frameworks, two protein lengths, and twelve mixed-target routes with two predictions each. One native nanobody start was reused from its audited generation after a serialization fix. These establish software integration, not binding efficacy or every possible framework/engine combination.
 
 ### Shared backbone configuration (local candidate)
 
 The custom builder now has one **Backbone generation** starting method and an
 explicit **Backbone generator** choice. RFD3 and RFD4 retain their native
 execution and conditioning contracts. RFD3 fixed-framework nanobodies remain
-unavailable. The following additions are prepared locally; see Lab Book 0719
-for verification and remaining release qualification.
+unavailable. The following additions are prepared locally.
 
 For fixed, iterative, greedy and beam workflows, choose **Sequence designer**
 in Form or on the canvas. The recommended defaults are **AbMPNN** for
@@ -340,8 +337,7 @@ preserving model weights and sampling steps. Recorded results on an Apple M4 Max
 | Triangle → added pair operations | 8.17–12.21% | Separate warmed 64/128-residue batch 1/4 tests; four measurements per arm/settings |
 | Standard → triangle + pair, target-conditioned first call | No saving: 41.498279 → 41.673889 s | One 216-token SUMO–binder call per arm, including first-use effects |
 
-These numbers are copied from measured Lab Books 0502, 0506 and 0514, not new
-measurements. The two warmed comparisons cannot be multiplied into a claimed
+The table reports measurements from the cases described above. The two warmed comparisons cannot be multiplied into a claimed
 total speedup. They exclude model loading, preparation, export and downstream
 prediction. All compared saved tensor fields and sequences matched exactly;
 coordinate differences were zero. That establishes output agreement for the

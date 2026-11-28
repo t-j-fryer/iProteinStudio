@@ -35,8 +35,7 @@ If the problem persists, report the job ID and last log messages. Support can
 request the [optional GPU-storage diagnostic](docs/PORTABLE_RUNTIME_IMPLEMENTATION.md#optional-gpu-troubleshooting).
 Normal jobs do not run that diagnostic, and Studio does not automatically clear
 shared Apple temporary files. Version 0.2.2 performed a per-job check; 0.2.3
-removes it. A separately authorized repair and its limits are recorded in
-[Lab Book 0178](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0178-repair-mps-scratch-stall.md).
+removes it.
 
 ## Asking for help
 

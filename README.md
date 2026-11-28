@@ -26,9 +26,16 @@ Current beta **0.2.47 (build 120)** · CLI/MCP bridge 66 · [Release notes](CHAN
 
 The individual capabilities depend on the models and settings you choose. For example, RFD4 supports fixed-framework nanobody generation, whereas this is not exposed for RFD3. See the [workflow documentation](docs/README.md) for the supported combinations.
 
-![iProteinStudio design chooser with minibinder, nanobody and small-molecule workflow cards](docs/images/design-chooser.png)
+![The iProteinStudio Design landing page with native and beam-search options for minibinders, nanobodies, and small-molecule binders](docs/images/design-chooser.png)
 
-*The native Design chooser, captured in an earlier beta.*
+*The Design landing page in iProteinStudio 0.2.47.*
+
+<details>
+<summary>See the custom workflow options</summary>
+
+![Custom workflow options for monomers, minibinders, nanobodies, small-molecule binders, motif scaffolding and structure optimization, with NISE and Protein Hunter shortcuts](docs/images/design-custom-workflows.png)
+
+</details>
 
 ## Getting started
 
@@ -81,7 +88,17 @@ The search uses forward passes through the models. We can therefore change compa
 
 You can configure these stages using the graphical interface, save the workflow for future use or share a settings-only recipe with a colleague. See the [RFD4 guide](docs/RFD4.md), [Protein Hunter guide](docs/PROTEIN_HUNTER_STAGES.md) and [NISE guide](docs/NISE.md).
 
-### Supported models and methods
+## PD-L1 design benchmark
+
+The paper’s Figure 1c compares RFD4 beam and iterative search on an M4 Max
+MacBook Pro with BindCraft2 and BoltzGen on RTX 5090. The two Mac workflows
+used the same 50 RFD4 starts. The bars count designs that pass both ESMFold2
+Full and AlphaFold 3 checks per accounted design hour. The Mac time includes
+generation and search. Separate AlphaFold 3 assessment time is excluded.
+
+<img src="docs/images/pdl1-design-benchmark-figure1c.png" width="560" alt="Figure 1c PD-L1 benchmark. Joint passes per accounted hour were 240.9 for MacBook Pro RFD4 beam, 62.0 for MacBook Pro RFD4 iterative, 7.3 for BindCraft2 accepted designs on RTX 5090, and 6.0 for BoltzGen on RTX 5090.">
+
+## Supported models and methods
 
 | Task | Models and methods |
 | --- | --- |

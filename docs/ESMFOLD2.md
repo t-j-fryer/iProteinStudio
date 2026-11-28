@@ -31,7 +31,7 @@ was about **4–13×**, but that used different compute budgets and no longer
 represents the app defaults. Those
 numbers exclude loading, feature preparation and output decoding and are not
 whole-campaign estimates or an accuracy comparison. Both comparison inputs were
-sequence-only. See [Lab Book 0214](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0214-test-esmfold2-fast.md).
+sequence-only.
 
 ## Where the options appear
 
@@ -93,8 +93,7 @@ computes in BF16. ESMC-6B uses BF16, with strict checkpoint loading.
 Learned inference runs on MLX/Metal. Feature preparation and decoding use CPU
 helpers, including the upstream small CPU SVD; this is not an all-GPU pipeline.
 The shipped runtime and asset manifests record package/file hashes and checkpoint
-revisions. See [0215](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0215-integrate-esmfold2-mlx.md) for release checks,
-known limitations and untested cases.
+revisions.
 
 ## Protein Hunter refinement
 
@@ -109,8 +108,7 @@ policy and the same portable-runtime setup.
 Full retains the large ESMC-6B encoder. Chunking cannot remove that weight-memory
 floor. Existing Full calibration measured 20.25 GiB of process-tree accounted
 footprint at 96 residues on an M4 Max with 64 GB RAM; this is neither exact
-physical RAM nor a measurement on a 16 GB Mac. See Lab Book 0581 for the newer
-bounded cache/chunk controls and their explicit limitations.
+physical RAM nor a measurement on a 16 GB Mac. See the controls and limitations below.
 
 CLI/MCP `prediction_settings` for Full, Fast and 600M accept
 `chunk_size` (0 means disabled) and `cache_limit_mib` (0–4096 MiB). The existing MLX hook
@@ -164,7 +162,7 @@ model-call time and MLX memory counters. Standard confidence files expose pTM,
 ipTM when available, complex/per-chain pLDDT, ligand pLDDT on the 0–100 scale,
 PAE arrays and protein-interface ipSAE. Monomers rank by pTM; complexes by ipTM.
 These confidence scores describe predicted structures and interfaces, not binding affinity.
-See [integration qualification](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0586-integrate-esmfold2-600-release.md)
+See the [evidence index](EVIDENCE.md)
 for tests and remaining limits.
 
 Synthyra's [FastPLMs documentation](https://github.com/Synthyra/FastPLMs/blob/main/docs/esmfold2.md)
@@ -173,8 +171,7 @@ Metal automatically. The 600M integration reuses the already installed MLX primi
 its checkpoint coverage and isolated confidence-head arithmetic are checked,
 but whole-model PyTorch/CUDA parity and predictive accuracy remain unqualified.
 
-The user-requested four-target Figure 2a resident benchmark is recorded separately
-in [Lab Book 0582](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0582-benchmark-esmfold2-600-figure2a.md). The citrate synthase dimer supplies a large-complex memory example; it does not
+See the [four-target Figure 2a benchmark protocol](https://github.com/t-j-fryer/iProteinStudio/tree/v0.2.47-beta/Validation/experiments/esmfold2_600_figure2a_v1). The citrate synthase dimer supplies a large-complex memory example; it does not
 establish broad complex accuracy.
 
 The completed benchmark recorded40 measured predictions plus8 warmups on M4 Max/64 GB.
@@ -183,5 +180,4 @@ to 7.31 GiB with the combined low-memory setting, while mean warmed request time
 increased from 9.18 to 13.47 s. For the 916-residue dimer, footprint fell from 28.31 to 18.02 GiB,
 with mean request time 76.01 to 84.51 s. These are five seeds per resident session,
 not five cold starts, and cannot certify a 16 GB Mac. The dimer still exceeded 16 GiB
-in both footprint and MLX allocator measurements. See Lab Book 0582 for all four targets,
-separate counters, output audits, host observations and accuracy limitations.
+in both footprint and MLX allocator measurements.

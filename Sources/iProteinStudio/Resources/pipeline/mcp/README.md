@@ -307,7 +307,7 @@ through validation, runtime preservation, registration and failure.
 MCP v39 uses resident OpenFold3 across repeated prediction and design requests,
 with validated per-input receipts and explicit model seeds. Existing immutable
 job snapshots remain unchanged. CPU MPNN caches imports/checkpoint tensors while
-retaining upstream per-request execution. See `docs/CLI.md` and Lab Book 0272.
+retaining upstream per-request execution. See [Resident inference](../../../../../docs/RESIDENT_INFERENCE.md).
 
 
 ## RFD4, motif beta and evidence (bridge 45)

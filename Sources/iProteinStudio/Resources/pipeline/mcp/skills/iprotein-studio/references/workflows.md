@@ -101,7 +101,7 @@ catalogue frameworks with separate CDRs/MSAs. `ligand_conformers` supplies copie
 chemically checked SDFs; `ligand_atom_conditions` uses inspected canonical atom
 names, explicitly mapped to native RFD4 atoms. Multi-framework/conformer
 allocation excludes native rollout search. These additions have CPU and contract
-checks; GPU qualification remains pending (Lab Book 0719). Discover the connected
+checks; GPU qualification remains pending. Discover the connected
 schema rather than assuming the candidate has been deployed.
 
 RFD4's optional `length_plan` allocates the requested count across lengths;

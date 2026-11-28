@@ -159,8 +159,7 @@ image to load before controls become available. Omit the artwork when space is
 tight, increased accessibility text makes it distracting, or visual simplicity
 is preferred. It is an optional art direction, not a proposed replacement app icon.
 
-The unmodified PNG and exact prompt are in
-`lab_book/artifacts/0264-native-onboarding/`. Built-in hosted image generation was
+Built-in hosted image generation was
 used; no local GPU inference was run. The image has an alpha channel. This was
 visual concept work, not a molecular-accuracy exercise.
 

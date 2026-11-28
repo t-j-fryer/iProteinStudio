@@ -104,7 +104,7 @@ required GiB = (raw × atom factor × 1.30 + 1.0) × concurrent samples
 Pair and triangle shapes motivate the terms. The unchunked FP32 score allowance
 is deliberately retained even where an implementation may chunk. Fixed costs
 and nonnegative quadratic residuals envelope maximum sampled loading/request
-footprints from Lab Books 0241/0245/0299: 35 historical conditions, five warmed
+footprints from 35 historical conditions, with five warmed
 seeds per condition, one M4 Max with 64 GB unified memory. Protenix v2's failed
 large input and separately repaired/chunked condition are not merged.
 

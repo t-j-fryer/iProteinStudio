@@ -69,5 +69,3 @@ the managed broker are not automatically instrumented.
 
 The app's high-level stage labels and progress bar are unchanged; this feature
 adds detailed logs, not an estimated prediction percentage.
-
-Validation and limits: [Lab Book 0188](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0188-add-engine-progress-logging.md).

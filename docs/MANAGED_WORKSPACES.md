@@ -15,5 +15,3 @@ For the recent PD-L1 benchmark, the first25native families belong to
 production run records, plus separately saved qualification runs. The matched25
 CSV export is a derived subset of the completed50-family results, so it is not
 another executed run. No rerun or scientific-output import is required.
-
-Lab0857 records the discovery fix, metadata verification and UI qualification.

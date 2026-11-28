@@ -105,7 +105,7 @@ passing `swift build`.
 
 Do not overwrite the managed runtime beneath an active validation campaign to
 perform GUI acceptance. Record exact commands, failures and omissions in the
-project Lab Book. Never report fixture timing as an inference benchmark.
+validation record. Never report fixture timing as an inference benchmark.
 
 The initialization helix control uses `--negative-helix-constant` in the CLI,
 MCP and app. The shell fixture checks cycling, idempotent resume and rejection

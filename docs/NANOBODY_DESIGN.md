@@ -57,8 +57,7 @@ as part of this catalog addition.
 Workflow updates wait for active jobs to finish. Studio reloads the catalog after
 a deferred update, so the new scaffold becomes available without another restart.
 
-See [design engine selection](PROTEIN_HUNTER_ENGINES.md) for batch behavior and
-[Lab Book 0119](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0119-nanobody-scaffold-budgets.md) for validation.
+See [design engine selection](PROTEIN_HUNTER_ENGINES.md) for batch behavior and qualification.
 
 ## Framework budgets and combined results (build 39)
 

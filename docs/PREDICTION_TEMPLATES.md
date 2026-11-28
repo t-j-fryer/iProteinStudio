@@ -101,4 +101,4 @@ See [CLI](CLI.md#predict-a-batch-of-sequences).
 Software acceptance covers synthetic structure conversion, multi-input routing,
 MSA preservation, checksummed replay, chain constraints and saved-project
 migration. Fresh neural inference and comparative scientific accuracy for this
-Predict integration have not yet been evaluated; see [Lab Book 0107](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0107-predict-structure-templates.md).
+Predict integration have not yet been evaluated.

@@ -57,7 +57,6 @@ log** is a separate action; review that text for sensitive content before sharin
 No report is uploaded automatically.
 
 Detailed log semantics: [Engine progress](ENGINE_PROGRESS.md).
-Implementation and fixture coverage: [Lab Book 0189](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0189-add-job-progress-viewer-and-recovery.md).
 
 Changing tabs, workspaces or the displayed run does not stop a submitted job.
 **New run** leaves it in the queue. Queued settings are saved independently;
@@ -88,8 +87,7 @@ While submission is still saving a job, its Start/New run controls briefly stay
 disabled to prevent duplicate submissions. If submission or cancellation fails,
 the app reports the error; it does not silently discard the job.
 
-The implementation and fixture coverage are recorded in
-[Lab Book 0129](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0129-queue-all-studio-workflows.md).
+See [Testing](TESTING.md) for fixture coverage.
 
 ## Submission retries and stopping
 

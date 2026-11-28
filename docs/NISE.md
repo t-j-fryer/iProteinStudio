@@ -434,8 +434,7 @@ or solvent exposure. In default prefilter mode it does not replace the Boltz sea
 This ports the `nesso_macos` work in iProteinHunter-beta, including the pinned
 NESSO source `6c72f66720d9d3447fd73c515cda963e39128b1f`, version-guarded MPS patch,
 pinned runtime dependencies, model v1.0.0, CCD and exact ESM-2 asset
-revision. The beta Lab Book 0044 establishes native-MPS numerical and plumbing
-validation on its stated M4 Max inputs. It does **not** establish ranking accuracy
+revision. The original port was checked for native-MPS numerical agreement and integration on its stated M4 Max inputs. It does **not** establish ranking accuracy
 for fluorescein or other designed binders, or a Studio throughput improvement.
 The integration remains off by default and explicitly experimental.
 
@@ -508,9 +507,7 @@ second daemon, nor by overlapping independent GPU owners.
 
 The original NISE and current small-molecule RFdiffusion3 affinity runner use
 directory/shard model reuse, reloading between calls. Studio's protein iterative
-and RFdiffusion verification paths already use the measured engine policy in
-[0046](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0046-implement-campaign-resident-predictors.md) and
-[0068](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0068-reuse-resident-predictors-for-rfd3-validation.md). Those
+and RFdiffusion verification paths already use the [measured engine policy](RESIDENT_INFERENCE.md). Those
 measurements are for their stated protein workloads/hardware, not a ligand
 throughput benchmark. Full Protenix v2's measured cycle-wave exception remains
 unchanged.
@@ -557,8 +554,7 @@ Directory membership, input hashes and processed ligand assets are recorded.
 Future predictions use Boltz's request-level random stream: changing the pending
 membership/order can change unfinished predictions, so this does not promise
 bitwise equality with singleton submissions. It does not enable early exposure
-termination. The feature remains opt-in; see [Lab Book 0152](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0152-resume-biotin-with-stage-batches.md)
-for interruption/affinity validation and untested cases.
+termination. The feature remains opt-in.
 
 An explicit two-worker continuation can use `PoolBackend` with a version-2
 `nise_continuation.json` descriptor. This preserves the original scientific
@@ -573,9 +569,7 @@ using a recorded override or a stable hash of campaign seed and input name. Inpu
 feature hashes and model identities accompany native-writer events. This changes
 the random stream for unfinished predictions relative to the legacy directory
 route; it does not relabel old predictions or promise identical old-stream output.
-A paused app job does not automatically adopt this scheduler. See the bounded
-acceptance and migration record in Lab Book0181; it remains an explicit campaign
-option, not a general scheduling default.
+A paused app job does not automatically adopt this scheduler. It remains an explicit campaign option.
 
 To promote a new default, run a declared paired ligand campaign holding inputs,
 seeds, recycles, diffusion samples/steps, restraints and shortlist policy fixed.
@@ -646,30 +640,22 @@ independent model-family validation.
 
 ## Validation status
 
-See [Project Lab Book 0095](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0095-integrate-ligand-nise.md) and
-[Validation Lab Book 0013](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/Validation/lab_book/0013-nise-integration-acceptance.md).
+See the [versioned integration protocol](https://github.com/t-j-fryer/iProteinStudio/tree/v0.2.47-beta/Validation/experiments/nise_integration_v1).
 The bounded real-model acceptance exercises two holo predictions separated by
 real LASErMPNN sampling, a separate apo prediction and a no-new-inference replay.
 Deterministic fixtures execute the full search and Phase-0 interruption/replay.
 These do not establish full-campaign search efficacy, experimental binding,
 long-term memory stability, or cross-hardware throughput.
-
-
-The additional screening/advancement integration is recorded in
-[Project Lab Book 0102](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0102-separate-nise-stages-and-add-nesso.md).
-Its fixtures exercise full-search beam advancement, screening isolation,
+Screening and advancement fixtures exercise full-search beam advancement, screening isolation,
 interruption/replay, score/artifact corruption and saved-request migration.
 A new real-model NESSO screening campaign, ranking-accuracy comparison and
 cross-cycle memory soak have not been run for this Studio port.
 
-The initial-generator option and its original 100-start default are recorded in
-[Project Lab Book 0103](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0103-select-nise-backbone-generator.md).
 Model-boundary fixtures exercise both search branches, the real ligand-preparation
 script, interrupted generation, batch model reuse and corruption refusal. A new
 real-model RFdiffusion3-to-NISE campaign has not been run for this integration.
 
-The requested new defaults of 1,000 starts, 30 maximum cycles and four-cycle
-patience are recorded in [Project Lab Book 0135](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0135-fluorescein-nise-adaptive-retrospective.md).
+The reviewed defaults were 1,000 starts, a 30-cycle cap and four-cycle patience.
 The fluorescein retrospective audited 5,440 predictions: adaptive 16→32→64
 subsets with a >0.01 stopping threshold saved 12.0% of proposals conditionally,
 but missed the full-batch winner by more than 0.01 in 7.2% of simulated decisions.
@@ -677,9 +663,7 @@ These are within-cycle subsets of historical beam-one proposals, not a speed
 benchmark or an adaptive campaign. Adaptive sampling stays off by default.
 The existing shared 0.01 improvement tolerance is unchanged pending a policy
 decision; the analysis recommends separating patience and top-up tolerances.
-Four-cycle patience can miss late gains. See the
-[analysis record](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/Validation/lab_book/0025-fluorescein-nise-adaptive-retrospective.md)
-for distributions, missing-affinity exclusions and replay limitations.
+Four-cycle patience can miss late gains.
 
 For optional campaign-wide screening in the other design tabs, see [NESSO screening](NESSO_SCREENING.md).
 
@@ -773,8 +757,7 @@ controlled by the selected scheduler.
 Software fixtures cover both backbone generators, both NESSO choices,
 interruption/replay, empty/rejected branches, heavy-atom neighbourhood mapping,
 mask seeds, worker seed isolation and legacy migration. **No new real-model
-partial-noising campaign or binding-quality validation has been run.** See
-[Lab Book 0137](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0137-nise-fixed-budgets-and-partial-noising.md).
+partial-noising campaign or binding-quality validation has been run.**
 
 ## Viewing progress and structures
 
@@ -1023,7 +1006,7 @@ New stage-directory submissions default to across-cycle reuse with one Boltz res
 worker; advanced users can select two (`scheduler="resident", resident_workers=1|2`).
 Zero retains previous scheduling. RFD3 completes before this pool loads; this is
 not multiple concurrent RFD3 models. Two-worker speed benefit was measured on a
-64 GB M4 Max (Lab Book 0179 and 0182); memory use and throughput on other Macs
+64 GB M4 Max; memory use and throughput on other Macs
 remain workload dependent. The two-worker setting is optional; no cross-hardware speed benefit is implied.
 
 ### Optional ESMFold2 structure generation

@@ -98,8 +98,7 @@ audits passed. End-to-end wall time in minutes was:
 | Protenix Mini | 20.39 | 4.94 | **4.54** | resident |
 | Protenix Constraint | 66.43 | 42.65 | **40.09** | resident |
 
-These values were measured on the M4 Max described in Lab Book 0046; they are
-not estimates for other Macs. Model-load counts were 72, 6 and 1 for the three
+These values cover the measured M4 Max configuration. Model-load counts were 72, 6 and 1 for the three
 respective scheduler arms.
 
 Protenix v2 resident memory stayed bounded at 2.75--2.82 GB, but mean model

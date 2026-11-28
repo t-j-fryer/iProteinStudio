@@ -212,7 +212,7 @@ reading user molecules or run outputs.
 - OpenFold3 reuses one loaded model across Protein Hunter cycles and multi-input prediction/checking requests. Per-input receipts validate settings and saved outputs before reuse; structures appear as each prediction completes.
 - CPU MPNN keeps imports and checkpoint tensors warm across requests while preserving upstream model construction and per-request random seeds. No additional model download or Python installation is needed for these changes.
 - App, MCP 39 and CLI share the resident OpenFold policy. New resident requests honour explicit seeds; historical OpenFold command-line runs could substitute generated seeds. Saved benchmark continuations record their original effective seeds.
-- Validation includes a six-wave OpenFold campaign, paired replay, checkpoint reuse and cold/warm MPNN sequence equivalence. No general OpenFold speedup factor is claimed; see lab_book/0272-openfold-residency-and-figure3-scheduling.md.
+- Validation includes a six-wave OpenFold campaign, paired replay, checkpoint reuse and cold/warm MPNN sequence equivalence. No general OpenFold speedup factor is claimed.
 
 ## 0.2.20 — ESMFold2 Full 3/50 defaults
 
@@ -249,8 +249,7 @@ reading user molecules or run outputs.
   improvements and the bounded ESMFold2 free-memory cache.
 - Removes Protein Hunter's 96-trajectory form limit while retaining bounded
   worker concurrency. Target Prep caches distinguish scientific settings.
-- See [settings and limits](docs/PREDICTION_PROFILES.md) and
-  [release checks](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0234-publish-prediction-profiles.md).
+- See [settings and limits](docs/PREDICTION_PROFILES.md).
 
 ## 0.2.15 — predictable Jobs panel dismissal
 

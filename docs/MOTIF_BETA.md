@@ -16,8 +16,7 @@ RFD3 root, LigandMPNN and LASErMPNN, one fixed cycle, four guided/untemplated
 Boltz predictions, and actual cancellation/resumption with unchanged completed
 files. Neither candidate passed the unchanged geometry gates. This does not
 qualify all cases, search policies, independent-family assessment or enzyme
-activity. See [Lab Book 0579](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0579-qualify-and-release-studio-027.md)
-and [Validation 0259](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/Validation/lab_book/0259-studio-release-027.md). Other
+activity. Other
 preflight checks remain active. See [memory policy](MEMORY_SAFETY.md) and the
 [bounded first run](#start-with-one-case).
 
@@ -204,8 +203,6 @@ Matching atom sets alone do not prove that the chosen CCD protonation/tautomer
 is the best experimental state. The matching count happens to be 38; **this
 does not establish that these are the three Artios exclusions**.
 
-The complete audit, including CCD hashes, bonds, formal charges and
-stereochemistry, is in the retained local audit described in [Lab Book 0489](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0489-implement-atomic-motif-beta.md).
 All 41 file-only bundles are prepared in the adjacent `prepared/` directory.
 
 ## Developer and qualification interface
@@ -231,10 +228,7 @@ it does not design a sequence, infer a fold or relax disconnected residues.
 Native-protein import and arbitrary query placement are currently CPU workbench
 operations; the GUI's original-residue option uses the released benchmark files
 and RFD3's placement map. Protenix/IntelliFold native CPU features are checked; model inference and
-automatic cycles remain unqualified. Input audits and the full native example
-are in the retained local audit described in [entry 0490](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0490-support-original-motif-residue-templates.md).
-Native feature and correspondence checks are recorded in
-[entry 0491](https://github.com/t-j-fryer/iProteinStudio/blob/v0.2.47-beta/lab_book/0491-preserve-original-motif-correspondence.md).
+automatic cycles remain unqualified.
 
 The tests execute all case preparation, rigid-transform invariance, per-ligand
 displacement/missing-atom failures, centroid-preserving rotations, sequence
