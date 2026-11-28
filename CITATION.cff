@@ -5,5 +5,5 @@ type: software
 authors:
   - name: iProteinStudio contributors
 version: "0.2.47"
-date-released: 2026-11-27
+date-released: 2026-11-28
 repository-code: https://github.com/t-j-fryer/iProteinStudio
