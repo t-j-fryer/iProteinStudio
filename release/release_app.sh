@@ -94,7 +94,7 @@ if [[ "${MODE}" == "--unsigned-beta" || "${MODE}" == "--publish-unsigned-beta" ]
   /usr/bin/ditto "${APP}" "${UNSIGNED_STAGE}/iProteinStudio.app"
   ln -s /Applications "${UNSIGNED_STAGE}/Applications"
   cp docs/INSTALL_UNSIGNED_BETA.md "${UNSIGNED_STAGE}/READ ME - UNSIGNED BETA.md"
-  cp PRIVACY.md SECURITY.md SUPPORT.md LICENSING.md THIRD_PARTY_NOTICES.md \
+  cp PRIVACY.md SECURITY.md SUPPORT.md LICENSE LICENSING.md THIRD_PARTY_NOTICES.md \
     "${UNSIGNED_STAGE}/"
   {
     printf 'iProteinStudio unsigned beta\n'
