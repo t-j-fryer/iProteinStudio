@@ -10,7 +10,7 @@ With iProteinStudio, you can predict protein structures, design new proteins and
 
 Current beta **0.2.47 (build 120)** · CLI/MCP bridge 66 · [Release notes](CHANGELOG.md#0247-build120)
 
-> **Release status** · The trusted beta uses ad hoc code signing and signed Sparkle updates. The proposed MIT licence for Studio’s original code is under institutional review. [Installation](docs/INSTALL_UNSIGNED_BETA.md) · [Licensing](LICENSING.md)
+> **Release status** · The trusted beta uses ad hoc code signing and signed Sparkle updates. [Installation](docs/INSTALL_UNSIGNED_BETA.md) · [Licensing](LICENSING.md)
 
 ## What can I do with iProteinStudio?
 
@@ -171,4 +171,4 @@ Our contributions include the native application, portable installation, workflo
 
 [Support](SUPPORT.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md) · [Licensing](LICENSING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-The proposed licence for Studio’s original code is MIT, pending institutional approval. Bundled software, downloadable engines and weights carry their own terms. [Licensing](LICENSING.md) · [Cite the software](CITATION.cff)
+Studio’s source terms and third-party notices are listed separately. Bundled software, downloadable engines and weights carry their own terms. [Studio source terms](LICENSE) · [Third-party licensing](LICENSING.md) · [Cite the software](CITATION.cff)

@@ -118,6 +118,5 @@ The existing signed release path requires an installed Developer ID Application
 identity and a `notarytool` Keychain profile, selected through
 `IPROTEINSTUDIO_SIGNING_IDENTITY` and `IPROTEINSTUDIO_NOTARY_PROFILE`.
 `--preflight`, `--build` and `--publish` provide that route. It adds Hardened
-Runtime, notarization and stapling. Apple credentials and the separate
-[institutional licensing review](../LICENSING.md) remain outstanding; do not
-label a trusted beta as notarized or change licence terms as part of packaging.
+Runtime, notarization and stapling. The trusted-beta artifacts use ad hoc code
+signing and signed Sparkle updates. [Source and component terms](../LICENSING.md)
