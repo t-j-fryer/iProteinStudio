@@ -14,10 +14,6 @@ sys.path[:0] = [str(PIPELINE/'mcp'), str(PIPELINE/'scripts')]
 from iprotein_mcp import common, memory_estimate as estimate, submission, plans
 import memory_admission
 
-PACK = json.loads(estimate.MODELS_PATH.read_text())
-DEFAULTS = json.loads((PIPELINE/'scripts/prediction_profiles.json').read_text())
-
-
 def config(length=500, engine='esmfold2-full-mlx', **extra):
     return dict(jobs=[dict(chains=[dict(id='A', kind='protein', sequence='A'*length, msa='auto')])],
                 predictors=[engine], **extra)
@@ -49,6 +45,30 @@ class EstimateTests(unittest.TestCase):
         self.assertEqual(report(standard)['details'][0]['model_id'],'esm600_standard_bf16__process_footprint')
         self.assertIsNone(report(config(500,'esmfold2-600-mlx'))['estimated_peak_gib'])
 
+    def test_default_600m_review_uses_sampled_reference_without_changing_admission(self):
+        cfg=config(200,'esmfold2-600-mlx')
+        r=report(cfg)
+        self.assertEqual(r['details'][0]['sampled_reference'],
+                         {'aa':370,'peak_gib':6.74,'profile':'esm600-0-512'})
+        self.assertTrue(r['partial'])
+        self.assertIn('6.7 GiB sampled at 370 aa',estimate.describe(r))
+        decision=memory_admission.assess(cfg,{'total_bytes':64*1024**3})
+        self.assertEqual(decision['status'],'blocked')
+        cfg['jobs'][0]['chains'][0]['copies']=2
+        self.assertIsNone(report(cfg)['estimated_peak_gib'])
+
+    def test_native_rfd4_monomer_matches_reference_only_with_exact_controls(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output=Path(tmp)
+            settings=dict(task='monomer',length=370,count=1,search='native',optimized_kernels=True)
+            common.atomic_json(output/'rfd4_config.json',{'settings':settings})
+            plan=dict(kind='desktop_rfd4',normalized_request={'output':str(output)})
+            host={'total_bytes':64*1024**3}
+            self.assertEqual(estimate.for_plan(plan,host)['details'][0]['sampled_reference']['peak_gib'],6.73)
+            settings['optimized_kernels']=False
+            common.atomic_json(output/'rfd4_config.json',{'settings':settings})
+            self.assertIsNone(estimate.for_plan(plan,host)['estimated_peak_gib'])
+
     def test_extrapolation_and_settings_mismatch_are_explicit(self):
         r=report(config(2000));self.assertTrue(r['warning']);self.assertTrue(r['details'][0]['extrapolation'])
         for kwargs in [dict(diffusion_samples=2),dict(template={'path':'unused'}),
@@ -66,6 +86,19 @@ class EstimateTests(unittest.TestCase):
         self.assertAlmostEqual(report(cfg)['estimated_peak_gib'],single*2,places=1)
         cfg['predictors']=['boltz','esmfold2-full-mlx'];cfg['max_parallel']=1
         r=report(cfg);self.assertEqual(r['estimated_peak_gib'],max(x['estimated_peak_gib'] for x in r['details']))
+
+    def test_frozen_design_workload_still_reports_uncalibrated_stages(self):
+        cfg=config(engine='esmfold2-fast-mlx')
+        plan=dict(kind='iterative_design', normalized_request={'memory_workloads':[cfg]})
+        result=estimate.for_plan(plan,{'total_bytes':64*1024**3})
+        self.assertIsNotNone(result['estimated_peak_gib'])
+        self.assertTrue(result['partial'])
+
+    def test_changing_runtime_defaults_does_not_create_measurements(self):
+        defaults = dict(memory_admission.DEFAULTS['esmfold2-full-mlx'], recycles=4)
+        with patch('iprotein_mcp.memory.contract', return_value=memory_admission), \
+             patch.dict(memory_admission.DEFAULTS, {'esmfold2-full-mlx':defaults}):
+            self.assertIsNone(report(config())['estimated_peak_gib'])
 
     def test_longest_binder_and_all_target_copies(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -91,7 +124,8 @@ class EstimateTests(unittest.TestCase):
     def test_unsupported_chemistry_and_missing_models_remain_reviewable(self):
         cfg=config();cfg['jobs'][0]['chains'].append(dict(kind='ligand',sequence='not-a-protein'))
         r=report(cfg);self.assertIsNone(r['estimated_peak_gib']);self.assertTrue(r['warning'])
-        with patch.object(estimate,'MODELS_PATH',Path('/missing/model.json')):
+        with patch('iprotein_mcp.memory.contract',return_value=memory_admission), \
+             patch.dict(memory_admission.DATA, prediction_reference={'models':{}}):
             r=report(config());self.assertIsNone(r['estimated_peak_gib']);self.assertTrue(r['partial'])
         text=estimate.describe(r);self.assertIn('Proceed',text);self.assertNotIn('guaranteed maximum',text)
 
@@ -141,8 +175,8 @@ class ConfirmationTests(unittest.TestCase):
             self.assertFalse((self.out/'studio_job.json').exists())
             saved=plans.load_plan(review['plan_id'],review['plan_sha256'])
             self.assertEqual(saved['normalized_request']['memory_policy'],'override')
-            retained=Path(saved['code_snapshot']['path'])/'mcp/iprotein_mcp/memory_estimate_models.json'
-            self.assertEqual(retained.read_bytes(),estimate.MODELS_PATH.read_bytes())
+            retained=Path(saved['code_snapshot']['path'])/'mcp/runtime_support/memory_profiles.json'
+            self.assertEqual(retained.read_bytes(),memory_admission.PROFILES_PATH.read_bytes())
             self.assertGreater(json.loads((self.out/'studio_memory_review.json').read_text())['report']['estimated_peak_gib'],8)
             state=submission.confirm(review['plan_id'],review['plan_sha256'],review['report_sha256'])
             self.assertEqual(state['id'],'job-inert')

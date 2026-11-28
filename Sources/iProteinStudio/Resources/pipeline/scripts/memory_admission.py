@@ -9,14 +9,16 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
 from pathlib import Path
 
 GIB = 1024 ** 3
-DATA = json.loads(Path(__file__).with_name('memory_profiles.json').read_text())
-PROFILE_SHA256 = hashlib.sha256(Path(__file__).with_name('memory_profiles.json').read_bytes()).hexdigest()
+PROFILES_PATH = Path(__file__).with_name('memory_profiles.json')
+DATA = json.loads(PROFILES_PATH.read_text())
+PROFILE_SHA256 = hashlib.sha256(PROFILES_PATH.read_bytes()).hexdigest()
 CONTRACT_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 DEFAULTS = json.loads(Path(__file__).with_name('prediction_profiles.json').read_text())
 # Directory batches reuse the model sequentially. These mirror predict_batch.
@@ -29,6 +31,93 @@ BUCKETS = (128, 256, 384, 512, 768, 1024, 1536, 2048, 3072, 4096)
 # residues are charged as tryptophan; one terminal oxygen per chain is included.
 HEAVY_ATOMS = dict(zip('ACDEFGHIKLMNPQRSTVWYX',
                       (5,6,8,9,11,4,10,8,9,8,8,8,7,9,11,6,7,7,14,12,14)))
+FIT_GROUPS = {
+    'boltz': 'boltz_app', 'intellifold': 'intellifold_flash_app',
+    'intellifold-full': 'intellifold_full_app', 'openfold-3-mlx': 'openfold3_app',
+    'protenix-v2': 'protenix_v2_app', 'protenix-mini': 'protenix_mini_app',
+    'protenix-constraint-v0.5': 'protenix_constraint_app',
+    'esmfold2-full-mlx': 'esmfold2_full_bf16',
+    'esmfold2-fast-mlx': 'esmfold2_fast_bf16',
+    'esmfold2-600-mlx': 'esm600_standard_bf16',
+}
+SEQUENCE_ONLY = {'esmfold2-fast-mlx', 'esmfold2-600-mlx'}
+
+
+def fitted_profile(engine, config, jobs):
+    if engine not in FIT_GROUPS:
+        raise ValueError('Whole-process RAM has not been calibrated for this engine or generator.')
+    reference = DEFAULTS[engine]
+    selected = {**reference, **(config.get('prediction_settings') or {}).get(engine, {})}
+    samples = positive(config.get('diffusion_samples', 0), 'Diffusion samples', allow_zero=True)
+    samples = samples or (5 if engine in ('protenix-v2', 'protenix-mini') else 1)
+    if samples != 1:
+        raise ValueError(f'No matching fit for {samples} diffusion samples; the reference used one.')
+    if config.get('affinity') or (engine not in SEQUENCE_ONLY and (config.get('template') or config.get('use_potentials'))):
+        raise ValueError('Structure guidance, affinity and potentials have no matching RAM fit.')
+    if engine not in SEQUENCE_ONLY and any(
+            all(c.get('msa', 'auto') == 'empty' for c in job['chains']) for job in jobs):
+        raise ValueError('This reference used a target MSA; single-sequence memory is uncalibrated.')
+    group = FIT_GROUPS[engine]
+    if engine.startswith('esmfold2-'):
+        if os.environ.get('IPROTEINSTUDIO_ESMFOLD2_TRUNK_DTYPE', 'bfloat16') != 'bfloat16':
+            raise ValueError('The fitted ESMFold2 profiles use BF16 trunk weights.')
+        pair = (selected.get('chunk_size'), selected.get('cache_limit_mib'))
+        if engine == 'esmfold2-600-mlx' and pair == (32, 512):
+            group = 'esm600_low_memory_bf16'
+    model = DATA['prediction_reference']['models'][group + '__process_footprint']
+    measured = model['measured_settings']
+    if any(selected.get(k) != measured.get(k) for k in ('diffusion_steps', 'recycles', 'msa_depth')):
+        raise ValueError('No matching fit for the selected steps, recycles or MSA depth.')
+    if engine.startswith('esmfold2-') and any(selected.get(k) != measured[k] for k in ('chunk_size', 'cache_limit_mib')):
+        raise ValueError('No matching ESMFold2 fit for the selected chunk/cache settings.')
+    return model, selected
+
+
+def fitted_footprint(model, tokens):
+    if model['method'] == 'single_size_anchor':
+        if tokens != model['min_aa']:
+            raise ValueError('Only one measured size is available for this profile.')
+        return model['anchor_median_gib'], 0.0
+    a, b = model['coefficients']
+    return a + b * (tokens / 1000) ** model['power'], model['observed_peak_residual_gib']
+
+
+def three_size_profile(engine, config):
+    """Match the recent single-worker monomer benchmark, for review only."""
+    if engine == 'rfd4':
+        return 'rfd4' if config.get('reference_monomer') else None
+    if engine not in FIT_GROUPS or config.get('memory_scope'):
+        return None
+    workers, _ = SCHEDULE.get(engine, (1, 1))
+    if (config.get('max_parallel', 0) or workers) != 1:
+        return None
+    samples = config.get('diffusion_samples', 0) or (5 if engine in ('protenix-v2', 'protenix-mini') else 1)
+    if samples != 1 or any(config.get(k) for k in ('affinity', 'template', 'use_potentials')):
+        return None
+    if engine.startswith('esmfold2-') and os.environ.get('IPROTEINSTUDIO_ESMFOLD2_TRUNK_DTYPE', 'bfloat16') != 'bfloat16':
+        return None
+    if engine not in SEQUENCE_ONLY and any(
+            c.get('msa', 'auto') == 'empty' for job in config['jobs'] for c in job['chains']):
+        return None
+    controls = {**DEFAULTS[engine], **(config.get('prediction_settings') or {}).get(engine, {})}
+    measured = DATA['prediction_reference']['models'][FIT_GROUPS[engine] + '__process_footprint']['measured_settings']
+    if any(controls.get(k) != measured[k] for k in ('diffusion_steps','recycles','msa_depth')):
+        return None
+    if engine == 'esmfold2-600-mlx':
+        chunk, cache = controls['chunk_size'], controls['cache_limit_mib']
+        key = f'esm600-{chunk}-{cache}'
+        return key if key in DATA['three_size_reference']['profiles'] else None
+    if engine.startswith('esmfold2-') and any(controls.get(k) != measured[k] for k in ('chunk_size','cache_limit_mib')):
+        return None
+    return engine
+
+
+def three_size_observation(profile, tokens):
+    """Use the next measured size within the ladder, without extrapolation."""
+    rows = DATA['three_size_reference']['profiles'].get(profile, ())
+    if not rows or not rows[0]['aa'] <= tokens <= rows[-1]['aa']:
+        return None
+    return next(r for r in rows if r['aa'] >= tokens)
 
 
 def machine_memory(live=False):
@@ -59,7 +148,7 @@ def positive(value, label, allow_zero=False):
     return value
 
 
-def job_shape(job):
+def job_shape(job, max_copies=2):
     chains = job.get('chains')
     if not isinstance(chains, list) or not chains:
         raise ValueError('Read the protein sequences before checking memory.')
@@ -81,12 +170,26 @@ def job_shape(job):
         # Native prediction jobs have one chain per copy; YAML uses ID lists.
         tokens += len(sequence) * count
         copies += count
-    if copies > 2:
-        raise ValueError('Memory estimates currently cover one or two protein chains. Larger assemblies are blocked until qualified.')
+    if copies > max_copies:
+        raise ValueError(f'The memory profile covers up to {max_copies} protein chain copies.')
     return tokens
 
 
 def estimate_job(engine, job, cfg):
+    if engine.startswith('esmfold2-'):
+        model, _ = fitted_profile(engine, cfg, [job])
+        tokens = job_shape(job, max_copies=model['max_chain_copies'])
+        if tokens > model['max_aa']:
+            raise ValueError(f'{engine}: {tokens:,} residues exceed the measured profile range ({model["max_aa"]:,}).')
+        # A short input uses the smallest measured footprint as a floor. Loading
+        # and inference are serial phases, so the larger peak is used once.
+        median, residual = fitted_footprint(model, max(tokens, model['min_aa']))
+        loading_peak = max(x['peak_gib'] for x in model['loading_peaks'])
+        required = max(median + residual, loading_peak) * DATA['margin'] + DATA['overhead_gib']
+        if not math.isfinite(required):
+            raise ValueError('The ESMFold2 memory estimate is not finite.')
+        return dict(engine=engine, name=job.get('name', 'protein'), tokens=tokens,
+                    samples=1, estimated_gib=required, model_id=model['id'])
     profile = DATA['profiles'].get(engine)
     if profile is None:
         raise ValueError(f'No memory estimate is available for {engine}; this run is blocked.')
@@ -97,7 +200,7 @@ def estimate_job(engine, job, cfg):
     settings = {**DEFAULTS[engine], **cfg.get('prediction_settings', {}).get(engine, {})}
     depth = positive(settings['msa_depth'], 'MSA depth', allow_zero=True)
     uses_msa = any(c.get('msa', 'auto') != 'empty' for c in job['chains'])
-    if engine not in {'esmfold2-fast-mlx', 'esmfold2-600-mlx'} and uses_msa and (depth == 0 or depth > 128):
+    if uses_msa and (depth == 0 or depth > 128):
         raise ValueError(f'{engine}: memory estimates require an explicit MSA cap of at most 128 rows. '
                          'Choose that cap in Prediction Settings, or use single-sequence inputs.')
     if cfg.get('affinity') or cfg.get('use_potentials') or cfg.get('template'):
@@ -170,7 +273,7 @@ def _assess(config, machine=None, live=False):
                 chunks = [max(x['estimated_gib'] for x in items[i:i + batch])
                           for i in range(0, len(items), batch)]
                 engine_peak = max(engine_peak, sum(sorted(chunks, reverse=True)[:workers]))
-            if config.get('memory_scope') == 'resident-design':
+            if config.get('memory_scope') in ('resident-design', 'sequential-design'):
                 # One synthetic maximum-length job represents every trajectory,
                 # not a single queued item. Explicit parallelism still applies.
                 engine_peak = workers * max(item['estimated_gib'] for items in groups.values() for item in items)
@@ -178,9 +281,11 @@ def _assess(config, machine=None, live=False):
             # designer runs. Charge all selected models, plus a CPU allowance;
             # do not assume teardown that has not been demonstrated here.
             peak = peak + engine_peak if config.get('memory_scope') == 'resident-design' else max(peak, engine_peak)
+            items = [item for group in groups.values() for item in group]
             result['details'].append({'engine': engine, 'estimated_gib': round(engine_peak, 2),
-                                      'workers': workers, 'largest_input': max(job_shape(j) for j in jobs)})
-        if config.get('memory_scope') == 'resident-design':
+                                      'workers': workers, 'largest_input': max(item['tokens'] for item in items),
+                                      'model_id': items[0].get('model_id')})
+        if config.get('memory_scope') in ('resident-design', 'sequential-design'):
             peak += 4.0  # Policy allowance, not a measured designer benchmark.
         result['estimated_gib'] = round(peak, 2)
         result['status'] = 'blocked' if peak > budget else ('warning' if peak > budget * 0.8 else 'allowed')

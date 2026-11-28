@@ -6,6 +6,14 @@ the terms of scientific engines downloaded after installation.
 
 ## Original iProteinStudio code
 
+The project proposes the standard MIT License for its original code, subject to
+MIT Technology Licensing Office approval and the approved copyright notice.
+[MIT open-source release process](https://tlo.mit.edu/researchers-mit-community/protect/software-open-source-protection)
+
+The upstream [ProteinHunter repository](https://github.com/yehlincho/Protein-Hunter)
+has MIT notices inside `boltz_ph` and `LigandMPNN`. These notices identify those
+components and their copyright holders. The repository has no top-level license.
+
 No open-source or commercial licence is currently granted for the original
 iProteinStudio code. The project was developed in an MIT research context, so
 the authors should not assert an individual copyright owner or apply an

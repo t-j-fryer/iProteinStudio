@@ -33,7 +33,7 @@ To check the deployed code without opening the app:
 release includes `generation`, `release`, defaults and actual adapter SHA-256s.
 Missing metadata means historical/unversioned code, not a claim that optimizations
 are present. A checksum mismatch fails rather than declaring that installation
-current. After an update, reconnect long-lived MCP clients so they load bridge59.
+current. The earlier deployment used bridge 59. For 0.2.47, reconnect long-lived MCP clients after updating to load bridge 66.
 
 Updated apps and headless installers refuse to stage an older generation or
 conflicting contents under the same generation. Replacing an older app is still
@@ -50,7 +50,7 @@ For future adapter changes, increment the workflow release generation, update
 its checksums, run the contracts and build/package checks, then verify installed
 copies and a newly captured snapshot. Source commits alone do not deploy code.
 
-Release0.2.44/build102 uses workflow generation2026111302 and bridge61. Its
+The historical 0.2.44/build102 release used workflow generation 2026111302 and bridge 61. Its
 three optimized adapter hashes and engine packages are unchanged from0.2.42;
 the generation also prevents an older app from re-staging the newer review
 bridge. The complete pipeline/bridge inventory is verified in retained code

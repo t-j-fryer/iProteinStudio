@@ -1,12 +1,15 @@
 # Documentation
 
-## Using Studio
+## Install and get started
 
 - [Install the trusted beta](INSTALL_UNSIGNED_BETA.md)
 - [Install through CLI, SSH or an assistant](HEADLESS_INSTALL.md)
 - [First prediction and design walkthroughs](QUICKSTART.md)
 - [AI assistants and the portable operating skill](AI_ASSISTANTS.md)
 - [Application updates and GitHub Releases](UPDATES_AND_RELEASES.md)
+- [Example workflows and saved outputs](EXAMPLES.md)
+
+## Run workloads and review results
 - [Verify installed workflow implementations](ENGINE_IMPLEMENTATIONS.md)
 - [Jobs, queueing and resume](JOB_QUEUE.md)
 - [Engine progress logs](ENGINE_PROGRESS.md)
@@ -39,6 +42,9 @@
 - [Release procedure](UPDATES_AND_RELEASES.md#maintainer-release-procedure)
 
 ## Evidence and history
+
+- [Public evidence index](EVIDENCE.md)
+- [Memory by engine and length](MEMORY_BENCHMARK.md)
 
 The [project Lab Book](../LAB_BOOK.md) and
 [Validation](../Validation/README.md) retain experiments, failures and promotion

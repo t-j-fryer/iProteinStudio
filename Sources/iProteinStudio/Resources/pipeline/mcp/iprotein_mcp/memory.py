@@ -118,7 +118,11 @@ def iterative_configs(normalized):
                 intellifold_model='v2-flash',  # Variants above are explicit per stage.
                 prediction_settings=json.loads(option('--prediction-settings-json', '{}')),
                 use_potentials=guidance)
-    return [{**base, 'predictors':list(dict.fromkeys(engines)), 'memory_scope':'resident-design'}]
+    # A single trajectory uses blocking predictor calls. The resident runner
+    # also shuts down its worker before the independent post-predictor loop.
+    # Multiple trajectories can still overlap while using different predictors.
+    scope = 'sequential-design' if int(parallel) == 1 else 'resident-design'
+    return [{**base, 'predictors':list(dict.fromkeys(engines)), 'memory_scope':scope}]
 
 
 def configs_for_plan(kind, normalized):

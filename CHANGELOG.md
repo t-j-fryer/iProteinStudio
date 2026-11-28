@@ -1,5 +1,12 @@
 # iProteinStudio release notes
 
+## 0.2.47 (build120)
+
+- Show matching three-size memory observations in the app, CLI and MCP. The reference includes the default Fast-600M preset and single native RFD4 monomers.
+- Use the measured BF16 admission profiles for supported ESMFold2 settings, including cold loading and explicit headroom. Count sequential predictor stages once at their peak for single-worker Protein Hunter plans.
+- Add a software citation, examples and public benchmark index. Update the README and standalone CLI/MCP guidance.
+- Bundle CLI/MCP bridge 66. Scientific engine packages, weights and default settings retain their existing pins.
+
 ## 0.2.46 (build117)
 
 - Build, edit and share settings-only workflows through the form or drag-and-drop canvas. Open saved recipes with explicit project inputs.

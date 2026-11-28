@@ -108,6 +108,35 @@ class MemoryTests(unittest.TestCase):
         self.assertGreater(memory.assess(large, machine())['estimated_gib'], memory.assess(small, machine())['estimated_gib'])
         self.assertEqual(memory.assess(large, machine())['estimated_gib'], memory.assess(unknown, machine())['estimated_gib'])
 
+    def test_bf16_fast_uses_residue_fit_for_mixed_design(self):
+        fast = 'esmfold2-fast-mlx'
+        cfg = config(164, fast, max_parallel=1, memory_scope='sequential-design')
+        cfg['jobs'][0]['chains'].append(dict(id='B', kind='protein', sequence='X'*60, msa='empty'))
+        estimate = memory.assess(cfg, machine())
+        self.assertEqual(estimate['details'][0]['largest_input'], 224)
+        self.assertEqual(estimate['details'][0]['model_id'], 'esmfold2_fast_bf16__process_footprint')
+        self.assertAlmostEqual(estimate['estimated_gib'], 31.36, delta=.03)
+        cfg['jobs'][0]['chains'][-1]['sequence'] = 'A'*60
+        self.assertEqual(memory.assess(cfg, machine())['estimated_gib'], estimate['estimated_gib'])
+        cfg['predictors'].insert(0, 'boltz')
+        self.assertEqual(memory.assess(cfg, machine())['estimated_gib'], estimate['estimated_gib'])
+        cfg['memory_scope'] = 'resident-design'
+        self.assertGreater(memory.assess(cfg, machine())['estimated_gib'], estimate['estimated_gib'])
+
+    def test_600m_profiles_follow_settings_and_measured_assembly_range(self):
+        engine = 'esmfold2-600-mlx'
+        cfg = config(423, engine, prediction_settings={engine: {'chunk_size': 32, 'cache_limit_mib': 512}})
+        cfg['jobs'][0]['chains'][0]['copies'] = 4
+        result = memory.assess(cfg, machine())
+        self.assertEqual(result['details'][0]['largest_input'], 1692)
+        self.assertEqual(result['details'][0]['model_id'], 'esm600_low_memory_bf16__process_footprint')
+        self.assertEqual(result['status'], 'blocked')
+        self.assertEqual(memory.assess(cfg, machine(128))['status'], 'allowed')
+        cfg['jobs'][0]['chains'][0]['sequence'] += 'A'
+        self.assertIn('exceed the measured profile range',memory.assess(cfg,machine())['message'])
+        cfg['prediction_settings'][engine]['chunk_size'] = 0
+        self.assertIn('chunk/cache settings',memory.assess(cfg,machine())['message'])
+
     def test_automatic_boltz_partner_potentials_are_not_missed(self):
         document = {'sequences':[{'protein':{'id':'A','sequence':'A'*65}},
                                  {'protein':{'id':'B','sequence':'A'*96}}]}

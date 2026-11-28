@@ -12,6 +12,10 @@ update and check `studioctl.py doctor`; an already-running server retains its
 loaded code. Full CDR-only X-token initialization is a separate iterative-design
 route. See [RFD4 capabilities and qualification](RFD4.md).
 
+The current release uses bridge 66. Run `studioctl doctor` to verify the
+installed bridge and workflow generation. Reconnect an existing MCP client
+after updating. [Standalone terminal guide](CLI.md)
+
 ## Connect
 
 For CLI-only or SSH hosts, install without launching the app using the
@@ -231,7 +235,7 @@ immutable plan; it does not grant an admission override. The app's per-submissio
 Proceed/Cancel report records consent, while headless planners retain explicit
 `memory_policy` admission. See [memory estimates](MEMORY_ESTIMATES.md).
 
-Reconnect clients after installing bridge65 to load its tools and refreshed skill resources. If a
+Reconnect clients after installing bridge 66 to load its tools and refreshed skill resources. If a
 client copied the portable skill into its own skill directory, replace that copy
 with the newly shipped directory; registration alone cannot update copied skills.
 No external-viewer app is installed or started by the bridge.

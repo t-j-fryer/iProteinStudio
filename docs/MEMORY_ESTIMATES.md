@@ -19,8 +19,10 @@ their existing admission rules unless their caller explicitly selects override.
 
 The source is Lab0851's M4 Max40-GPU-core/64GB analysis,
 `Validation/output/memory_scaling_models_v1/models.json`. Twelve process-footprint
-fits/anchors are packaged unchanged with provenance hashes in the bridge's
-`memory_estimate_models.json`. This package is retained in job code snapshots.
+fits and anchors, their measured settings, and the ESMFold2 BF16 loading
+receipts are packaged with provenance hashes in `scripts/memory_profiles.json`.
+The app, CLI and MCP share the same fitting data and profile selection. Job
+code snapshots retain the table used for the plan.
 
 The planning peak is the fitted median of sampled warmed-request peaks, plus
 the largest observed positive peak residual in that profile's reference data.
@@ -37,11 +39,28 @@ Selected engines are sequential prediction stages, so their estimates are not
 blindly added. Uncalibrated initialization, sequence design and overlapping
 resident stages make the overall workflow estimate partial.
 
+The queue estimate, when available, includes loading and admission headroom
+and is shown separately in the confirmation. For matching BF16 ESMFold2
+profiles it uses the larger of the fitted inference peak and the largest
+recorded loading peak. The sequence-only Fast and Fast-600M estimates scale
+with residue count, including unknown design residues. [Admission policy](MEMORY_SAFETY.md)
+
 RFD3/RFD4 allocator counters and historical RFD4 fits are not presented as total
 RAM. Generation can therefore remain unestimated even when the subsequent
 predictor has a useful estimate. Ligand/nucleic-acid profiles, custom annotated
 motif sizes and other unmatched configurations explicitly remain unknown. The
 user can still choose Proceed after reviewing that limitation.
+
+## Recent single-run measurements
+
+The app review and `studioctl memory-estimate` show recent sampled monomer
+peaks when the profile and settings match. For a size between observed points,
+the report identifies the next larger measured size. The default Fast-600M
+0/512 preset and one unconditioned optimised RFD4 monomer use these references
+for review over 96–370 residues. The results remain labelled single-run evidence.
+The queue continues to apply the existing fit-based admission rules. RFD3
+unconditioned generation and CPU MPNN measurements appear in the public table.
+[Three-size measurements](MEMORY_BENCHMARK.md)
 
 ## Saved evidence
 

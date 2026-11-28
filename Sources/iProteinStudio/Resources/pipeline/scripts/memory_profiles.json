@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "policy": "protein-memory-v1",
+  "version": 2,
+  "policy": "protein-memory-v2",
   "source_lab_books": [
     "0241",
     "0244",
@@ -9,7 +9,7 @@
     "0457"
   ],
   "hardware": "Apple M4 Max, 40-core GPU, 64 GB unified memory, macOS 26.6.1",
-  "scope": "Historical protein-only inference; maxima include sampled loading and request footprints. Estimates, not guarantees.",
+  "scope": "Protein-only inference on the reference M4 Max. Historical atom-model envelopes and fitted BF16 sequence-model envelopes share this table.",
   "margin": 1.3,
   "overhead_gib": 1.0,
   "profiles": {
@@ -125,62 +125,6 @@
         }
       ]
     },
-    "esmfold2-fast-mlx": {
-      "base_gib": 20.12,
-      "quadratic_gib": 2.26718e-05,
-      "cubic_bytes": 0,
-      "maximum_tokens": 916,
-      "anchors": [
-        {
-          "tokens": 96,
-          "peak_gib": 19.569038,
-          "n": 5
-        },
-        {
-          "tokens": 164,
-          "peak_gib": 20.110695,
-          "n": 5
-        },
-        {
-          "tokens": 370,
-          "peak_gib": 21.633979,
-          "n": 5
-        },
-        {
-          "tokens": 916,
-          "peak_gib": 39.133521,
-          "n": 5
-        }
-      ]
-    },
-    "esmfold2-full-mlx": {
-      "base_gib": 20.72,
-      "quadratic_gib": 2.9421e-05,
-      "cubic_bytes": 0,
-      "maximum_tokens": 916,
-      "anchors": [
-        {
-          "tokens": 96,
-          "peak_gib": 20.249993,
-          "n": 5
-        },
-        {
-          "tokens": 164,
-          "peak_gib": 20.716454,
-          "n": 5
-        },
-        {
-          "tokens": 370,
-          "peak_gib": 22.291725,
-          "n": 5
-        },
-        {
-          "tokens": 916,
-          "peak_gib": 45.402259,
-          "n": 5
-        }
-      ]
-    },
     "protenix-mini": {
       "base_gib": 4.79,
       "quadratic_gib": 3.25247e-05,
@@ -257,6 +201,847 @@
           "tokens": 370,
           "peak_gib": 13.748784,
           "n": 5
+        }
+      ]
+    }
+  },
+  "prediction_reference": {
+    "metric": "sampled warmed-request process-tree physical footprint; loading excluded",
+    "models": {
+      "boltz_app__process_footprint": {
+        "anchor_aa": [
+          96,
+          164,
+          370,
+          916
+        ],
+        "anchor_median_gib": [
+          3.767123155295849,
+          4.763735793530941,
+          9.462451316416264,
+          26.385258197784424
+        ],
+        "batch_size": 1,
+        "coefficients": [
+          0.2227689335586151,
+          28.129037987576332
+        ],
+        "cv_mae_gib": 2.0242508934005206,
+        "cv_mape_percent": 16.742387726850964,
+        "evidence": "Exploratory same-host estimates; not a device safety limit",
+        "formula": "GiB = a + b * (total_aa / 1000)^power",
+        "group": "boltz_app",
+        "hardware": "Apple M4 Max, 40 GPU cores, 64 GB unified memory",
+        "id": "boltz_app__process_footprint",
+        "kind": "prediction",
+        "label": "Boltz-2",
+        "max_aa": 916,
+        "method": "nonnegative_power",
+        "metric": "process_footprint",
+        "min_aa": 96,
+        "n_requests": 20,
+        "n_sizes": 4,
+        "observed_peak_residual_gib": 1.8499025120961199,
+        "power": 1,
+        "residual_note": "Adding this covers observed request peaks only; not a prediction interval or safety margin",
+        "selection": "Minimum retrospective leave-one-size-out MAPE among powers 1,2,3",
+        "measured_settings": {
+          "diffusion_steps": 25,
+          "recycles": 3,
+          "msa_depth": 128
+        }
+      },
+      "esm600_low_memory_bf16__process_footprint": {
+        "anchor_aa": [
+          96,
+          164,
+          370,
+          916,
+          1622,
+          1694
+        ],
+        "anchor_median_gib": [
+          4.962986625730991,
+          5.721516311168671,
+          6.580189518630505,
+          13.219853550195694,
+          33.3364317715168,
+          37.33487555384636
+        ],
+        "batch_size": 1,
+        "coefficients": [
+          4.880616900776405,
+          11.035881883888642
+        ],
+        "cv_mae_gib": 0.8103570678436139,
+        "cv_mape_percent": 5.651811482202095,
+        "evidence": "Exploratory same-host estimates; not a device safety limit",
+        "formula": "GiB = a + b * (total_aa / 1000)^power",
+        "group": "esm600_low_memory_bf16",
+        "hardware": "Apple M4 Max, 40 GPU cores, 64 GB unified memory",
+        "id": "esm600_low_memory_bf16__process_footprint",
+        "kind": "prediction",
+        "label": "ESMFold2 Fast 600M low-memory BF16",
+        "max_aa": 1694,
+        "method": "nonnegative_power",
+        "metric": "process_footprint",
+        "min_aa": 96,
+        "n_requests": 30,
+        "n_sizes": 6,
+        "observed_peak_residual_gib": 2.9153606476357794,
+        "power": 2,
+        "residual_note": "Adding this covers observed request peaks only; not a prediction interval or safety margin",
+        "selection": "Minimum retrospective leave-one-size-out MAPE among powers 1,2,3",
+        "loading_peaks": [
+          {
+            "sha256": "9af84631e9caf04e1655d157cf89b360dca52aae45f7666f43e58e1103f06aa6",
+            "peak_gib": 5.01796393096447
+          },
+          {
+            "sha256": "30f51f536c2f9712ba7ffe84c361698dbca94e3f789e904604ffb79b2991bf02",
+            "peak_gib": 5.031178042292595
+          },
+          {
+            "sha256": "711b8256d46a03b4895820aecebc9e6f1f515a4059cdea390a6a241703207525",
+            "peak_gib": 5.056217737495899
+          },
+          {
+            "sha256": "e3b65d2d044c1f6c6a14903315c62c58c9f68c7caf26f30f42c39d59b729d180",
+            "peak_gib": 5.066029071807861
+          }
+        ],
+        "max_chain_copies": 4,
+        "measured_settings": {
+          "diffusion_steps": 50,
+          "recycles": 3,
+          "msa_depth": 0,
+          "chunk_size": 32,
+          "cache_limit_mib": 512
+        }
+      },
+      "esm600_standard_bf16__process_footprint": {
+        "anchor_aa": [
+          96,
+          164,
+          370,
+          916
+        ],
+        "anchor_median_gib": [
+          6.642491713166237,
+          7.094518236815929,
+          9.600895762443542,
+          19.151921577751637
+        ],
+        "batch_size": 1,
+        "coefficients": [
+          4.586022023570051,
+          15.61820129100721
+        ],
+        "cv_mae_gib": 1.4119013004958707,
+        "cv_mape_percent": 11.388343715397522,
+        "evidence": "Exploratory same-host estimates; not a device safety limit",
+        "formula": "GiB = a + b * (total_aa / 1000)^power",
+        "group": "esm600_standard_bf16",
+        "hardware": "Apple M4 Max, 40 GPU cores, 64 GB unified memory",
+        "id": "esm600_standard_bf16__process_footprint",
+        "kind": "prediction",
+        "label": "ESMFold2 Fast 600M standard BF16",
+        "max_aa": 916,
+        "method": "nonnegative_power",
+        "metric": "process_footprint",
+        "min_aa": 96,
+        "n_requests": 20,
+        "n_sizes": 4,
+        "observed_peak_residual_gib": 0.5576619066429558,
+        "power": 1,
+        "residual_note": "Adding this covers observed request peaks only; not a prediction interval or safety margin",
+        "selection": "Minimum retrospective leave-one-size-out MAPE among powers 1,2,3",
+        "loading_peaks": [
+          {
+            "sha256": "a1cab65ab7443410adc1374f98fcaca802ff4ffbe94a8e00864cb6a8fa68fd17",
+            "peak_gib": 5.0695692002773285
+          },
+          {
+            "sha256": "a16b8a3b4dc108f24e7f9fbda606d00a134b1aefe670e95d05404a8965eeb31e",
+            "peak_gib": 5.117909088730812
+          },
+          {
+            "sha256": "6cebb112cffa9b13ddebdc5a560d3ad0cfed8575244020f0542f00152d4c0690",
+            "peak_gib": 4.776752859354019
+          },
+          {
+            "sha256": "608f8c8705983b5a47f99e26b0b76a20f8068ed86ba31d8e1d18aca90bf22538",
+            "peak_gib": 5.120854057371616
+          }
+        ],
+        "max_chain_copies": 2,
+        "measured_settings": {
+          "diffusion_steps": 50,
+          "recycles": 3,
+          "msa_depth": 0,
+          "chunk_size": 0,
+          "cache_limit_mib": 4096
+        }
+      },
+      "esmfold2_fast_bf16__process_footprint": {
+        "anchor_aa": [
+          96,
+          164,
+          370,
+          916
+        ],
+        "anchor_median_gib": [
+          18.95972479879856,
+          19.087928853929043,
+          20.188116900622845,
+          29.912406131625175
+        ],
+        "batch_size": 1,
+        "coefficients": [
+          18.65600908902884,
+          13.362877127683404
+        ],
+        "cv_mae_gib": 0.9232958171972765,
+        "cv_mape_percent": 3.44622389766826,
+        "evidence": "Exploratory same-host estimates; not a device safety limit",
+        "formula": "GiB = a + b * (total_aa / 1000)^power",
+        "group": "esmfold2_fast_bf16",
+        "hardware": "Apple M4 Max, 40 GPU cores, 64 GB unified memory",
+        "id": "esmfold2_fast_bf16__process_footprint",
+        "kind": "prediction",
+        "label": "ESMFold2 Fast BF16",
+        "max_aa": 916,
+        "method": "nonnegative_power",
+        "metric": "process_footprint",
+        "min_aa": 96,
+        "n_requests": 20,
+        "n_sizes": 4,
+        "observed_peak_residual_gib": 0.9540306044287554,
+        "power": 2,
+        "residual_note": "Adding this covers observed request peaks only; not a prediction interval or safety margin",
+        "selection": "Minimum retrospective leave-one-size-out MAPE among powers 1,2,3",
+        "loading_peaks": [
+          {
+            "sha256": "a37112f42b182a6bfc3cc9125eea838a3cc506c3d6bee20282cc77569f2dfbe9",
+            "peak_gib": 16.991859048604965
+          },
+          {
+            "sha256": "07fef465c003afeadc8349b95a1d3d2109aae6a80acb86cf9b2a4625dbabdfb0",
+            "peak_gib": 17.204063184559345
+          },
+          {
+            "sha256": "e1ccbbb9775b3b438c1a1753c2e53a6d21b5b1ae3a62642700b4ee97cea5aee3",
+            "peak_gib": 17.081657111644745
+          },
+          {
+            "sha256": "6d68f6d7eefdd63032fbc26d015479d36e43e8648a13447f5baeffc7bd5c80bd",
+            "peak_gib": 17.053916543722153
+          }
+        ],
+        "max_chain_copies": 2,
+        "measured_settings": {
+          "diffusion_steps": 50,
+          "recycles": 3,
+          "msa_depth": 0,
+          "chunk_size": 0,
+          "cache_limit_mib": 4096
+        }
+      },
+      "esmfold2_full_bf16__process_footprint": {
+        "anchor_aa": [
+          96,
+          164,
+          370,
+          916
+        ],
+        "anchor_median_gib": [
+          19.41428430378437,
+          19.317741118371487,
+          21.54590532183647,
+          40.562918961048126
+        ],
+        "batch_size": 1,
+        "coefficients": [
+          18.62452854964991,
+          26.028622094998383
+        ],
+        "cv_mae_gib": 2.0562750819616946,
+        "cv_mape_percent": 6.1535481737833315,
+        "evidence": "Exploratory same-host estimates; not a device safety limit",
+        "formula": "GiB = a + b * (total_aa / 1000)^power",
+        "group": "esmfold2_full_bf16",
+        "hardware": "Apple M4 Max, 40 GPU cores, 64 GB unified memory",
+        "id": "esmfold2_full_bf16__process_footprint",
+        "kind": "prediction",
+        "label": "ESMFold2 Full BF16",
+        "max_aa": 916,
+        "method": "nonnegative_power",
+        "metric": "process_footprint",
+        "min_aa": 96,
+        "n_requests": 20,
+        "n_sizes": 4,
+        "observed_peak_residual_gib": 2.3105582304506456,
+        "power": 2,
+        "residual_note": "Adding this covers observed request peaks only; not a prediction interval or safety margin",
+        "selection": "Minimum retrospective leave-one-size-out MAPE among powers 1,2,3",
+        "loading_peaks": [
+          {
+            "sha256": "84917f36ac7fc15d88d7e237e496e1fd4e9f1500821a5404db6861cc62320587",
+            "peak_gib": 17.483985871076584
+          },
+          {
+            "sha256": "d6be6c543159700ff7514bbaac5e28896bbbbafeb06e3f9059a34a541211558a",
+            "peak_gib": 17.196846067905426
+          },
+          {
+            "sha256": "16552b1ff93682ef9333045b871e82754194f53b40d038c2ef77ee7d2b361e07",
+            "peak_gib": 17.26424427330494
+          },
+          {
+            "sha256": "4a6a7c5ca054ac1e52dc6dfa3419248f623a3c4fec8cff7e111999bc220b1c91",
+            "peak_gib": 17.182243429124355
+          }
+        ],
+        "max_chain_copies": 2,
+        "measured_settings": {
+          "diffusion_steps": 50,
+          "recycles": 3,
+          "msa_depth": 128,
+          "chunk_size": 0,
+          "cache_limit_mib": 4096
+        }
+      },
+      "intellifold_flash_app__process_footprint": {
+        "anchor_aa": [
+          96,
+          164,
+          370,
+          916
+        ],
+        "anchor_median_gib": [
+          4.299091637134552,
+          4.413441114127636,
+          7.475941449403763,
+          23.319341883063316
+        ],
+        "batch_size": 1,
+        "coefficients": [
+          4.057838061634849,
+          22.9989129556412
+        ],
+        "cv_mae_gib": 0.7918084187055365,
+        "cv_mape_percent": 6.352987834350218,
+        "evidence": "Exploratory same-host estimates; not a device safety limit",
+        "formula": "GiB = a + b * (total_aa / 1000)^power",
+        "group": "intellifold_flash_app",
+        "hardware": "Apple M4 Max, 40 GPU cores, 64 GB unified memory",
+        "id": "intellifold_flash_app__process_footprint",
+        "kind": "prediction",
+        "label": "IntelliFold Flash",
+        "max_aa": 916,
+        "method": "nonnegative_power",
+        "metric": "process_footprint",
+        "min_aa": 96,
+        "n_requests": 20,
+        "n_sizes": 4,
+        "observed_peak_residual_gib": 0.9349988841996719,
+        "power": 2,
+        "residual_note": "Adding this covers observed request peaks only; not a prediction interval or safety margin",
+        "selection": "Minimum retrospective leave-one-size-out MAPE among powers 1,2,3",
+        "measured_settings": {
+          "diffusion_steps": 25,
+          "recycles": 10,
+          "msa_depth": 128
+        }
+      },
+      "intellifold_full_app__process_footprint": {
+        "anchor_aa": [
+          96,
+          164,
+          370,
+          916
+        ],
+        "anchor_median_gib": [
+          7.205602042376995,
+          8.301534317433834,
+          15.959402173757551,
+          60.99887815862894
+        ],
+        "batch_size": 1,
+        "coefficients": [
+          6.738693465645749,
+          64.72948737596121
+        ],
+        "cv_mae_gib": 1.0841538980544219,
+        "cv_mape_percent": 3.7137067911200017,
+        "evidence": "Exploratory same-host estimates; not a device safety limit",
+        "formula": "GiB = a + b * (total_aa / 1000)^power",
+        "group": "intellifold_full_app",
+        "hardware": "Apple M4 Max, 40 GPU cores, 64 GB unified memory",
+        "id": "intellifold_full_app__process_footprint",
+        "kind": "prediction",
+        "label": "IntelliFold Full",
+        "max_aa": 916,
+        "method": "nonnegative_power",
+        "metric": "process_footprint",
+        "min_aa": 96,
+        "n_requests": 20,
+        "n_sizes": 4,
+        "observed_peak_residual_gib": 0.409565462077806,
+        "power": 2,
+        "residual_note": "Adding this covers observed request peaks only; not a prediction interval or safety margin",
+        "selection": "Minimum retrospective leave-one-size-out MAPE among powers 1,2,3",
+        "measured_settings": {
+          "diffusion_steps": 25,
+          "recycles": 10,
+          "msa_depth": 128
+        }
+      },
+      "openfold3_app__process_footprint": {
+        "anchor_aa": [
+          96,
+          164,
+          370,
+          916
+        ],
+        "anchor_median_gib": [
+          7.846731834113598,
+          8.026037819683552,
+          16.222235709428787,
+          78.4749519303441
+        ],
+        "batch_size": 1,
+        "coefficients": [
+          5.7892442543620515,
+          86.3706591613625
+        ],
+        "cv_mae_gib": 4.536807077853079,
+        "cv_mape_percent": 14.323510603328199,
+        "evidence": "Exploratory same-host estimates; not a device safety limit",
+        "formula": "GiB = a + b * (total_aa / 1000)^power",
+        "group": "openfold3_app",
+        "hardware": "Apple M4 Max, 40 GPU cores, 64 GB unified memory",
+        "id": "openfold3_app__process_footprint",
+        "kind": "prediction",
+        "label": "OpenFold3",
+        "max_aa": 916,
+        "method": "nonnegative_power",
+        "metric": "process_footprint",
+        "min_aa": 96,
+        "n_requests": 20,
+        "n_sizes": 4,
+        "observed_peak_residual_gib": 1.268957132771992,
+        "power": 2,
+        "residual_note": "Adding this covers observed request peaks only; not a prediction interval or safety margin",
+        "selection": "Minimum retrospective leave-one-size-out MAPE among powers 1,2,3",
+        "measured_settings": {
+          "diffusion_steps": 25,
+          "recycles": 3,
+          "msa_depth": 128
+        }
+      },
+      "protenix_constraint_app__process_footprint": {
+        "anchor_aa": [
+          96,
+          164,
+          370,
+          916
+        ],
+        "anchor_median_gib": [
+          5.881305813789368,
+          5.8379098400473595,
+          9.93166010826826,
+          44.236608661711216
+        ],
+        "batch_size": 1,
+        "coefficients": [
+          4.5557391565681,
+          47.096171203460436
+        ],
+        "cv_mae_gib": 3.414053524150603,
+        "cv_mape_percent": 15.983405223932941,
+        "evidence": "Exploratory same-host estimates; not a device safety limit",
+        "formula": "GiB = a + b * (total_aa / 1000)^power",
+        "group": "protenix_constraint_app",
+        "hardware": "Apple M4 Max, 40 GPU cores, 64 GB unified memory",
+        "id": "protenix_constraint_app__process_footprint",
+        "kind": "prediction",
+        "label": "Protenix Constraint",
+        "max_aa": 916,
+        "method": "nonnegative_power",
+        "metric": "process_footprint",
+        "min_aa": 96,
+        "n_requests": 20,
+        "n_sizes": 4,
+        "observed_peak_residual_gib": 3.8718199822361257,
+        "power": 2,
+        "residual_note": "Adding this covers observed request peaks only; not a prediction interval or safety margin",
+        "selection": "Minimum retrospective leave-one-size-out MAPE among powers 1,2,3",
+        "measured_settings": {
+          "diffusion_steps": 25,
+          "recycles": 10,
+          "msa_depth": 128
+        }
+      },
+      "protenix_mini_app__process_footprint": {
+        "anchor_aa": [
+          96,
+          164,
+          370,
+          916
+        ],
+        "anchor_median_gib": [
+          4.708301059901714,
+          4.6992984637618065,
+          8.964511811733246,
+          43.28349831700325
+        ],
+        "batch_size": 1,
+        "coefficients": [
+          3.445171426063446,
+          47.30405856933153
+        ],
+        "cv_mae_gib": 3.073128837295921,
+        "cv_mape_percent": 16.452004994725918,
+        "evidence": "Exploratory same-host estimates; not a device safety limit",
+        "formula": "GiB = a + b * (total_aa / 1000)^power",
+        "group": "protenix_mini_app",
+        "hardware": "Apple M4 Max, 40 GPU cores, 64 GB unified memory",
+        "id": "protenix_mini_app__process_footprint",
+        "kind": "prediction",
+        "label": "Protenix Mini",
+        "max_aa": 916,
+        "method": "nonnegative_power",
+        "metric": "process_footprint",
+        "min_aa": 96,
+        "n_requests": 20,
+        "n_sizes": 4,
+        "observed_peak_residual_gib": 0.9014705410638468,
+        "power": 2,
+        "residual_note": "Adding this covers observed request peaks only; not a prediction interval or safety margin",
+        "selection": "Minimum retrospective leave-one-size-out MAPE among powers 1,2,3",
+        "measured_settings": {
+          "diffusion_steps": 5,
+          "recycles": 4,
+          "msa_depth": 128
+        }
+      },
+      "protenix_v2_app__process_footprint": {
+        "anchor_aa": [
+          96,
+          164,
+          370
+        ],
+        "anchor_median_gib": [
+          6.325657278299332,
+          6.487217538058758,
+          13.44388273358345
+        ],
+        "batch_size": 1,
+        "coefficients": [
+          6.025845379311957,
+          146.19149928122823
+        ],
+        "cv_mae_gib": 1.8499001460116353,
+        "cv_mape_percent": 15.700913818853286,
+        "evidence": "Exploratory same-host estimates; not a device safety limit",
+        "formula": "GiB = a + b * (total_aa / 1000)^power",
+        "group": "protenix_v2_app",
+        "hardware": "Apple M4 Max, 40 GPU cores, 64 GB unified memory",
+        "id": "protenix_v2_app__process_footprint",
+        "kind": "prediction",
+        "label": "Protenix v2",
+        "max_aa": 370,
+        "method": "nonnegative_power",
+        "metric": "process_footprint",
+        "min_aa": 96,
+        "n_requests": 15,
+        "n_sizes": 3,
+        "observed_peak_residual_gib": 0.5715038285617027,
+        "power": 3,
+        "residual_note": "Adding this covers observed request peaks only; not a prediction interval or safety margin",
+        "selection": "Minimum retrospective leave-one-size-out MAPE among powers 1,2,3",
+        "measured_settings": {
+          "diffusion_steps": 25,
+          "recycles": 10,
+          "msa_depth": 128
+        }
+      },
+      "protenix_v2_chunked__process_footprint": {
+        "anchor_aa": [
+          916
+        ],
+        "anchor_median_gib": 46.859563894569874,
+        "batch_size": 1,
+        "evidence": "Exploratory same-host estimates; not a device safety limit",
+        "group": "protenix_v2_chunked",
+        "hardware": "Apple M4 Max, 40 GPU cores, 64 GB unified memory",
+        "id": "protenix_v2_chunked__process_footprint",
+        "kind": "prediction",
+        "label": "Protenix v2 (attention chunking)",
+        "max_aa": 916,
+        "method": "single_size_anchor",
+        "metric": "process_footprint",
+        "min_aa": 916,
+        "n_requests": 5,
+        "n_sizes": 1,
+        "measured_settings": {
+          "diffusion_steps": 25,
+          "recycles": 10,
+          "msa_depth": 128
+        }
+      }
+    },
+    "models_sha256": "c92582b33e3e4e214dfafef8155d22275fe24ae250ea6754183e61e5688084a8",
+    "observations_sha256": "496aaf3d7a3f90af7436a951569a21f481d66c02a5411c5ce9d8c50b1df8df75",
+    "schema": 1,
+    "source": "Lab0851 / Validation memory_scaling_models_v1",
+    "loading_source": "Validation esmfold2_bf16_figure3a_v1 cold-load receipts"
+  },
+  "three_size_reference": {
+    "date": "2026-11-27",
+    "hardware": "Apple M4 Max, 40 GPU cores, 64 GiB unified memory",
+    "source": "Validation 0420 / three-size memory audit",
+    "requests_per_point": 1,
+    "metric": "sampled process-tree physical footprint (GiB), rounded up to 0.01 GiB",
+    "scope": "protein monomers, one serial worker, one sample. Prediction includes loading. Backbone generation is unconditioned. MPNN variants ran on CPU without ligand context.",
+    "profiles": {
+      "rfd3": [
+        {
+          "aa": 96,
+          "peak_gib": 4.42
+        },
+        {
+          "aa": 164,
+          "peak_gib": 10.65
+        },
+        {
+          "aa": 370,
+          "peak_gib": 42.58
+        }
+      ],
+      "rfd4": [
+        {
+          "aa": 96,
+          "peak_gib": 4.66
+        },
+        {
+          "aa": 164,
+          "peak_gib": 4.65
+        },
+        {
+          "aa": 370,
+          "peak_gib": 6.73
+        }
+      ],
+      "boltz": [
+        {
+          "aa": 96,
+          "peak_gib": 4.79
+        },
+        {
+          "aa": 164,
+          "peak_gib": 4.76
+        },
+        {
+          "aa": 370,
+          "peak_gib": 9.7
+        }
+      ],
+      "esm600-0-512": [
+        {
+          "aa": 96,
+          "peak_gib": 5.9
+        },
+        {
+          "aa": 164,
+          "peak_gib": 5.96
+        },
+        {
+          "aa": 370,
+          "peak_gib": 6.74
+        }
+      ],
+      "esm600-32-512": [
+        {
+          "aa": 96,
+          "peak_gib": 5.95
+        },
+        {
+          "aa": 164,
+          "peak_gib": 5.9
+        },
+        {
+          "aa": 370,
+          "peak_gib": 6.49
+        }
+      ],
+      "esm600-0-4096": [
+        {
+          "aa": 96,
+          "peak_gib": 6.7
+        },
+        {
+          "aa": 164,
+          "peak_gib": 7.36
+        },
+        {
+          "aa": 370,
+          "peak_gib": 9.6
+        }
+      ],
+      "esmfold2-fast-mlx": [
+        {
+          "aa": 96,
+          "peak_gib": 18.93
+        },
+        {
+          "aa": 164,
+          "peak_gib": 19.36
+        },
+        {
+          "aa": 370,
+          "peak_gib": 20.08
+        }
+      ],
+      "esmfold2-full-mlx": [
+        {
+          "aa": 96,
+          "peak_gib": 19.91
+        },
+        {
+          "aa": 164,
+          "peak_gib": 19.68
+        },
+        {
+          "aa": 370,
+          "peak_gib": 22.31
+        }
+      ],
+      "intellifold": [
+        {
+          "aa": 96,
+          "peak_gib": 4.31
+        },
+        {
+          "aa": 164,
+          "peak_gib": 4.35
+        },
+        {
+          "aa": 370,
+          "peak_gib": 7.45
+        }
+      ],
+      "intellifold-full": [
+        {
+          "aa": 96,
+          "peak_gib": 7.76
+        },
+        {
+          "aa": 164,
+          "peak_gib": 8.32
+        },
+        {
+          "aa": 370,
+          "peak_gib": 15.32
+        }
+      ],
+      "openfold-3-mlx": [
+        {
+          "aa": 96,
+          "peak_gib": 7.71
+        },
+        {
+          "aa": 164,
+          "peak_gib": 7.72
+        },
+        {
+          "aa": 370,
+          "peak_gib": 16.02
+        }
+      ],
+      "protenix-constraint-v0.5": [
+        {
+          "aa": 96,
+          "peak_gib": 6.85
+        },
+        {
+          "aa": 164,
+          "peak_gib": 6.83
+        },
+        {
+          "aa": 370,
+          "peak_gib": 9.8
+        }
+      ],
+      "protenix-mini": [
+        {
+          "aa": 96,
+          "peak_gib": 4.85
+        },
+        {
+          "aa": 164,
+          "peak_gib": 4.91
+        },
+        {
+          "aa": 370,
+          "peak_gib": 7.9
+        }
+      ],
+      "protenix-v2": [
+        {
+          "aa": 96,
+          "peak_gib": 7.62
+        },
+        {
+          "aa": 164,
+          "peak_gib": 7.63
+        },
+        {
+          "aa": 370,
+          "peak_gib": 16.73
+        }
+      ],
+      "ligand_mpnn": [
+        {
+          "aa": 96,
+          "peak_gib": 0.23
+        },
+        {
+          "aa": 164,
+          "peak_gib": 0.23
+        },
+        {
+          "aa": 370,
+          "peak_gib": 0.95
+        }
+      ],
+      "protein_mpnn": [
+        {
+          "aa": 96,
+          "peak_gib": 0.22
+        },
+        {
+          "aa": 164,
+          "peak_gib": 0.29
+        },
+        {
+          "aa": 370,
+          "peak_gib": 0.37
+        }
+      ],
+      "soluble_mpnn": [
+        {
+          "aa": 96,
+          "peak_gib": 0.27
+        },
+        {
+          "aa": 164,
+          "peak_gib": 0.31
+        },
+        {
+          "aa": 370,
+          "peak_gib": 0.24
         }
       ]
     }

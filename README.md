@@ -1,86 +1,114 @@
 # iProteinStudio
 
-iProteinStudio runs protein structure prediction and design on Apple-silicon
-Macs. Use the native app, the standalone command line, or an optional MCP
-assistant. All three use the same engines, job queue, and saved results.
+**Protein design on your own computer.**
 
-**[Download iProteinStudio](https://github.com/t-j-fryer/iProteinStudio/releases)** ·
-**[First workflows](docs/QUICKSTART.md)** · **[CLI](docs/CLI.md)** ·
-**[MCP setup](docs/AI_ASSISTANTS.md)** · **[Full documentation](docs/README.md)**
+We developed iProteinStudio because we want designing a protein to become a routine part of solving problems in biology, medicine and biotechnology. The models available to us are already remarkably powerful, but installing and running them, combining them into workflows and making sense of the resulting designs can still require considerable computational expertise.
 
-Current release **0.2.46 (build 117)** · **CLI/MCP bridge 65**.
-[Release notes](CHANGELOG.md#0246-build117)
+With iProteinStudio, you can predict protein structures, design new proteins and optimise existing designs on an Apple-silicon Mac. The app brings the models together in a single graphical interface, manages their installation and lets you specify the properties you want to design for. You do not need to write code. If you prefer to work in a terminal or use an AI assistant, the same workflows and results are accessible through the standalone command line and the Model Context Protocol (MCP).
 
-## Get started
+**[Trusted beta releases](https://github.com/t-j-fryer/iProteinStudio/releases)** · **[Installation](docs/INSTALL_UNSIGNED_BETA.md)** · **[First workflows](docs/QUICKSTART.md)** · **[Documentation](docs/README.md)**
 
-| How you want to work | Start here |
+Current beta **0.2.47 (build 120)** · CLI/MCP bridge 66 · [Release notes](CHANGELOG.md#0247-build120)
+
+> **Release status** · The trusted beta uses ad hoc code signing and signed Sparkle updates. The proposed MIT licence for Studio’s original code is under institutional review. [Installation](docs/INSTALL_UNSIGNED_BETA.md) · [Licensing](LICENSING.md)
+
+## What can I do with iProteinStudio?
+
+| What you want to do | How iProteinStudio can help |
 | --- | --- |
-| **Native app** | Download the Apple-silicon DMG from the app release, move iProteinStudio to Applications, and select the engines you need. The built-in T4 lysozyme example opens before engine installation. |
-| **Command line or SSH** | Download and extract the release source archive. Run `bash install.sh --with-boltz` for a prediction setup, `bash install.sh --base` for the standard design setup, or `bash install.sh --stage-only` for CLI/MCP setup without model weights. |
-| **Assistant via MCP** | Use the **AI** toolbar button or the headless setup instructions. Choose **read** for review or **run** for planning and execution. |
+| Predict a structure | Predict the structure of a protein or complex, or run a batch of predictions from FASTA or CSV files. |
+| Design a new binding protein | Generate minibinders or nanobodies against a protein target, with the option of specifying an epitope where the generator supports it. |
+| Improve a design | Redesign sequences on a fixed backbone or alternate sequence design and structure prediction, using iterative, greedy or beam search in compatible workflows. |
+| Design a small-molecule binder | Specify the atoms that should contact the protein, those that should remain exposed and the attachment site for a linker. |
+| Scaffold a functional motif | Select the residues and atoms to preserve and use the supported RFD4 or other motif workflows to build a scaffold around them. |
+| Build your own workflow | Choose compatible models and selection criteria, configure the stages using a form or a visual canvas, and save a reusable recipe. |
+| Choose designs to test | Inspect structures and confidence scores, follow the progress of individual starting families, compare or cluster designs and export a shortlist. |
 
-[App installation](docs/INSTALL_UNSIGNED_BETA.md) ·
-[Headless installation](docs/HEADLESS_INSTALL.md) ·
-[Assistant setup](docs/AI_ASSISTANTS.md)
+The individual capabilities depend on the models and settings you choose. For example, RFD4 supports fixed-framework nanobody generation, whereas this is not exposed for RFD3. See the [workflow documentation](docs/README.md) for the supported combinations.
 
-The app requires macOS 14 or later. Engines have separate requirements.
-Protenix v2/Mini packages require macOS 26.0 or later. Studio's supported
-RFD3, RFD4, OpenFold3 and ESMFold2 packages require macOS 26.2 or later.
-The complete base setup uses macOS 26.2 or later. Portable installation
-works without developer tools, Homebrew or a separate Python installation.
-Engine software and model weights download separately and are checked before
-activation. The released app is ad hoc signed. Sparkle verifies the update
-archive signature. [macOS support](docs/MACOS_SUPPORT.md) ·
-[Update and signing details](docs/UPDATES_AND_RELEASES.md)
+![iProteinStudio design chooser with minibinder, nanobody and small-molecule workflow cards](docs/images/design-chooser.png)
 
-## What you can do
+*The native Design chooser, captured in an earlier beta.*
 
-| Workflow | What Studio supports |
+## Getting started
+
+### Using the Mac app
+
+For trusted-beta evaluators, the [app installation guide](docs/INSTALL_UNSIGNED_BETA.md) describes how to install the DMG from the official release and approve its first launch on macOS. Once the app is open, you can explore a saved T4 lysozyme structure without downloading any models, or choose to install the engines needed for your first prediction or design.
+
+The app manages the installation of the supported engines and their dependencies. The portable engine packages do not require Xcode, Homebrew or a separate Python installation. Model weights and engine runtimes are downloaded separately, so you can install the models that you need rather than download everything at once.
+
+The [example workflows](docs/EXAMPLES.md) include an offline prediction and a saved structure you can inspect immediately. The [first workflows guide](docs/QUICKSTART.md) explains how to make a prediction, design a protein binder, configure a small-molecule design and inspect the results. We recommend starting with a small test run before committing to a large design campaign.
+
+### Which Mac do I need?
+
+The application requires an M-series Mac running macOS 14 or later. The individual engine packages have their own requirements:
+
+| Engine or component | Minimum supported macOS version |
 | --- | --- |
-| **Predict structures** | Fold complete sequences and assemblies, use FASTA or CSV batches, and configure alignments and templates for compatible engines. |
-| **Design from a backbone** | Choose RFD3 or RFD4 in the same setup. Generator-specific settings include protein and small-molecule binders, partial diffusion and structural motif scaffolding. RFD4 adds fixed-framework nanobodies, inverse folding and native annotated inputs. |
-| **Explore sequences** | Run fixed, iterative, greedy or beam search on compatible RFD4 designs. Use completed complexes from RFD3 or Protein Hunter as starts for a separate greedy or beam run. Choose the sequence designer, structure predictor, ranking metric and budget. |
-| **Use Protein Hunter** | Select a compatible X-token initializer and complete-sequence refinement engine, or use RFD3 initialization for supported protein designs. |
-| **Scaffold a motif** | Select exact residues and atoms in a structure, including one prepared from sequence. For guided RFD4 inputs, retain partners and choose apo, holo or both, with optional mapped RMSD hit gates. The template-guided Boltz benchmark uses catalog motifs. |
-| **Design for a small molecule** | Inspect and select ligand atoms, specify conditioning and optional geometry checks, and use compatible predictors. NISE supports iterative selection with Boltz structure and affinity scores or experimental NESSO/PSICHIC scoring. |
-| **Reuse a workflow** | Configure stages in a form or visual canvas. Save a workflow button or export a settings-only recipe to share. Attach project inputs before running an imported recipe. |
+| iProteinStudio application | 14.0 |
+| Boltz-2, IntelliFold and several sequence designers | 14.0 |
+| Protenix v2 and Mini | 26.0 |
+| RFD3, RFD4, OpenFold3 and ESMFold2 | 26.2 |
 
-For RFD4 sequence search, nanobody design offers **AbMPNN and AntiFold**.
-Small-molecule design offers **LASErMPNN and LigandMPNN**. Relevant engines,
-weights and inputs must be available before a job starts. RFD3 fixed-framework
-nanobody generation and general coordinate-template-guided X-token motif
-generation are outside the supported routes.
-[RFD4](docs/RFD4.md) · [Protein Hunter](docs/PROTEIN_HUNTER_STAGES.md) ·
-[NISE](docs/NISE.md) · [Motif benchmark](docs/MOTIF_BETA.md)
+The complete recommended design setup currently requires macOS 26.2 or later. These are requirements of the supported packages, not necessarily intrinsic requirements of the models. Memory requirements depend on the model, settings and size of the molecular system. We do not claim that every workflow can run on every M-series Mac. Fresh-Mac acceptance testing remains outstanding.
 
-Structure predictors include Boltz-2, IntelliFold v2 Flash/full, Protenix v2/Mini,
-OpenFold3/MLX, and ESMFold2 Full, Fast and Fast-600M MLX. Fast and Fast-600M
-are sequence-only. Full can use supported alignment inputs. Affinity and
-template guidance depend on the selected engine and task.
-[Engine compatibility and versions](docs/ENGINE_IMPLEMENTATIONS.md) ·
-[Prediction profiles](docs/PREDICTION_PROFILES.md) · [ESMFold2](docs/ESMFOLD2.md)
+The RAM review shows the predicted workload size and the memory evidence available for that configuration. On our 64 GiB M4 Max, the 370-residue prediction used 6.74 GiB with the default Fast-600M profile and 22.30 GiB with ESMFold2 Full BF16. Each is one sampled run. [macOS support](docs/MACOS_SUPPORT.md) · [Memory benchmarks](docs/MEMORY_BENCHMARK.md) · [RAM review](docs/MEMORY_ESTIMATES.md)
 
-## Review and export results
+## Combining models for protein design
 
-Review score distributions and cycle medians, filter hits retrospectively,
-rank by a chosen metric, and cap matches per starting family. Expand backbone
-families to see all, passing and retained candidates per cycle, then open a
-candidate directly from the plot. Add filtered candidates to a shortlist in
-bulk, compare poses or cluster structures using explicit fit and measurement
-chains. Export scored sequences as CSV or choose which inputs, structures,
-settings and review records to include in a ZIP.
+An idea underlying much of our work is that the different models used in protein design need not be competing solutions to the same problem. We can combine their individual strengths. For example, a generative model can produce a starting backbone and sequence, a sequence designer can propose new sequences, and a structure predictor can help us choose which of those sequences to optimise further.
 
-The app shows scores next to a resizable viewer. Use Illustration, Paper
-pocket or Molart for different display needs, and open saved structures in an
-optional external viewer. ChimeraX scripts apply the manuscript display style.
-Spatial review can filter saved poses by epitope residue or ligand atom
-distance, ligand burial and verified geometry receipts.
-[Results review](docs/RESULTS_REVIEW.md) ·
-[Spatial review](docs/RESULTS_SPATIAL_REVIEW.md) · [Molart](docs/MOLART_VIEWER.md)
+```mermaid
+flowchart LR
+    A[Starting backbone] --> B[Sequence design]
+    B --> C[Structure prediction]
+    C --> D[Score and review]
+    D --> E[Shortlist]
+    D -->|Next round| B
+    A -->|Native assessment| C
+```
 
-## Use the command line on its own
+In compatible workflows, iProteinStudio supports these approaches.
 
-After headless installation, run these commands in Terminal or over SSH.
+- **Native designs:** assess the sequences generated by the generative model.
+- **Fixed-backbone redesign:** design several sequences against the same starting backbone.
+- **Iterative refinement:** alternate sequence design and structure prediction, advancing a single candidate at each round.
+- **Greedy search:** evaluate several candidates and advance the highest-scoring candidate.
+- **Beam search:** advance several of the highest-scoring candidates at each round, allowing different sequence–structure trajectories to be explored within each starting family.
+
+The search uses forward passes through the models. We can therefore change compatible models and the criteria used to score and select candidates without retraining them or differentiating through the structure predictor. For small molecules, for example, the structure predictor and the model used to score predicted binding need not be the same.
+
+You can configure these stages using the graphical interface, save the workflow for future use or share a settings-only recipe with a colleague. See the [RFD4 guide](docs/RFD4.md), [Protein Hunter guide](docs/PROTEIN_HUNTER_STAGES.md) and [NISE guide](docs/NISE.md).
+
+### Supported models and methods
+
+| Task | Models and methods |
+| --- | --- |
+| Backbone generation | RFD3, RFD4-Proteina and compatible Protein Hunter X-token initialisers |
+| Structure prediction | Boltz-2, IntelliFold v2 Flash and Full, Protenix v2, Mini and Constraint, OpenFold3/MLX, ESMFold2 Full, Fast and Fast-600M MLX |
+| Sequence design | ProteinMPNN, SolubleMPNN, LigandMPNN, AbMPNN, AntiFold and LASErMPNN |
+| Small-molecule design and scoring | NISE, Boltz structure and affinity scores, and experimental NESSO and PSICHIC options |
+
+Not every model supports every molecular input, type of conditioning or combination of workflow stages. ESMFold2 Fast and Fast-600M are sequence-only; Full supports compatible alignment inputs. Model-specific options and versions are described in [engine implementations](docs/ENGINE_IMPLEMENTATIONS.md), [prediction profiles](docs/PREDICTION_PROFILES.md) and [ESMFold2](docs/ESMFOLD2.md).
+
+## From a design campaign to a shortlist
+
+We want the process of choosing proteins for experimental testing to be as useful as the process of generating them. During a campaign you can inspect the predicted structures, sequences and confidence scores, and follow how the scores change with each round of redesign.
+
+Beam search can generate many related sequences from the same starting backbone. To help you choose a diverse set of candidates, the app groups designs by their starting family and lets you limit the number selected from each family. You can also compare predicted structures and cluster them using the chains and structural measurements you specify. Family membership describes ancestry, not structural similarity.
+
+You can filter candidates by score, contact with an intended epitope or the geometry of a ligand-binding pocket, and export a shortlist as a CSV or select the structures, inputs and settings to include in a ZIP archive. The original results are preserved when you change your filtering criteria.
+
+For visualisation, the app includes interactive molecular viewers, the Molart renderer and support for exporting structures for external visualisation. See [results review](docs/RESULTS_REVIEW.md), [spatial review](docs/RESULTS_SPATIAL_REVIEW.md) and [Molart](docs/MOLART_VIEWER.md).
+
+A high-confidence prediction is a candidate for experimental testing, not proof of binding or function.
+
+## Working from the command line or with an AI assistant
+
+The graphical interface is not the only way to use iProteinStudio. The standalone CLI can run on its own, including over SSH, and the MCP servers allow compatible AI assistants to prepare design jobs, inspect results and, when given execution permission, submit jobs. Both use the same job execution system and saved results as the app.
+
+For the CLI, follow the [headless installation guide](docs/HEADLESS_INSTALL.md). After installation, you can check your setup with:
 
 ```bash
 studio="$HOME/.iproteinstudio/bin/studioctl"
@@ -90,107 +118,57 @@ studio="$HOME/.iproteinstudio/bin/studioctl"
 "$studio" guide prediction
 ```
 
-Use a named `plan-*` command with a JSON request, review the frozen inputs and
-settings, and pass the returned `id` and `sha256` to `studioctl start`. Use
-`job-status` or `wait` to follow it and `resume` where supported. Use
-`list-candidates`, `review-results`, `backbone-progression`,
-`compare-structures`, and the export commands to work with saved results
-without opening the app or starting an MCP server.
+The [CLI reference](docs/CLI.md) describes how to prepare and review a job, run it and work with the results. For an assistant, choose the AI toolbar button or follow the [MCP setup guide](docs/AI_ASSISTANTS.md). The read profile allows inspection. The run profile also allows planning and execution. You can inspect the results of an assistant-created job in the graphical interface.
 
-`studioctl tools --profile run` prints the installed request schemas.
-`studioctl call TOOL request.json --profile run` exposes every supported run
-tool. Request files can be replaced by `-` to read JSON from standard input.
-The app's interactive controls stay in the app. Workflow inputs, scores,
-structure comparisons and portable exports are accessible from the terminal.
-[CLI examples and command map](docs/CLI.md#start-with-the-installed-cli)
+## Where are my data stored?
 
-## Jobs, storage and privacy
+The application runs inference locally on your Mac. By default, your projects, results and model assets are kept under `~/.iproteinstudio`, outside the application itself. Jobs preserve their inputs and settings, and continue when you close the app. Supported interrupted jobs can be resumed using their saved configurations.
 
-Projects, model assets and job records live outside the app under
-`~/.iproteinstudio` by default. Jobs keep their frozen inputs and runtime
-bindings, and continue when the app closes. Studio discovers CLI-created runs
-in History. The GUI can review fitted memory estimates before submission.
-The CLI reports memory estimates and admission separately. Some stages still
-have uncalibrated admission and require an explicit per-plan decision.
+Some optional services require an internet connection. In particular, requesting a remote sequence alignment sends the relevant sequence to the selected alignment service. External AI assistants have their own data-handling terms. See [privacy](PRIVACY.md), [job management](docs/JOB_QUEUE.md) and [output storage](docs/OUTPUT_STORAGE.md).
 
-Inference runs locally. Optional remote alignment searches send the relevant
-sequence to the configured service. Installing MCP leaves execution permissions
-under the selected profile. Confidence, retrospective hit filters and motif RMSD
-are computational checks. [Job queue](docs/JOB_QUEUE.md) ·
-[Memory estimates](docs/MEMORY_ESTIMATES.md) · [Privacy](PRIVACY.md)
+## Research, development and reproducibility
 
-## Acknowledgements and scientific attribution
+Start with the [public evidence index](docs/EVIDENCE.md) for qualification records and how to identify a run’s versions. The [Lab Book](LAB_BOOK.md) and [Validation records](Validation/README.md) retain the detailed engineering history. The app’s latest release follows its own schedule. Publication versions and data will be cited alongside the paper.
 
-Studio builds on the work of the researchers and maintainers below. Please cite
-the original methods and models used in your runs, as well as Studio when
-appropriate. Model authorship, Apple-silicon implementation and workflow
-integration are distinct contributions.
-
-| Contribution used in Studio | Original projects and contributors |
-| --- | --- |
-| X-token hallucination and alternating sequence/structure design | [Protein Hunter](https://github.com/yehlincho/Protein-Hunter), Yehlin Cho, Griffin Rangel, Gaurav Bhardwaj, Sergey Ovchinnikov and contributors |
-| Neural iterative selection–expansion | [NISE](https://github.com/polizzilab/NISE), the Polizzi laboratory and contributors; Studio's ligand integration and extensions retain versioned provenance |
-| Protein and ligand structure prediction; ligand affinity | [Boltz-2](https://github.com/jwohlwend/boltz), the Boltz authors and contributors |
-| IntelliFold v2 Flash/full | [IntelliFold](https://github.com/IntelliGen-AI/IntelliFold), IntelliGen-AI and contributors |
-| Protenix v2, Mini and Constraint | [Protenix](https://github.com/bytedance/Protenix), the ByteDance Protenix team and contributors |
-| OpenFold3 and its Apple-silicon implementation | [OpenFold3](https://github.com/aqlaboratory/openfold-3), the OpenFold team and contributors; [openfold-3-mlx](https://github.com/latent-spacecraft/openfold-3-mlx), Geoffrey Taghon (latent-spacecraft) and contributors |
-| ESMFold2 Fast/Full and ESMC | [Biohub ESM](https://github.com/Biohub/esm), the Biohub model authors; [MLX port](https://github.com/faustomilletari/mlx-lm) by Fausto Milletari and contributors |
-| ESMFold2Fast-600M and ESM++ encoder | [Synthyra ESMFold2-600](https://huggingface.co/Synthyra/ESMFold2-600), [ESM++](https://huggingface.co/Synthyra/ESMplusplus_large) and [FastPLMs](https://github.com/Synthyra/FastPLMs), Synthyra and contributors, adapted using the ESMFold2 MLX port above |
-| RFdiffusion3 | [RFdiffusion3 / Foundry](https://github.com/RosettaCommons/foundry), the Institute for Protein Design / RosettaCommons and collaborators; [rfd3-mlx](https://github.com/javierbq/rfd3-mlx), javierbq and contributors |
-| RFD4 | [RFD4-Proteina](https://github.com/RosettaCommons/RFD4-Proteina), the Institute for Protein Design / RosettaCommons and collaborators; [RFD4-Proteina-prep](https://github.com/NVIDIA/RFD4-Proteina-prep), NVIDIA and contributors; [Diffusers](https://github.com/huggingface/diffusers), Hugging Face and contributors |
-| ProteinMPNN, SolubleMPNN and LigandMPNN | [ProteinMPNN](https://github.com/dauparas/ProteinMPNN) and [LigandMPNN](https://github.com/dauparas/LigandMPNN), Justas Dauparas and collaborators |
-| Antibody sequence design | [AbMPNN](https://zenodo.org/records/8164693), Frédéric A. Dreyer, Daniel Cutting, Constantin Schneider, Henry Kenlay and Charlotte M. Deane; [AntiFold](https://github.com/oxpig/AntiFold), the Oxford Protein Informatics Group and collaborators. The approved equivalent AbMPNN serialization is credited to [Mosaic](https://github.com/escalante-bio/mosaic) |
-| Ligand-conditioned sequence design and packing | [LASErMPNN](https://github.com/polizzilab/LASErMPNN), the Polizzi laboratory and contributors |
-| Sequence–ligand screening | [NESSO](https://github.com/recursionpharma/nesso), Recursion and contributors; [PSICHIC](https://github.com/huankoh/PSICHIC), Huan Koh and collaborators; their ESM-2 features build on [Meta's ESM](https://github.com/facebookresearch/esm) |
-| Interface scoring | [ipSAE](https://github.com/DunbrackLab/IPSAE), Roland Dunbrack's laboratory |
-| Atomic motif benchmark inputs | [RFdiffusion2 AME benchmark](https://github.com/RosettaCommons/RFdiffusion2), the Institute for Protein Design / RosettaCommons and collaborators |
-
-We also thank the maintainers of [PyTorch](https://github.com/pytorch/pytorch),
-[MLX](https://github.com/ml-explore/mlx), [MLX-LM](https://github.com/ml-explore/mlx-lm),
-[Transformers](https://github.com/huggingface/transformers),
-[NumPy](https://numpy.org/), [SciPy](https://scipy.org/),
-[Biopython](https://biopython.org/), [Biotite](https://www.biotite-python.org/),
-[Gemmi](https://gemmi.readthedocs.io/), [RDKit](https://www.rdkit.org/),
-[ColabFold](https://github.com/sokrypton/ColabFold),
-[MMseqs2](https://github.com/soedinglab/MMseqs2) and
-[Kalign](https://github.com/TimoLassmann/kalign) for the numerical, structural,
-chemical and alignment infrastructure. Structure/reference data and optional
-discovery use [wwPDB](https://www.wwpdb.org/) and [RCSB PDB](https://www.rcsb.org/),
-including the Chemical Component Dictionary. Manuscript secondary-structure
-analyses use [DSSP](https://github.com/PDB-REDO/dssp).
-
-The desktop app uses [Sparkle](https://github.com/sparkle-project/Sparkle) for
-updates, [py2Dmol](https://github.com/sokrypton/py2Dmol) and
-[3Dmol.js](https://github.com/3dmol/3Dmol.js) for molecular views, RDKit MinimalLib
-for ligand depiction, and [uv](https://github.com/astral-sh/uv) for runtime setup.
-Swift, SwiftUI and Metal are provided by Apple. The
-[Model Context Protocol](https://modelcontextprotocol.io/) and its contributors
-provide the assistant interoperability standard.
-
-Studio contributes the native interface, portable installation, workflow
-integration, scheduling, recovery, provenance and documented search extensions.
-Acknowledgement does not imply upstream endorsement. Exact pins, adaptations and
-licence notices are retained in [third-party notices](THIRD_PARTY_NOTICES.md),
-[the pipeline notices](Sources/iProteinStudio/Resources/pipeline/THIRD_PARTY_NOTICES.md)
-and the runtime/model manifests. Model weights remain separate downloads under
-their original terms.
-
-## Development
-
-Building Studio from source requires the macOS Swift toolchain and SDK; this is
-separate from running a downloaded app or installing portable engines.
+The public repository includes the native application source code, workflow adapters, installation scripts and tests. To build the app from source on macOS, you need the appropriate Swift toolchain and SDK:
 
 ```bash
 ./build_app.sh
 open build/iProteinStudio.app
 ```
 
-Start with [Architecture](ARCHITECTURE.md), [Testing](docs/TESTING.md) and
-[CLI/MCP](docs/CLI.md). Scientific implementations originate upstream; Studio
-owns integration, reproducible requests, installation, job management and UI.
+See [architecture](ARCHITECTURE.md), [testing](docs/TESTING.md) and [engine implementations](docs/ENGINE_IMPLEMENTATIONS.md). The automated tests exercise software contracts and do not, on their own, establish performance on a new Mac or the experimental success of a design.
 
-Measured performance and qualification limits are recorded in the
-[Lab Book](LAB_BOOK.md). Memory requirements depend on the model and input size.
+## Acknowledgements and scientific attribution
 
-[Support](SUPPORT.md) · [Security](SECURITY.md) · [Licensing](LICENSING.md) ·
-[Third-party notices](THIRD_PARTY_NOTICES.md)
+iProteinStudio would not be possible without the work of the researchers who developed the underlying models and methods, or the developers who made many of them usable on Apple silicon. We are particularly grateful to the contributors to the following projects. Please cite the methods and models used in your work, as well as iProteinStudio when appropriate.
+
+| Contribution | Projects and contributors |
+| --- | --- |
+| X-token hallucination and sequence–structure cycling | [Protein Hunter](https://github.com/yehlincho/Protein-Hunter), Yehlin Cho, Griffin Rangel, Gaurav Bhardwaj, Sergey Ovchinnikov and contributors |
+| Neural iterative selection–expansion | [NISE](https://github.com/polizzilab/NISE), the Polizzi laboratory and contributors |
+| Protein and ligand prediction and affinity | [Boltz-2](https://github.com/jwohlwend/boltz), the Boltz authors and contributors |
+| IntelliFold | [IntelliFold](https://github.com/IntelliGen-AI/IntelliFold), IntelliGen-AI and contributors |
+| Protenix | [Protenix](https://github.com/bytedance/Protenix), the Protenix team and contributors |
+| OpenFold3 and Apple-silicon implementation | [OpenFold3](https://github.com/aqlaboratory/openfold-3), the OpenFold team; [openfold-3-mlx](https://github.com/latent-spacecraft/openfold-3-mlx), Geoffrey Taghon and contributors |
+| ESMFold2 and ESMC | [Biohub ESM](https://github.com/Biohub/esm), the Biohub model authors; [MLX port](https://github.com/faustomilletari/mlx-lm), Fausto Milletari and contributors |
+| ESMFold2Fast-600M and ESM++ | [Synthyra ESMFold2-600](https://huggingface.co/Synthyra/ESMFold2-600), [ESM++](https://huggingface.co/Synthyra/ESMplusplus_large) and [FastPLMs](https://github.com/Synthyra/FastPLMs), Synthyra and contributors, adapted using the ESMFold2 MLX port |
+| RFdiffusion3 | [RFdiffusion3 / Foundry](https://github.com/RosettaCommons/foundry), the Institute for Protein Design, RosettaCommons and collaborators; [rfd3-mlx](https://github.com/javierbq/rfd3-mlx), javierbq and contributors |
+| RFD4 | [RFD4-Proteina](https://github.com/RosettaCommons/RFD4-Proteina), the Institute for Protein Design, RosettaCommons and collaborators; [RFD4-Proteina-prep](https://github.com/NVIDIA/RFD4-Proteina-prep), NVIDIA and contributors; [Diffusers](https://github.com/huggingface/diffusers), Hugging Face and contributors |
+| Protein and ligand-conditioned sequence design | [ProteinMPNN](https://github.com/dauparas/ProteinMPNN), [LigandMPNN](https://github.com/dauparas/LigandMPNN), Justas Dauparas and collaborators; [LASErMPNN](https://github.com/polizzilab/LASErMPNN), the Polizzi laboratory and contributors |
+| Antibody sequence design | [AbMPNN](https://zenodo.org/records/8164693), Frédéric A. Dreyer, Daniel Cutting, Constantin Schneider, Henry Kenlay and Charlotte M. Deane; [AntiFold](https://github.com/oxpig/AntiFold), the Oxford Protein Informatics Group and collaborators; equivalent AbMPNN serialisation from [Mosaic](https://github.com/escalante-bio/mosaic) |
+| Sequence–ligand scoring | [NESSO](https://github.com/recursionpharma/nesso), Recursion and contributors; [PSICHIC](https://github.com/huankoh/PSICHIC), Huan Koh and collaborators; ESM-2 features build on [Meta ESM](https://github.com/facebookresearch/esm) |
+| Interface scoring | [ipSAE](https://github.com/DunbrackLab/IPSAE), Roland Dunbrack's laboratory |
+| Atomic motif benchmark inputs | [RFdiffusion2 AME benchmark](https://github.com/RosettaCommons/RFdiffusion2), the Institute for Protein Design, RosettaCommons and collaborators |
+
+We also thank the maintainers of [PyTorch](https://github.com/pytorch/pytorch), [MLX](https://github.com/ml-explore/mlx), [MLX-LM](https://github.com/ml-explore/mlx-lm), [Transformers](https://github.com/huggingface/transformers), [NumPy](https://numpy.org/), [SciPy](https://scipy.org/), [Biopython](https://biopython.org/), [Biotite](https://www.biotite-python.org/), [Gemmi](https://gemmi.readthedocs.io/), [RDKit](https://www.rdkit.org/), [ColabFold](https://github.com/sokrypton/ColabFold), [MMseqs2](https://github.com/soedinglab/MMseqs2), [Kalign](https://github.com/TimoLassmann/kalign), [DSSP](https://github.com/PDB-REDO/dssp), [wwPDB](https://www.wwpdb.org/) and [RCSB PDB](https://www.rcsb.org/) for the numerical, structural, chemical and alignment infrastructure.
+
+The offline [Molart viewer](https://martin-steinegger.github.io/molart/) credits Martin Steinegger and contributors. The app uses [Sparkle](https://github.com/sparkle-project/Sparkle), [py2Dmol](https://github.com/sokrypton/py2Dmol), [3Dmol.js](https://github.com/3dmol/3Dmol.js), RDKit MinimalLib and [uv](https://github.com/astral-sh/uv), as well as Apple Swift, SwiftUI and Metal and the [Model Context Protocol](https://modelcontextprotocol.io/).
+
+Our contributions include the native application, portable installation, workflow integration, the search extensions, the job execution and recovery system, and tools for inspecting and exporting designs. Acknowledgement does not imply endorsement by the upstream developers. See the [third-party notices](THIRD_PARTY_NOTICES.md), [pipeline notices](Sources/iProteinStudio/Resources/pipeline/THIRD_PARTY_NOTICES.md) and runtime/model manifests for the precise versions, adaptations and licence terms.
+
+## Support and licensing
+
+[Support](SUPPORT.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md) · [Licensing](LICENSING.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+The proposed licence for Studio’s original code is MIT, pending institutional approval. Bundled software, downloadable engines and weights carry their own terms. [Licensing](LICENSING.md) · [Cite the software](CITATION.cff)

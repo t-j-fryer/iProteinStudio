@@ -54,14 +54,21 @@ replicates and runtime/hardware fingerprints before changing profile ranges.
 
 ## What is covered
 
-The initial profiles cover Boltz, IntelliFold Flash/Full, OpenFold3 MLX,
-ESMFold2 Fast/Full MLX and Protenix v2/Mini/Constraint. The Constraint profile is
+The original envelopes still cover Boltz, IntelliFold Flash/Full, OpenFold3 MLX,
+and Protenix v2/Mini/Constraint. The Constraint profile is
 available to shared design contracts; this does not add a new Predict selector.
 Supported inputs are one or two ordinary protein chains, at most 916 residues
 in total (370 for Protenix v2), without templates, potentials or affinity.
-MSA-enabled inputs require an explicit cap no greater than 128; single-sequence
-inputs and ESMFold2 Fast do not need that cap. Smaller inputs retain the fixed
-model-loading allowance. Larger inputs are not extrapolated.
+MSA-enabled inputs require an explicit cap no greater than 128. Smaller inputs
+retain the fixed model-loading allowance. Larger inputs are not extrapolated.
+
+The BF16 ESMFold2 Full and Fast profiles and Fast-600M standard (chunk 0, cache
+4096 MiB) cover up to 916 residues and two chains with their measured settings.
+Fast-600M low-memory (chunk 32, cache 512 MiB) covers up to 1,694 residues and
+four chains. Inputs smaller than 96 residues use the 96-residue footprint as a
+floor. The unchunked 512 MiB preset has three single-run reference measurements in
+[the public benchmark](MEMORY_BENCHMARK.md). This preset and unmatched settings
+require explicit review for admission. Each calibrated profile uses one diffusion sample.
 
 **Unqualified modes are blocked by default.** This includes RFdiffusion3, ligand NISE,
 ligand/nucleic-acid predictions, larger assemblies, and guided predictions.
@@ -71,8 +78,10 @@ models, caps an uncapped MSA or lowers scientific sample budgets.
 
 For eligible Protein Hunter plans, the check uses the maximum requested binder
 length, target chains, initial and refinement model variants, independent
-checkers and explicit worker count. It conservatively charges all selected
-models as potentially resident together plus a 4 GiB CPU-work allowance.
+checkers and explicit worker count. With one worker, admission uses the largest
+of sequential predictor stages. With multiple trajectories it retains the
+conservative allowance for overlapping stages. The 4 GiB allowance for other
+design work remains a policy estimate.
 Automatic concurrency calibration is blocked: an oversized first calibration
 prediction is not a safe way to discover memory demand.
 
@@ -84,7 +93,7 @@ outputs are preserved rather than rewriting an immutable plan in place.
 ## Calculation and evidence
 
 The CPU-only contract is `scripts/memory_admission.py`, with versioned data in
-`memory_profiles.json`. The ordinary worker envelope is:
+`memory_profiles.json`. The historical worker envelope is:
 
 ```
 raw GiB = fixed loading cost + quadratic coefficient × tokens²
@@ -105,11 +114,17 @@ the squared ratio to seven heavy atoms per token, below every calibration
 protein's density. This is a policy allowance for atom-dependent workspace,
 not a claim that the entire model follows that law.
 
+For matching BF16 ESMFold2 settings, the worker estimate uses the larger of
+the fitted warm peak (median plus observed positive residual) and the largest
+recorded loading peak. The same 30% margin and 1 GiB overhead apply. Sequence
+length is the fitted input. Unknown residues do not scale the model by atom
+density. The four fit groups and their source hashes are in the versioned table.
+
 Directory batches reuse a model sequentially; they are not tensor batches.
 Predict charges the largest concurrently runnable chunks in each token bucket,
 then the largest engine stage. Seeds and sequential job counts do not multiply
-the peak. Diffusion samples conservatively multiply the entire worker envelope,
-including the existing five-sample Protenix default.
+the peak. The historical policy conservatively multiplies the worker envelope
+for diffusion samples, including the existing five-sample Protenix default.
 
 The preview reserves the greater of 4 GiB or 20% of physical RAM for the system.
 Dispatch also limits the budget to free + inactive + speculative pages minus
