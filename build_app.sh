@@ -102,6 +102,7 @@ SPARKLE_LICENSE=".build/checkouts/Sparkle/LICENSE"
 # Binary distributions must carry the notices for code embedded in the app,
 # not merely link to a mutable web page. Keep the exact upstream texts beside
 # the human-readable inventory.
+cp LICENSE "${APP}/Contents/Resources/LICENSE"
 mkdir -p "${APP}/Contents/Resources/ThirdPartyLicenses"
 cp THIRD_PARTY_NOTICES.md "${APP}/Contents/Resources/ThirdPartyLicenses/README.md"
 cp third_party_licenses/RDKit-LICENSE.txt \

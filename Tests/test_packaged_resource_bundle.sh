@@ -8,6 +8,8 @@ BUNDLE="${APP}/Contents/Resources/iProteinStudioResources"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
 [[ -d "${APP}" ]] || fail "packaged app does not exist: ${APP}"
+cmp -s "${ROOT}/LICENSE" "${APP}/Contents/Resources/LICENSE" \
+  || fail "bundled Studio source licence differs from the release source"
 [[ -d "${BUNDLE}" ]] \
   || fail "SwiftPM resource payload is missing from Contents/Resources"
 for artwork in terra-loop branching-possibilities hunter-trajectories nise backbone predict-object design-object; do
