@@ -59,3 +59,5 @@ its original runtime and inputs.
 Use `studioctl guide rfd4` to inspect the workflow and `studioctl tools --profile run` for the request schema. Save the request as JSON and run `studioctl plan-rfd4 request.json`. Review the planned stages and inputs before submitting the returned ID and digest with `start`. Use `results RUN_ID` to inspect the saved datasets. For candidate-level exports, obtain the candidate IDs and snapshot from `list-candidates`.
 
 [Complete command reference](reference/CLI_REFERENCE.md) · [Assistant access](AI_ASSISTANTS.md) · [Jobs](JOBS.md)
+
+[Runnable example requests](../examples/README.md) cover prediction, minibinders, framework nanobodies, small-molecule NISE and review of a completed run. Each lists its required components.

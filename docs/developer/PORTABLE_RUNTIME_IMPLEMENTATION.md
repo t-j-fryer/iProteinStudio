@@ -1,8 +1,6 @@
-# Portable runtime distribution and experimental PSICHIC
+# Portable runtimes
 
-Runtime release profile: `runtimes-2026.09.20-1`. App and MCP versions advance independently; `VERSION`, `BUILD_NUMBER` and the bundled `MCP_VERSION` are authoritative. See the [qualification record](../../Validation/receipts/portable-runtime-release.json).
-
-PSICHIC is an optional **experimental** alternative wherever the NESSO ligand screen is offered: NISE initial/refinement and optimisation screening, and ligand Protein Hunter/RFdiffusion3 shortlist verification. Existing settings continue to select NESSO. PSICHIC ranks **1 − predicted_nonbinder**, reports affinity and three class probabilities, and has no ligand-placement-confidence term. Boltz retains NISE structural checks and its final objective. PSICHIC uses MPS ESM batches of eight, CPU graph batches of sixteen and four CPU threads. Complete sequences up to 700 residues are supported.
+The [package manifest](../../Sources/iProteinStudio/Resources/pipeline/scripts/runtime_releases.json) specifies the archive, platform minimum, size, checksum and inventory identity for each engine. Several runtime release tags may coexist in one installation. The app records the selected component in each job. See the [historical relocation and numerical checks](../../Validation/receipts/portable-runtime-release.json).
 
 ## Installation and updates
 

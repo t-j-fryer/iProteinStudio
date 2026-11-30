@@ -6,9 +6,9 @@ We developed iProteinStudio because we want designing a protein to become a rout
 
 With iProteinStudio, you can predict protein structures, design new proteins and optimise existing designs on an Apple-silicon Mac. The app brings the models together in a single graphical interface, manages their installation and lets you specify the properties you want to design for. You do not need to write code. If you prefer to work in a terminal or use an AI assistant, the same workflows and results are accessible through the standalone command line and the Model Context Protocol (MCP).
 
-**[Trusted beta releases](https://github.com/t-j-fryer/iProteinStudio/releases)** · **[Installation](docs/INSTALL_UNSIGNED_BETA.md)** · **[First workflows](docs/QUICKSTART.md)** · **[Documentation](docs/README.md)**
+**[Downloadable app](https://github.com/t-j-fryer/iProteinStudio/releases?q=trusted+beta)** · **[All releases](https://github.com/t-j-fryer/iProteinStudio/releases)** · **[Installation](docs/INSTALL_UNSIGNED_BETA.md)** · **[First workflows](docs/QUICKSTART.md)** · **[Documentation](docs/README.md)**
 
-The app requires Apple silicon and macOS 14 or later. The recommended RFD4 and ESMFold2 packages require macOS 26.2 or later. The trusted beta is ad hoc signed and uses signed Sparkle updates. [Package requirements](docs/reference/MACOS_SUPPORT.md) · [Distribution and licensing](LICENSING.md)
+The app requires Apple silicon and macOS 14 or later. The recommended RFD4 and ESMFold2 packages require macOS 26.2 or later. Memory use depends on the model, total complex size and prediction settings. Check the [measured footprints and memory review](docs/PERFORMANCE.md). The downloadable [0.2.47 trusted beta](https://github.com/t-j-fryer/iProteinStudio/releases/tag/v0.2.47-beta) is ad hoc signed and uses signed Sparkle updates. [Package requirements](docs/reference/MACOS_SUPPORT.md) · [Distribution and licensing](LICENSING.md)
 
 ## What can I do with iProteinStudio?
 
@@ -26,6 +26,13 @@ The app requires Apple silicon and macOS 14 or later. The recommended RFD4 and E
 
 *The Design landing page in iProteinStudio 0.2.47.*
 
+<details>
+<summary>See the custom workflow builder</summary>
+
+![Custom workflows in the iProteinStudio Design interface](docs/images/design-custom-workflows.png)
+
+</details>
+
 ## Start with a saved structure
 
 Open the bundled T4 lysozyme example to inspect a structure before downloading any models. To run a prediction, install its engine in **Engines**, open **Predict** and review the sequence, alignment and estimated memory. **Design** offers presets and a custom workflow builder. Use **Jobs** to follow progress and **Run Results** to inspect structures and export a shortlist.
@@ -34,7 +41,7 @@ Open the bundled T4 lysozyme example to inspect a structure before downloading a
 
 ## PD-L1 design benchmark
 
-RFD4 beam search on an M4 Max MacBook Pro yielded **240.9 distinct PD-L1 designs per workflow hour** that passed both ESMFold2-Full and AlphaFold 3 (AF3). This was **25.8 times** the rate for BindCraft2 and **38.2 times** the rate for BoltzGen on an RTX 5090.
+Using RFD4 to generate backbones and ESMFold2-Full to guide beam search on an M4 Max MacBook Pro yielded **240.9 distinct PD-L1 designs per workflow hour** that passed both ESMFold2-Full and AlphaFold 3 (AF3). This was **25.8 times** the rate for BindCraft2 and **38.2 times** the rate for BoltzGen on an RTX 5090.
 
 The Mac workflows used the same 50 starting families. For BindCraft2 and BoltzGen, AF3 assessed each method’s native selections directly, charging only the original pipeline time. All four rates exclude the separate AF3 assessment. These are computationally qualified candidates awaiting experimental characterisation.
 

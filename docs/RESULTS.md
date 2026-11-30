@@ -19,3 +19,13 @@ Select the assessment source and sort metric before applying **Maximum per famil
 **Files & Settings** locates the underlying run. The managed project and its results live outside the application bundle. Deleting an app or changing a review filter does not delete a saved run. Retain inputs and checkpoints for workflows you intend to resume.
 
 [Jobs](JOBS.md) · [CLI and exports](CLI.md)
+
+## Export the subset you inspected
+
+Choose the metric, comparison and threshold in the results filter. Check the number of candidates and families in the displayed subset before using **Export Hits CSV…**. Open a candidate to verify its sequence, score, family and cycle. A CSV is a results table; include the matching coordinate files when handing designs to a colleague for structural review.
+
+![Results filter set to minimum directional ipSAE of at least 0.65](images/results-filter.png)
+
+![Export Hits CSV control](images/results-export.png)
+
+The illustrated cutoff is an example setting. The CLI [results review example](../examples/README.md) shows how to tie an export to a particular snapshot.

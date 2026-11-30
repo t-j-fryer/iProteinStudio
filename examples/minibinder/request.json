@@ -1,0 +1,21 @@
+{
+  "project": "demo",
+  "run_name": "T4 minibinder",
+  "request": {
+    "source": "target.pdb",
+    "source_target_chain": "B",
+    "binder_chain": "A",
+    "target_chain": "B",
+    "hotspots": [
+      144
+    ],
+    "count": 1,
+    "search": "iterative",
+    "cycles": 2,
+    "predictor": "esmfold2-full-mlx",
+    "target_msa": "empty",
+    "task": "protein",
+    "length": 75,
+    "sequence_model": "solublempnn"
+  }
+}

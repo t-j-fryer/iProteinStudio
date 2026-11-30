@@ -1,5 +1,7 @@
 # Resident iterative inference architecture
 
+Choose the scheduler offered by the particular workflow. An installed engine can support directory batching without supporting retention between cycles. Check the frozen request and engine log before interpreting a wall-time comparison.
+
 ## Terminology
 
 - **Per-trajectory**: one predictor process advances one trajectory through all
@@ -82,7 +84,7 @@ Sequences on one fixed-length scaffold share tensor length. Different scaffolds
 may have different lengths; do not assume a combined framework campaign has one
 shape. CDR substitutions alone do not change tensor length.
 
-## Validation and promotion decision
+## Historical scheduling measurements
 
 The paired 12-trajectory, five-cycle, 80-aa SUMO campaign completed for all six
 engines and all three schedulers. Cycle 00 was audited but excluded from the

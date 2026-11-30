@@ -15,3 +15,7 @@ ESMFold2 Full, Fast and Fast-600M use BF16 folding-trunk weights. Confidence rec
 Accepted plans retain their scripts, runtimes and completed outputs. Updated app and headless installers check for older or conflicting generations before staging shared files. A new plan uses the new implementation. Compare timings across releases only after checking their recorded identities and settings.
 
 When changing an adapter, increment the workflow generation, update the checksums and verify a fresh snapshot and packaged bundle. [Testing](TESTING.md) · [Qualification receipts](../../Validation/README.md)
+
+## Vendored runner provenance
+
+The initial import recorded a modified iProteinHunter working tree based on commit `434b8fff6d7d220db57ccafb4b0bd3883dbfe18e`. Its clean upstream runner and this Studio runner have different SHA-256 values, both recorded in [PIPELINE_VERSION](../../Sources/iProteinStudio/Resources/pipeline/PIPELINE_VERSION). Studio’s subsequent changes include managed alignment handling, resumable outputs and resident execution. The recorded import cannot identify which uncommitted changes were already present before it was copied. The [vendor manifest](../../tools/pipeline-vendor-manifest.json) records review baselines and which files require manual merges. Use the current runner hash for this checkout; a historical review-baseline hash is not an installed-file checksum.

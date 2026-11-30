@@ -1,5 +1,7 @@
 """Offline navigation, published reference paths and prediction/CLI documentation contracts."""
 import argparse
+import csv
+import hashlib
 from functools import lru_cache
 import json
 import re
@@ -17,7 +19,7 @@ FENCE = re.compile(r'^`{3,}[^\n]*\n.*?^`{3,}[ \t]*$', re.M | re.S)
 
 def guides():
     files = set(ROOT.glob('*.md'))
-    for directory in ('docs', 'Validation', 'benchmarks', '.claude/skills',
+    for directory in ('docs', 'Validation', 'benchmarks', 'examples', '.claude/skills',
                       'Sources/iProteinStudio/Resources/examples'):
         files.update((ROOT / directory).rglob('*.md'))
     return sorted(files | set(BRIDGE.rglob('*.md')))
@@ -86,8 +88,49 @@ def check_reference_tables():
         assert f'\n## {command}\n' in reference, command
 
 
+def check_worked_examples():
+    sys.path.insert(0, str(BRIDGE))
+    from iprotein_mcp import nise, rfd4
+    from iprotein_mcp.common import validate_schema
+    examples = ROOT / 'examples'
+    for task, schema in [('prediction', 'prediction'), ('minibinder', 'rfd4'),
+                         ('nanobody', 'rfd4'), ('small_molecule', 'nise'),
+                         ('results_review', 'results-review')]:
+        data = json.loads((examples / task / 'request.json').read_text())
+        validate_schema(data, json.loads((BRIDGE / 'schemas' / f'{schema}-v1.json').read_text()))
+        if schema == 'rfd4':
+            model = rfd4.contract()
+            settings = model.normalize(data['request'])
+            assert model.prediction_budget(settings) == 2
+            source = BRIDGE.parent.parent / 'examples/t4_lysozyme' / settings['source']
+            residues = {int(line[22:26]) for line in source.read_text().splitlines()
+                        if line.startswith('ATOM  ') and line[21] == settings['source_target_chain']}
+            assert set(settings['hotspots']) <= residues
+        elif schema == 'nise':
+            settings = nise.contract().normalize(data['request'])
+            assert settings['smiles'] == (BRIDGE.parent.parent/'examples/fluorescein/ligand.smi').read_text().split()[0]
+        elif schema == 'prediction':
+            fasta = (BRIDGE.parent.parent/'examples/t4_lysozyme/target.fasta').read_text()
+            assert data['request']['jobs'][0]['chains'][0]['sequence'] == ''.join(
+                line for line in fasta.splitlines() if not line.startswith('>'))
+    catalogue = BRIDGE.parent/'examples/nanobody_scaffolds/catalog.tsv'
+    guide = (ROOT/'docs/NANOBODY_DESIGN.md').read_text()
+    with catalogue.open() as handle:
+        for row in csv.DictReader(handle, delimiter='\t'):
+            source = f"{row['pdb_id']} chain {row['source_chain']}" if row['pdb_id'] else 'BoltzGen framework'
+            cells = [row['display_name'], source] + [row[f'cdr{i}_range_1based'] for i in (1,2,3)]
+            assert ('| ' + ' | '.join(cells) + ' |') in guide
+    version = (BRIDGE.parent/'PIPELINE_VERSION').read_text()
+    expected = hashlib.sha256((BRIDGE.parent/'nanohunter_run.sh').read_bytes()).hexdigest()
+    assert f'runner_sha256: {expected}' in version
+    generation = json.loads((BRIDGE.parent/'WORKFLOW_RELEASE.json').read_text())['generation']
+    assert f'workflow_generation: {generation}' in version
+    print('Five worked requests, two RFD4 budgets, framework catalogue and runner identity verified.')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--require-tags', action='store_true')
     audit(parser.parse_args().require_tags)
     check_reference_tables()
+    check_worked_examples()

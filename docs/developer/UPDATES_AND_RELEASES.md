@@ -56,20 +56,7 @@ Developer ID signed or notarized. Sparkle signatures verify continuity with the
 project's key; they do not replace Apple's identity/notarization checks or the
 first-install Gatekeeper approval.
 
-The 0.2.27 complete base installation passed in an initially empty isolated root,
-without preseeded models or external developer tools. Runtime relocation and
-native fixtures also passed.
-App checksums and update signatures are verified for each published release. A full old-app-to-new-app
-installation on a fresh second Mac is still a separate acceptance test. See the [runtime qualification](../../Validation/README.md) and [licensing status](../../LICENSING.md).
-
-The 0.2.28 ESMFold2Fast-600M integration also passed an initially empty
-600M-only installation and managed prediction/target-preparation tests without
-6B weights.
-
-The 0.2.29 release delivers the corrected 600M descriptions and acknowledgements.
-Public downloads, signatures, feed and local app installation are verified for that release. Active jobs keep
-their saved code; the app defers managed workflow/bridge refresh until their
-execution lease is released.
+The downloadable 0.2.47 beta is build 120 with bridge 66. Bridge 67 belongs to the documentation review source. When preparing its first binary release, assign a new app version and a higher build number, check the bundled bridge and workflow generation against source, and publish new assets through the normal signing and appcast procedure. Preserve existing archives and signatures. [Historical qualification receipts](../../Validation/README.md)
 
 ## Maintainer release procedure
 

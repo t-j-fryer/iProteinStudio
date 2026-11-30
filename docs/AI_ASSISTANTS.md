@@ -13,3 +13,11 @@ The installed `studio-mcp --profile read` and `studio-mcp --profile run` are sep
 Optional RCSB discovery queries an external service for public structures. Verify the entry, biological assembly, chains and residue numbering before using a result. The assistant’s provider may receive your prompt and tool results even when inference runs on your Mac.
 
 [Privacy](../PRIVACY.md) · [Headless setup](reference/HEADLESS_INSTALL.md) · [MCP transport and remote access](../Sources/iProteinStudio/Resources/pipeline/mcp/README.md)
+
+## Try an assistant-driven campaign
+
+Open the demo workspace, provide the bundled T4 lysozyme target and connect a client with the run profile. For example:
+
+> In workspace demo, use the supplied T4 lysozyme structure. Design one 75-residue minibinder around residue 144 of target chain B. Use RFD4, SolubleMPNN and two iterative ESMFold2-Full cycles. Use single sequences. Show me the plan and predicted workload before submitting.
+
+The client discovers the installed tools, reads the RFD4 workflow guide and prepares a plan with the same settings as the [worked CLI request](../examples/minibinder/request.json). The plan should show one starting family and two candidate assessments. Once you approve, the client submits the returned immutable plan ID and digest with `job_start`. Ask it to check the job, inspect the completed run with `results_overview`, and report the best scored candidate, its family, cycle and contacts near the requested site. The saved job can also be opened in Studio. A prediction score alone does not establish contact at the requested site.

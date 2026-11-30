@@ -45,6 +45,13 @@ class CLIRequests(unittest.TestCase):
         registry = self.cli("tools", "--profile", "run")
         self.assertLessEqual(set(REQUEST_COMMANDS.values()), {tool["name"] for tool in registry["tools"]})
 
+    def test_documented_review_against_completed_fixture(self):
+        request = json.loads((ROOT / 'examples/results_review/request.json').read_text())
+        listing = self.cli("list-candidates", "-", payload={"run_id": request["run_id"]})
+        request["snapshot_sha256"] = listing["snapshot_sha256"]
+        self.assertEqual(self.cli("review-results", "-", payload=request)["selected_count"], 1)
+        self.assertTrue(Path(self.cli("export-results", "-", payload=request)["local_path"]).is_file())
+
     def test_review_and_export_work_with_no_app_or_mcp_process(self):
         listing = self.cli("list-candidates", "-", payload={"run_id": self.run_id})
         self.assertEqual(listing["total_count"], 1)
