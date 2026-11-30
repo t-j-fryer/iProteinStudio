@@ -8,7 +8,7 @@ With iProteinStudio, you can predict protein structures, design new proteins and
 
 **[Downloadable app](https://github.com/t-j-fryer/iProteinStudio/releases?q=trusted+beta)** · **[All releases](https://github.com/t-j-fryer/iProteinStudio/releases)** · **[Installation](docs/INSTALL_UNSIGNED_BETA.md)** · **[First workflows](docs/QUICKSTART.md)** · **[Documentation](docs/README.md)**
 
-The app requires Apple silicon and macOS 14 or later. The recommended RFD4 and ESMFold2 packages require macOS 26.2 or later. Memory use depends on the model, total complex size and prediction settings. Check the [measured footprints and memory review](docs/PERFORMANCE.md). The downloadable [0.2.47 trusted beta](https://github.com/t-j-fryer/iProteinStudio/releases/tag/v0.2.47-beta) is ad hoc signed and uses signed Sparkle updates. [Package requirements](docs/reference/MACOS_SUPPORT.md) · [Distribution and licensing](LICENSING.md)
+The app requires Apple silicon and macOS 14 or later. The recommended RFD4 and ESMFold2 packages require macOS 26.2 or later. Memory use depends on the model, total complex size and prediction settings. Check the [measured footprints and memory review](docs/PERFORMANCE.md). The downloadable [0.2.48 trusted beta](https://github.com/t-j-fryer/iProteinStudio/releases/tag/v0.2.48-beta) is ad hoc signed and uses signed Sparkle updates. [Package requirements](docs/reference/MACOS_SUPPORT.md) · [Distribution and licensing](LICENSING.md)
 
 ## What can I do with iProteinStudio?
 

@@ -56,7 +56,7 @@ Developer ID signed or notarized. Sparkle signatures verify continuity with the
 project's key; they do not replace Apple's identity/notarization checks or the
 first-install Gatekeeper approval.
 
-The downloadable 0.2.47 beta is build 120 with bridge 66. Bridge 67 belongs to the documentation review source. When preparing its first binary release, assign a new app version and a higher build number, check the bundled bridge and workflow generation against source, and publish new assets through the normal signing and appcast procedure. Preserve existing archives and signatures. [Historical qualification receipts](../../Validation/README.md)
+The 0.2.48 trusted beta is build 122. It bundles CLI/MCP bridge 67 and workflow generation 2026113002. [Historical qualification receipts](../../Validation/README.md)
 
 ## Maintainer release procedure
 

@@ -1,5 +1,11 @@
 # iProteinStudio release notes
 
+## 0.2.48 (build 122)
+
+- Ships CLI/MCP bridge 67 and workflow generation 2026113002 with updated guidance for assistants on planning jobs and reviewing results.
+- Adds five worked CLI requests to the source distribution. The minibinder and nanobody examples are tested through planning and queue registration with offline fixtures.
+- Updates the public workflow guides, model requirements and benchmark documentation. The scientific engine versions and model weights keep their existing pins.
+
 ## 0.2.47 (build120)
 
 - Show matching three-size memory observations in the app, CLI and MCP. The reference includes the default Fast-600M preset and single native RFD4 monomers.
