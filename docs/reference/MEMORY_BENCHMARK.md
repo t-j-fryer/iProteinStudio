@@ -36,4 +36,4 @@ Audited cells: 51. Sizes are SUMO (96 aa), T4 lysozyme (164 aa), and MBP (370 aa
 
 Footprint and allocator counters are recorded separately. Three lengths and one request per cell do not establish a portable scaling curve or a safe RAM limit.
 
-The app, CLI, and MCP use matching single-run references within 96–370 residues. For an intermediate size the review identifies the next measured size. Existing fitted admission policies retain their settings and ranges. The RFD3 and MPNN rows document isolated stages only. [RAM review](MEMORY_ESTIMATES.md) · [Admission rules](MEMORY_SAFETY.md)
+The app, CLI, and MCP use matching single-run references within 96–370 residues. For an intermediate size the review identifies the next measured size. Existing fitted admission policies retain their settings and ranges. The RFD3 and MPNN rows document isolated stages only. [RAM review](../PERFORMANCE.md) · [Admission rules](MEMORY_SAFETY.md)

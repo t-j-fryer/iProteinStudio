@@ -1,7 +1,7 @@
 # Memory admission
 
-The native app now shows a per-run fitted RAM estimate with Proceed/Cancel before
-queueing new work; see [Memory estimates](MEMORY_ESTIMATES.md). It uses a saved
+The native app shows a per-run fitted RAM estimate with Proceed/Cancel before
+queueing new work; see [Memory estimates](../PERFORMANCE.md). It uses a saved
 explicit override only after the user confirms that exact run. Unmatched profiles
 remain clearly unknown. CLI/MCP admission still checks at planning and dispatch;
 `predict_batch.py` checks before MSA work and each engine stage, including direct
@@ -54,7 +54,7 @@ replicates and runtime/hardware fingerprints before changing profile ranges.
 
 ## What is covered
 
-The original envelopes still cover Boltz, IntelliFold Flash/Full, OpenFold3 MLX,
+The calibrated envelopes cover Boltz, IntelliFold Flash/Full, OpenFold3 MLX,
 and Protenix v2/Mini/Constraint. The Constraint profile is
 available to shared design contracts; this does not add a new Predict selector.
 Supported inputs are one or two ordinary protein chains, at most 916 residues
@@ -70,11 +70,7 @@ floor. The unchunked 512 MiB preset has three single-run reference measurements 
 [the public benchmark](MEMORY_BENCHMARK.md). This preset and unmatched settings
 require explicit review for admission. Each calibrated profile uses one diffusion sample.
 
-**Unqualified modes are blocked by default.** This includes RFdiffusion3, ligand NISE,
-ligand/nucleic-acid predictions, larger assemblies, and guided predictions.
-Boltz design normally enables partner potentials; those designs are therefore
-blocked too. Nothing silently disables potentials, shortens sequences, changes
-models, caps an uncapped MSA or lowers scientific sample budgets.
+With the default CLI/MCP enforce policy, unqualified requests require explicit review and override to proceed. Guided and ligand-conditioned designs, including typical Boltz designs with partner potentials, fall outside the calibrated prediction envelopes. The three-size generator measurements apply to independent unconditioned monomers. They cannot establish the peak for an RFD3 or RFD4 binder campaign. No settings are silently changed to obtain admission.
 
 For eligible Protein Hunter plans, the check uses the maximum requested binder
 length, target chains, initial and refinement model variants, independent
@@ -145,7 +141,7 @@ agreement and queued memory changes before execution. Queue/provenance suites
 use inert workers with explicit synthetic memory workloads.
 
 The [memory evidence](MEMORY_BENCHMARK.md) records the measured scopes and the
-[versioned observation table](../benchmarks/memory-0.2.47/README.md) identifies
+[versioned observation table](../../benchmarks/memory-0.2.47/README.md) identifies
 its released source. Sampling can miss transients. The measurements cover
 one hardware and runtime configuration. Validate new domains or relaxed
 calibrated limits with measured workload and lifecycle tests. Explicit user

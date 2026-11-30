@@ -15,7 +15,7 @@ exports every match (not just a page) as sequence/score CSV plus review JSON in 
 ZIP. Recorded missing sequences stay blank. Use `export_read`, verify chunk and
 whole-archive hashes, then deliver the actual file to the user.
 
-For bridge63, use `workflow_recipe_inspect` to read settings-only workflow
+Use `workflow_recipe_inspect` to read settings-only workflow
 recipes exported by a Design button. Attach the actual inputs to the
 appropriate scientific planner and review fresh settings. The recipe contains
 no run authorization and uses a different schema from `pipeline_recipe_plan`.
@@ -86,6 +86,6 @@ For CLI access discover `studioctl tools --profile run`, then invoke the same
 schemas using `studioctl call TOOL request.json --profile read` (or explicit run).
 Admin remains separate. Do not substitute direct scripts for broker execution.
 
-Bridge61 preserves the explicit memory policy for composed recipes too. Supply
+Composed recipes preserve the explicit memory policy. Supply
 it at the tool request level; inspect the returned normalized policy in the
 immutable plan. It does not belong inside recipe parameters.

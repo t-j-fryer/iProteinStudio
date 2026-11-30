@@ -60,7 +60,7 @@ The 0.2.27 complete base installation passed in an initially empty isolated root
 without preseeded models or external developer tools. Runtime relocation and
 native fixtures also passed.
 App checksums and update signatures are verified for each published release. A full old-app-to-new-app
-installation on a fresh second Mac is still a separate acceptance test. See the [runtime qualification](../Validation/README.md) and [licensing status](../LICENSING.md).
+installation on a fresh second Mac is still a separate acceptance test. See the [runtime qualification](../../Validation/README.md) and [licensing status](../../LICENSING.md).
 
 The 0.2.28 ESMFold2Fast-600M integration also passed an initially empty
 600M-only installation and managed prediction/target-preparation tests without
@@ -116,4 +116,4 @@ identity and a `notarytool` Keychain profile, selected through
 `IPROTEINSTUDIO_SIGNING_IDENTITY` and `IPROTEINSTUDIO_NOTARY_PROFILE`.
 `--preflight`, `--build` and `--publish` provide that route. It adds Hardened
 Runtime, notarization and stapling. The trusted-beta artifacts use ad hoc code
-signing and signed Sparkle updates. [Source and component terms](../LICENSING.md)
+signing and signed Sparkle updates. [Source and component terms](../../LICENSING.md)

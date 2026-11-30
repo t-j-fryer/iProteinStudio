@@ -1,55 +1,28 @@
-# Documentation
+# Using iProteinStudio
 
-## Install and get started
+## Get started
 
-- [Install the trusted beta](INSTALL_UNSIGNED_BETA.md)
-- [Install through CLI, SSH or an assistant](HEADLESS_INSTALL.md)
-- [First prediction and design walkthroughs](QUICKSTART.md)
-- [AI assistants and the portable operating skill](AI_ASSISTANTS.md)
-- [Application updates and GitHub Releases](UPDATES_AND_RELEASES.md)
-- [Example workflows and saved outputs](EXAMPLES.md)
+Install the [Mac app](INSTALL_UNSIGNED_BETA.md), then [open the example or make your first prediction](QUICKSTART.md). For a machine you access over SSH, use the [headless installer](reference/HEADLESS_INSTALL.md).
 
-## Run workloads and review results
-- [Verify installed workflow implementations](ENGINE_IMPLEMENTATIONS.md)
-- [Jobs, queueing and resume](JOB_QUEUE.md)
-- [Engine progress logs](ENGINE_PROGRESS.md)
-- [Browse results](RESULTS.md)
-- [Retrospective filters, cycle medians and CSV](RESULTS_REVIEW.md)
-- [Epitope/ligand proximity, burial and ChimeraX style](RESULTS_SPATIAL_REVIEW.md)
-- [Per-run fitted memory review](MEMORY_ESTIMATES.md)
-- [Output storage and retention](OUTPUT_STORAGE.md)
-- [Protein Hunter engine selection](PROTEIN_HUNTER_ENGINES.md)
-- [Protein Hunter starting backbones and refinement](PROTEIN_HUNTER_STAGES.md)
-- [Nanobody frameworks and budgets](NANOBODY_DESIGN.md)
-- [RFD4, recommended workflows and intention-based design](RFD4.md)
-- [Template-guided Boltz motif beta and qualification](MOTIF_BETA.md)
-- [Memory admission and explicit overrides](MEMORY_SAFETY.md)
-- [Ligand NISE](NISE.md)
-- [Experimental NESSO/PSICHIC screening](NESSO_SCREENING.md)
-- [Prediction templates](PREDICTION_TEMPLATES.md)
-- [Prediction accuracy and compute settings](PREDICTION_PROFILES.md)
-- [Experimental ESMFold2 Fast/Full MLX](ESMFOLD2.md)
-- [Troubleshooting and support](../SUPPORT.md)
+## Scientific workflows
 
-## Developing and extending Studio
+| Task | Guide |
+| --- | --- |
+| Predict an existing sequence or assembly | [Structure prediction](PREDICTION.md), [model settings](PREDICTION_PROFILES.md) and [ESMFold2 variants](ESMFOLD2.md) |
+| Design a protein interface | [Minibinders and search strategies](BINDERS.md) |
+| Preserve a framework while designing its loops | [Nanobodies](NANOBODY_DESIGN.md) |
+| Design around a ligand or retain a linker exit | [Small-molecule binders and NISE](SMALL_MOLECULE.md) |
+| Preserve part of a known structure | [Motif scaffolding](MOTIF_BETA.md) |
 
-- [Architecture](ARCHITECTURE.md)
-- [Contributing](../CONTRIBUTING.md)
-- [Portable runtimes, registry and reproducibility](PORTABLE_RUNTIME_IMPLEMENTATION.md)
-- [CLI and MCP contracts](CLI.md)
-- [Resident inference and scheduling evidence](RESIDENT_INFERENCE.md)
-- [Testing](TESTING.md)
-- [Release procedure](UPDATES_AND_RELEASES.md#maintainer-release-procedure)
+## Run and interpret work
 
-## Evidence and history
+- [Jobs and troubleshooting](JOBS.md) covers progress, interruption and recovery.
+- [Memory and performance](PERFORMANCE.md) explains the run-specific memory review and its measured limits.
+- [Results and export](RESULTS.md) describes confidence, contacts, families and shortlists.
+- [Command line](CLI.md) and [AI assistants](AI_ASSISTANTS.md) describe two other ways to use Studio.
 
-- [Public evidence index](EVIDENCE.md)
-- [Memory by engine and length](MEMORY_BENCHMARK.md)
+## Models and implementation
 
-- [Benchmark data and archived analysis](../benchmarks/README.md)
-- [Software and runtime qualification](../Validation/README.md)
+[Model attribution](MODELS.md) · [Benchmark evidence](../benchmarks/README.md) · [RFD4 reference](reference/RFD4.md) · [Architecture](developer/ARCHITECTURE.md) · [Contributing](../CONTRIBUTING.md)
 
-The bundled [workflow evidence reference](../Sources/iProteinStudio/Resources/pipeline/mcp/skills/iprotein-studio/references/evidence.md)
-connects workflow choices to measured findings, technical checks and their limits.
-
-- [Molart protein illustration styles](MOLART_VIEWER.md)
+For implementation details, see [runtime installation](developer/PORTABLE_RUNTIME_IMPLEMENTATION.md), [adapter identity](developer/ENGINE_IMPLEMENTATIONS.md), [resident inference](developer/RESIDENT_INFERENCE.md), [test coverage](developer/TESTING.md) and [updates](developer/UPDATES_AND_RELEASES.md).

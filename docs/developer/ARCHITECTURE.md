@@ -137,8 +137,8 @@ Apply keeps backups and rolls back replacements after an I/O error; it is not a
 crash-atomic multi-file transaction. Review the resulting diff and run contracts.
 The recorded initial baseline explicitly includes the existing local work.
 
-See [Testing](TESTING.md), [CLI and MCP](CLI.md) and
-[the evidence index](EVIDENCE.md). No model weights
+See [Testing](TESTING.md), [CLI and MCP](../CLI.md) and
+[the evidence index](../../benchmarks/README.md). No model weights
 belong in this repository. Ligand NISE uses a versioned upstream port and the
-same broker, snapshots and resident-worker protocol; see [NISE](NISE.md).
+same broker, snapshots and resident-worker protocol; see [NISE](../SMALL_MOLECULE.md).
 Protein/cross-reactive NISE and RFdiffusion3 against DNA/RNA remain out of scope.

@@ -1,6 +1,6 @@
 # Evidence for workflow choices
 
-Reviewed 2026-10-26. This is a curated decision aid, not a live leaderboard.
+Use this guide to distinguish measured performance from software qualification.
 Read it when choosing a workflow or explaining a recommendation. Preserve explicit
 user choices; inspect installed schemas and current completed results before
 claiming that a method is available or best for a new target.
@@ -15,24 +15,16 @@ claiming that a method is available or best for a new target.
 | Motif mapping | Explicit residue-position maps are essential. Boltz's beta adapter and Protenix/IntelliFold sparse features passed CPU checks on the 41 pinned motifs. Choose the beta only for its supported benchmark inputs. | CPU feature validity does not qualify inference/cycling or enzyme activity. Only Boltz is wired to automatic cycles; Protenix/IntelliFold inference remains unqualified. The exact Artios 38-case subset is unverified. |
 | Motif model/recovery smoke | One KSI root, both ligand designers, one fixed cycle, four guided/untemplated Boltz predictions and real cancellation/replay passed. Native outputs and explicit ligand-identity receipts are retained. | One case, not all 41 or all search policies. Neither candidate passed the unchanged geometry gates. No independent-family, enzyme-activity or throughput claim; memory estimates remain uncalibrated. |
 | Base installation | All nine base component receipts and engine detection passed in an initially empty root, using public runtimes and verified model downloads without external developer tools. | One Apple M4 Max development Mac, macOS 26.6.1. Installation acceptance does not calibrate inference memory or substitute for fresh-Mac/update-install acceptance. |
-| User's failed RFD3 fixed-framework nanobody trial, 2026-10-26 | Exclude this route. Offer supported RFD4 framework design or CDR X-token workflows instead. | Do not present RFD3 fixed-framework nanobody generation as a pending feature or recommended alternative. |
-| ESMFold2Fast-600M initial qualification | Explicit CLI/MCP complete-monomer qualification using the separate pinned Synthyra 600M model. At 96 residues, seed42, 3 loops/50 steps, one sample and 512 MiB cache, sampled footprint was 5.0–5.3 GiB versus Full 17.2–17.6 GiB on M4 Max40-core GPU/64 GB. | Bounded n=1 conditions and one repeat; accounted process footprint is not exact physical RAM. No16 GB hardware, accuracy or general speed claim. Larger Figure 2a qualification is separate (0582/0262). Transition chunking did not materially reduce this short-input peak. |
-
-The four-target 600M benchmark completed 40 measured predictions and
-8 warmups on an M4 Max with a 40-core GPU and 64 GB of unified memory. Whole-session footprint for MBP370 was
-11.13→7.31 GiB, with mean warmed requests9.18→13.47s; for the 916-residue citrate
-dimer,28.31→18.02 GiB and76.01→84.51s. Arrows compare4096 MiB cache/chunk0 with
-512 MiB cache/chunk32, changing both controls. The dimer is research-only;
-no general complex route or16 GB certification is implied. Five seeds share one
-resident session per condition. Preserve source timing/memory definitions.
+| Fixed-framework nanobody coverage | Exclude this route. Offer supported RFD4 framework design or CDR X-token workflows instead. | Do not present RFD3 fixed-framework nanobody generation as a pending feature or recommended alternative. |
+| ESMFold2Fast-600M initial qualification | Explicit CLI/MCP complete-monomer qualification using the separate pinned Synthyra 600M model. At 96 residues, seed42, 3 loops/50 steps, one sample and 512 MiB cache, sampled footprint was 5.0–5.3 GiB versus Full 17.2–17.6 GiB on M4 Max, 40-core GPU, 64 GB. | Bounded n=1 conditions and one repeat; accounted process footprint is not exact physical RAM. No 16 GB hardware, accuracy or general speed claim. Larger four-target qualification is described below. Transition chunking did not materially reduce this short-input peak. |
 
 ## Decision rules that follow
 
 - Protein targets: use SolubleMPNN for de-novo proteins and AbMPNN for supported
   antibody CDR proposals. LASErMPNN/LigandMPNN supply small-molecule context.
 - ESMFold2Fast-600M is a separate sequence-only predictor available for complete
-  prediction and compatible refinement, never a silent replacement for Full. Its uncalibrated
-  memory admission requires a recorded override; do not infer safe lengths on16 GB.
+  prediction and compatible refinement, never a silent replacement for Full. Settings outside calibrated profiles
+  require explicit memory review; do not infer safe lengths on 16 GB.
 - Full accepts complete sequences and supported fixed-framework CDR-only X-token
   starts. Fast and whole-chain Full X-token generation remain unsupported.
 - Structural motif conditioning, sequence-motif preservation and sparse template
@@ -45,8 +37,8 @@ resident session per condition. Preserve source timing/memory definitions.
   their scores or claim validated affinity for designed binders.
 - Multichain RFD4 defaults to the existing minimum directional ipSAE across all protein
   chain pairs, including target–target pairs. Do not describe it as binder-only.
-- Memory estimates are admission estimates, not measured peaks. RFD4/guided beta
-  profiles remain uncalibrated; explicit overrides are recorded and do not imply
+- Unconditioned RFD4 monomer measurements do not qualify guided binder campaigns.
+  For unmatched profiles, explicit overrides are recorded and do not imply
   accuracy, reliability or a machine-independent memory guarantee.
 
 ## Find the underlying data
@@ -54,9 +46,9 @@ resident session per condition. Preserve source timing/memory definitions.
 The public evidence index links qualification and benchmark results.
 
 - [ESMFold2 comparison](https://github.com/t-j-fryer/iProteinStudio/blob/main/docs/ESMFOLD2.md)
-- [RFD4 acceptance and capabilities](https://github.com/t-j-fryer/iProteinStudio/blob/main/docs/RFD4.md)
+- [RFD4 acceptance and capabilities](https://github.com/t-j-fryer/iProteinStudio/blob/main/docs/reference/RFD4.md)
 - [Motif beta qualification](https://github.com/t-j-fryer/iProteinStudio/blob/main/docs/MOTIF_BETA.md)
-- [Public evidence index](https://github.com/t-j-fryer/iProteinStudio/blob/main/docs/EVIDENCE.md)
+- [Public evidence index](https://github.com/t-j-fryer/iProteinStudio/blob/main/benchmarks/README.md)
 
 For the user's current data, use projects_list → runs_list → run_status →
 results_overview before results_query. Report attempted/completed counts, exact
@@ -86,7 +78,7 @@ protein ipSAE when available, pLDDT and PAE; none is an affinity head. Read actu
 completed output receipts before reporting a workflow as successful.
 
 
-## Design configuration candidate
+## RFD4 input and selection controls
 
 Weighted framework/conformer preparation, explicit sequence/native objectives,
 and shared atom-condition mapping have CPU/input/contract checks. The ESMFold2
@@ -95,9 +87,9 @@ These checks do not establish end-to-end GPU search performance, binding efficac
 or score comparability between predictors. Native ligand rollouts still use
 Boltz; multi-framework/conformer allocation excludes native rollout search.
 
-## Deployed adapter identity (0.2.42 / bridge59)
+## Historical adapter qualification (0.2.42)
 
-ESMFold2 Full, Fast and Fast-600M now default to BF16 folding-trunk weights; each
+In this release, ESMFold2 Full, Fast and Fast-600M default to BF16 folding-trunk weights; each
 prediction confidence record identifies its actual trunk precision and module
 count. Small numerical changes can move a borderline gate. RFD4's optimized
 path contains the qualified tiled layout and fused pair operations. Do not

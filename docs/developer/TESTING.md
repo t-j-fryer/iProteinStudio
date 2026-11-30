@@ -158,7 +158,7 @@ stop a separate-session child that ignores TERM and inherits the execution lease
 then require the next queued job to run. These are process-control regressions,
 not engine throughput or student-machine qualification.
 
-Bridge60 result review is exercised with synthetic CPU fixtures, including an
+Result review is exercised with synthetic CPU fixtures, including an
 actual immutable spatial plan/broker execution, changed-pose refusal, snapshot
 pagination, retrospective rules/family caps, same-assessment combined scoring,
 formula-safe complete CSV, remote chunk retrieval and portable viewer scripts:

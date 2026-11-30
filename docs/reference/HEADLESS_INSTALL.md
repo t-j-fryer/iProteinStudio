@@ -52,7 +52,7 @@ bash install.sh --setup-help
 No arguments prints help and downloads nothing. Use `--all` only when all
 supported engines are intended. Fast-600M is separate from the larger ESMFold2
 Fast model. Model capabilities and macOS minimums remain those documented in
-the [README](../README.md) and [runtime guide](PORTABLE_RUNTIME_IMPLEMENTATION.md).
+the [README](../../README.md) and [runtime guide](../developer/PORTABLE_RUNTIME_IMPLEMENTATION.md).
 Missing or incompatible engines fail explicitly rather than being replaced.
 
 The default managed installation is `~/.iproteinstudio`. Override it using
@@ -79,7 +79,7 @@ does not edit shell startup files.
 `doctor` checks that the bridge and request schemas load; it does not claim all
 engines are installed. `detect` reports engine state. Project creation is
 idempotent, validates the project name, and does not require an app preference
-file. It never runs inference. Follow [CLI.md](CLI.md) for immutable workflow
+file. It never runs inference. Follow [CLI.md](../CLI.md) for immutable workflow
 planning, `start` with the returned plan ID/digest, monitoring and resume.
 
 ## Connect an assistant
@@ -95,7 +95,7 @@ The installed MCP command is:
 These use Studio's existing server and profiles. Admin remains disabled unless
 explicitly enabled; ordinary workflow registration does not grant maintenance
 access. Existing configuration automation is available at
-`~/.iproteinstudio/mcp/configure.py`; see [AI assistants](AI_ASSISTANTS.md).
+`~/.iproteinstudio/mcp/configure.py`; see [AI assistants](../AI_ASSISTANTS.md).
 
 An assistant with authorized SSH access can invoke the remote CLI or transport
 the stdio server over SSH without a PTY. Register remote read/run connections
@@ -148,13 +148,12 @@ bash /path/to/iProteinStudio.app/Contents/Resources/iProteinStudioResources/pipe
 Replace `--stage-only` with engine selections as needed. This is the same entry
 point used by the checkout's root `install.sh`, not a second engine installer.
 Use a source/bundle version that actually includes this headless entry point.
-Local Beta app bundles retain their existing prohibition on shared-runtime
-staging/maintenance; use the reviewed source route or public distribution bundle.
+Use a public distribution bundle or the source installer to stage shared runtimes.
 
 ## Qualification limits
 
 Fixture tests and package
 installation do not establish inference accuracy, every optional engine's fresh
-installation, another Mac's compatibility, or Enverge-specific performance.
+installation, another Mac's compatibility, or performance on another host.
 Remote deployment still needs the allocated host's inventory and bounded
 workflow acceptance. No benchmark launches automatically during installation.

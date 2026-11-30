@@ -96,7 +96,7 @@ to `prediction_plan`:
 `chains` must be nonempty, unique protein chain IDs present in every job.
 Omit `template` for ordinary prediction. MCP still requires preflight and
 `job_start`; its plan digest, provenance checks and execution lease apply.
-See [CLI](CLI.md#predict-a-batch-of-sequences).
+See the [prediction guide](../PREDICTION.md).
 
 Software acceptance covers synthetic structure conversion, multi-input routing,
 MSA preservation, checksummed replay, chain constraints and saved-project
