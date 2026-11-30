@@ -16,7 +16,7 @@ In **Small-molecule binder**, review the molecule, its stereochemistry and the a
 
 The Boltz objective adds predicted binding probability to ligand pLDDT divided by 100. Both components come from the same assessment, giving a score from 0 to 2. It measures model confidence. It does not measure affinity. Geometry checks can reject a high-scoring pose when the specified contacts or exposed region are missing. For eligible free biotin, the carboxamide exit check accepts open and restricted exits and rejects blocked and unresolved exits. It tests the saved pose and depends on the specified chemistry.
 
-Optional NESSO and PSICHIC sequence screens have their own score scales and installation requirements. A prefilter selects sequences for subsequent structural assessment. An optimisation objective ranks proposals during search. A sequence-only score cannot establish a contact or linker exit. Keep track of which candidates received a structural check and which were screened only.
+Optional NESSO and PSICHIC sequence screens have their own score scales and installation requirements. Boltz and NESSO thresholds need separate calibration against experimental results before either can be assigned a predictive accuracy. A prefilter selects sequences for subsequent structural assessment. An optimisation objective ranks proposals during search. A sequence-only score cannot establish a contact or linker exit. Keep track of which candidates received a structural check and which were screened only.
 
 ## Review the campaign
 

@@ -1,6 +1,6 @@
 {
   "project": "demo",
-  "run_name": "T4 framework design",
+  "run_name": "t4-framework-design",
   "request": {
     "source": "target.pdb",
     "source_target_chain": "B",

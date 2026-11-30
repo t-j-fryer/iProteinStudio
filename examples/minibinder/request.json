@@ -1,6 +1,6 @@
 {
   "project": "demo",
-  "run_name": "T4 minibinder",
+  "run_name": "t4-minibinder",
   "request": {
     "source": "target.pdb",
     "source_target_chain": "B",
