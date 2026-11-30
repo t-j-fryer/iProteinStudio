@@ -2,6 +2,8 @@
 
 ## RCSB structure discovery
 
+Use public identifiers or a public search description. The external discovery service receives the query. Ask before disclosing confidential research inputs.
+
 Use `rcsb_status`, then `rcsb_tools` to discover the installed official server's
 schemas. `rcsb_query` accepts an advertised read-tool name and its arguments;
 queries go to public RCSB services. Keep unpublished sequences local unless the

@@ -3,7 +3,20 @@ message: "Please cite this software and the specific models used in your work."
 title: iProteinStudio
 type: software
 authors:
-  - name: iProteinStudio contributors
+  - family-names: Fryer
+    given-names: Thomas J.
 version: "0.2.47"
 date-released: 2026-11-28
 repository-code: https://github.com/t-j-fryer/iProteinStudio
+preferred-citation:
+  type: unpublished
+  title: "Efficient search brings accessible protein design to the laptop"
+  authors:
+    - family-names: Fryer
+      given-names: Thomas J.
+    - family-names: Kiesewetter
+      given-names: Lena
+    - family-names: Ovchinnikov
+      given-names: Sergey
+    - family-names: Collins
+      given-names: James J.

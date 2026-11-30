@@ -1,0 +1,18 @@
+{
+  "project": "demo",
+  "request": {
+    "smiles": "O=C(NCCO)c1ccc(-c2c3ccc(=O)cc-3oc3cc([O-])ccc23)c(C(=O)[O-])c1",
+    "num_starts": 2,
+    "trajectories": 1,
+    "top_x": 1,
+    "beam": 1,
+    "max_cycles": 2,
+    "patience": 1,
+    "nise_seqs": 4,
+    "first_cycle_seqs": 4,
+    "initial_proposals": 4,
+    "search_policy_version": 3,
+    "backbone_method": "protein-hunter",
+    "scoring_mode": "boltz"
+  }
+}

@@ -93,7 +93,7 @@ explicit hotspot numbering and target preparation provenance. Bare hotspot
 numbers are ambiguous for multiple chains. The design-time budget begins after
 preparation; queue time is excluded.
 
-The configuration candidate adds `selection_metric` for sequence and native
+The RFD4 request accepts `selection_metric` for sequence and native
 rollout objectives. Only metrics produced by the selected engine are allowed;
 missing requested values fail. Defaults remain protein ipSAE(min) and ligand
 P(bind) + ligand pLDDT/100. `scaffold_weights` splits starting families among
@@ -102,7 +102,7 @@ chemically checked SDFs; `ligand_atom_conditions` uses inspected canonical atom
 names, explicitly mapped to native RFD4 atoms. Multi-framework/conformer
 allocation excludes native rollout search. These additions have CPU and contract
 checks; GPU qualification remains pending. Discover the connected
-schema rather than assuming the candidate has been deployed.
+schema before preparing these requests.
 
 RFD4's optional `length_plan` allocates the requested count across lengths;
 custom counts must sum to that count. `scaffold_id` loads catalogue CDR ranges
@@ -114,7 +114,7 @@ separate validation. Protein/nanobody targets may include noncovalent small mole
 
 Monomers may use RFD4, native unconditional RFD3 followed by refinement, or a
 compatible X-token predictor. Exclude RFD3 fixed-framework nanobody generation:
-the user's trial failed and this route is not pursued. RFD4 optimization offers
+this generator does not support that workflow. RFD4 optimization offers
 partial diffusion and inverse folding, not unrelated generation tasks.
 
 ## Template-guided Boltz motif beta
@@ -129,7 +129,7 @@ Original-input atom mappings and ligand identities are immutable. Template
 geometry can come from mapped RFD3 residues or the original benchmark residues.
 Only Boltz automatic cycling is exposed; Protenix/IntelliFold features are
 CPU-qualified, not qualified model workflows. General custom-motif X-token
-scaffolding is unavailable. See references/evidence.md for the evidence limits.
+scaffolding is unavailable. See the [workflow evidence](evidence.md) for the qualification limits.
 
 ## Built-in protein example
 
@@ -142,7 +142,7 @@ Saved user targets and frozen runs are not replaced by this example update.
 
 
 Guided RFD4 motifs can retain source `partner_chains` and `ligand_ids` and request
-`motif_assessment` apo/holo final predictions. Read docs/RFD4.md for exact shape
+`motif_assessment` apo/holo final predictions. Read the installed RFD4 request schema for exact fields
 and partner-aligned RMSD definitions. Preserve the native insertion map and both
 mode receipts. All requested cutoffs/modes must pass; no gate stays unclassified.
 Sequence partners require joint complex preparation, not an invented spatial pose.

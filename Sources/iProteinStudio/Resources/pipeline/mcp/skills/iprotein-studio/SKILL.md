@@ -14,7 +14,7 @@ No external server or hosted model is needed merely to operate Studio's local
 engines. Client/server prefixes on tool names vary.
 
 The installed `studioctl` also runs these workflows locally without an MCP
-server. Bridge65 includes `plan-rfd4`, `plan-recipe`, `review-results`,
+server. The CLI includes `plan-rfd4`, `plan-recipe`, `review-results`,
 `compare-structures`, `backbone-progression`, and portable exports. Discover
 exact schemas with `studioctl tools --profile run`; named commands accept
 JSON files or `-` for standard input.
@@ -96,8 +96,7 @@ For retrospective filtering, scored-sequence CSV, family cycle progression,
 explicit-chain structure alignment, diversity, exact-pose proximity/burial,
 settings-only recipes, selective run records or ChimeraX exports, read [result review](references/results-review.md)
 (`iprotein://skills/studio/results`).
-Discover the tools before calling them. Family progression and alignment require
-bridge62 or newer. Reconnect clients after deployment.
+Discover the tools before calling them. Reconnect the client after updating its bridge.
 
 ## Pipeline composition
 
@@ -123,7 +122,7 @@ compatible refinement/checking stages; discover the connected schema before
 authoring. Install component `esmfold2_600` (no ESMC-6B dependency). It accepts
 protein and SMILES complexes but has no MSA encoder, X-token start, template
 guidance or affinity head. Keep Boltz for affinity objectives. NISE folding
-requires a sequence-screening objective. The local RFD4 configuration candidate
+requires a sequence-screening objective. The RFD4 workflow
 also supports ESMFold2 ligand-confidence sequence search; Boltz remains required
 for binding-probability objectives and native ligand rollouts. Discover the
 connected schema and read the qualification limits before using those additions.

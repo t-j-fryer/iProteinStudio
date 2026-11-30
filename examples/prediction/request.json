@@ -1,0 +1,26 @@
+{
+  "project": "demo",
+  "request": {
+    "predictors": [
+      "boltz"
+    ],
+    "jobs": [
+      {
+        "name": "t4-lysozyme",
+        "chains": [
+          {
+            "id": "A",
+            "kind": "protein",
+            "sequence": "MNIFEMLRIDEGLRLKIYKDTEGYYTIGIGHLLTKSPSLNAAKSELDKAIGRNCNGVITKDEAEKLFNQDVDAAVRGILRNAKLKPVYDSLDAVRRCALINMVFQMGETGVAGFTNSLRMLQQKRWDEAAVNLAKSRWYNQTPNRAKRVITTFRTGTWDAYKNL",
+            "msa": "empty"
+          }
+        ]
+      }
+    ],
+    "num_seeds": 1,
+    "diffusion_samples": 1,
+    "max_parallel": 1,
+    "batch_size": 1,
+    "offline_only": true
+  }
+}

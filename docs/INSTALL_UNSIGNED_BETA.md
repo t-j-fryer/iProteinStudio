@@ -17,8 +17,8 @@ These are minimums. **Engines** disables selections incompatible with the Mac.
 
 Portable engine installation requires internet access and sufficient disk space,
 not Xcode, Command Line Tools, Git, Homebrew or your own Python. Developer
-source-build instructions are separate in [CLI](CLI.md#apple-compiler-setup-errors).
-Fresh-Mac acceptance remains outstanding; see [qualification limits](PORTABLE_RUNTIME_IMPLEMENTATION.md#qualification-and-limits).
+source-build instructions are separate in [Contributing](../CONTRIBUTING.md#build-and-verify).
+Fresh-Mac acceptance remains outstanding; see [qualification limits](developer/PORTABLE_RUNTIME_IMPLEMENTATION.md#qualification-and-limits).
 
 ## Base setup
 
@@ -83,7 +83,7 @@ Older builds without the updater need one manual app installation.
 
 App updates preserve projects, results and installed engines. New or changed
 engine packages require separate confirmation in **Engines**. See
-[Application and engine updates](UPDATES_AND_RELEASES.md).
+[Application and engine updates](developer/UPDATES_AND_RELEASES.md).
 
 ## Optional checksum verification
 
