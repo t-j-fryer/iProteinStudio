@@ -12,7 +12,7 @@ If Git is already available:
 ```bash
 git clone https://github.com/t-j-fryer/iProteinStudio.git
 cd iProteinStudio
-bash install.sh --base
+bash install.sh --stage-only
 ```
 
 Without Git or a browser, download the source archive with macOS's built-in tools:
@@ -22,25 +22,23 @@ curl --fail --location --proto '=https' \
   https://github.com/t-j-fryer/iProteinStudio/archive/refs/heads/main.tar.gz \
   --output iProteinStudio-source.tar.gz
 tar -xzf iProteinStudio-source.tar.gz
-bash iProteinStudio-main/install.sh --base
+bash iProteinStudio-main/install.sh --stage-only
 ```
 
 Alternatively download **Code → Download ZIP** on GitHub, extract it, open a
-terminal in that directory, and run `bash install.sh --base`. There is no Swift
+terminal in that directory, and run `bash install.sh --stage-only`. There is no Swift
 build or app launch. For reproducible deployment, select a release tag or exact
 commit instead of moving `main` and retain that source archive; its extracted
 directory name changes accordingly. Do not update an active job's code.
 
 `--base` selects the same base components as app Setup: RFD4, ESMFold2 Full,
 Boltz2 and affinity, the MPNN family, AbMPNN and LASErMPNN. These are substantial
-downloads. Select fewer engines if appropriate:
+downloads. Stage the CLI first, then install selected engines through
+`studioctl engines install` or the installer options:
 
 ```bash
 # Our remote prediction/design benchmark engines:
 bash install.sh --with-boltz --with-rfd4 --with-esmfold2-full --with-esmfold2-600
-
-# CLI/MCP and examples only, without any model weights:
-bash install.sh --stage-only
 
 # Read-only detection, including before installing anything:
 bash install.sh --detect
@@ -64,23 +62,23 @@ queue for overlapping GPU jobs.
 ## Use the CLI
 
 ```bash
-"$HOME/.iproteinstudio/bin/studioctl" doctor
-"$HOME/.iproteinstudio/bin/studioctl" detect
-"$HOME/.iproteinstudio/bin/studioctl" project-create demo
-"$HOME/.iproteinstudio/bin/studioctl" projects
-"$HOME/.iproteinstudio/bin/studioctl" guide prediction
+export PATH="$HOME/.iproteinstudio/bin:$PATH"
+studioctl doctor
+studioctl setup
+studioctl engines list
 ```
 
-For a custom root, use its `bin/studioctl`. Launchers derive the managed root
-from their own installation directory, so an unrelated shell's root setting
-cannot redirect them. Add that `bin` directory to PATH if desired; the installer
-does not edit shell startup files.
+For a custom root, add that installation's `bin` directory instead. To use
+`studioctl` in future Terminal sessions, add the export line to your shell's
+startup file, such as `~/.zshrc` for zsh or `~/.bash_profile` for Bash login
+shells. For fish, use `fish_add_path "$HOME/.iproteinstudio/bin"`. The installer
+leaves shell startup files alone. You can also invoke the full executable path.
 
-`doctor` checks that the bridge and request schemas load; it does not claim all
-engines are installed. `detect` reports engine state. Project creation is
-idempotent, validates the project name, and does not require an app preference
-file. It never runs inference. Follow [CLI.md](../CLI.md) for immutable workflow
-planning, `start` with the returned plan ID/digest, monitoring and resume.
+`doctor` checks the bridge and packaged schemas. `engines list` detects local
+components. Install only the engines needed for your workflow, for example
+`studioctl engines install boltz`. The command reviews and queues the same
+installer used by Studio. Follow its returned job ID with `studioctl watch`.
+[CLI walkthrough](../CLI.md) · [Command reference](CLI_REFERENCE.md)
 
 ## Connect an assistant
 

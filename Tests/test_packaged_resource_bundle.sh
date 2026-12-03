@@ -33,7 +33,7 @@ print('PASS offline Molart bundle, licences, host and source-adapter identities'
 PYMOLART
 [[ -s "${BUNDLE}/pipeline/PIPELINE_VERSION" ]] \
   || fail "SwiftPM resource bundle is missing its pipeline sentinel"
-for resource in WORKFLOW_RELEASE.json scripts/workflow_release.py scripts/esmfold2_predict.py scripts/rfd4/metal.py scripts/rfd4/triangle_metal.py scripts/rfd4/antifold.py scripts/rfd4/ligand_search.py mcp/schemas/rfd4-v1.json; do
+for resource in WORKFLOW_RELEASE.json scripts/workflow_release.py scripts/esmfold2_predict.py scripts/rfd4/metal.py scripts/rfd4/triangle_metal.py scripts/rfd4/antifold.py scripts/rfd4/ligand_search.py mcp/schemas/rfd4-v1.json mcp/studioctl.py mcp/iprotein_mcp/terminal.py mcp/iprotein_mcp/submission.py mcp/iprotein_mcp/catalog.py; do
   cmp -s "${BUNDLE}/pipeline/${resource}" "${ROOT}/Sources/iProteinStudio/Resources/pipeline/${resource}" \
     || fail "workflow release resource is missing or stale: ${resource}"
 done

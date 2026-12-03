@@ -13,6 +13,26 @@ def progress(stage, message):
         reporter(stage, message)
 
 
+def _run_directory(plan):
+    request = plan['normalized_request']
+    directory = request.get('output') or request.get('campaign')
+    if not directory:
+        raise StudioError('This plan does not have a managed run directory for its memory review.')
+    return Path(directory)
+
+
+def prepare_memory_review(plan, *, include_prompt=True):
+    from .memory_estimate import describe, for_plan
+    output = _run_directory(plan)
+    output.mkdir(parents=True, exist_ok=True)
+    report = for_plan(plan)
+    review = dict(plan_id=plan['id'], plan_sha256=plan['sha256'], report=report)
+    atomic_json(output / 'studio_memory_review.json', review)
+    return dict(plan_id=plan['id'], plan_sha256=plan['sha256'],
+                report_sha256=canonical_digest(review), message=describe(report, include_prompt=include_prompt),
+                warning=report['warning'])
+
+
 def submit(request, *, prepare_only=False):
     from .desktop import desktop_plan
     from .broker import start_job
@@ -32,14 +52,9 @@ def submit(request, *, prepare_only=False):
         # It is never queued by this path; confirmation starts the exact digest.
         plan = desktop_plan({**request, 'memory_policy': 'override'} if prepare_only else request)
         if prepare_only:
-            from .memory_estimate import for_plan, describe
-            report = for_plan(plan)
-            review = dict(plan_id=plan['id'], plan_sha256=plan['sha256'], report=report)
-            atomic_json(output / 'studio_memory_review.json', review)
+            review = prepare_memory_review(plan)
             progress('awaiting_confirmation', 'Review the memory estimate before submitting this run.')
-            return dict(plan_id=plan['id'], plan_sha256=plan['sha256'],
-                        report_sha256=canonical_digest(review), message=describe(report),
-                        warning=report['warning'])
+            return review
         progress('registering', 'Registering the verified job in the queue…')
         state = start_job(plan['id'], plan['sha256'])
         atomic_json(output / 'studio_job.json', dict(id=state['id'], plan_id=plan['id'], sha256=plan['sha256']))
@@ -57,7 +72,7 @@ def confirm(plan_id, plan_sha256, report_sha256):
     from .plans import load_plan
     from .broker import start_job
     plan = load_plan(plan_id, plan_sha256)
-    output = Path(plan['normalized_request']['output'])
+    output = _run_directory(plan)
     review = load_json(output / 'studio_memory_review.json')
     if (review.get('plan_id') != plan_id or review.get('plan_sha256') != plan_sha256
             or canonical_digest(review) != report_sha256):

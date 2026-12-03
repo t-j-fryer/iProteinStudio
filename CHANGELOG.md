@@ -1,5 +1,13 @@
 # iProteinStudio release notes
 
+## 0.2.49 (build 123)
+
+- Adds a terminal walkthrough with lightweight setup, engine management, FASTA prediction, design and optimisation previews, and per-job memory confirmation.
+- Adds job monitoring, completion waits, full-snapshot ranking and filtering, CSV review and shortlist ZIP export. The existing JSON commands and MCP schemas retain their contracts.
+- Fixes design submission from campaign directories and restores saved RFdiffusion3 prediction structures in CLI and MCP results.
+- All ten prediction cases and 23 of 25 workflow smoke cases passed on Apple GPU. The two other NISE cases ran GPU inference and stopped at their configured structural gate. Engine packages, checkpoints and memory policy retain their pins.
+- Ships CLI/MCP bridge 68 and workflow generation 2026120301.
+
 ## 0.2.48 (build 122)
 
 - Ships CLI/MCP bridge 67 and workflow generation 2026113002 with updated guidance for assistants on planning jobs and reviewing results.

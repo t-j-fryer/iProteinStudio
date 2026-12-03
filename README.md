@@ -6,7 +6,7 @@ We developed iProteinStudio because we want designing a protein to become a rout
 
 With iProteinStudio, you can predict protein structures, design new proteins and optimise existing designs on an Apple-silicon Mac. The app brings the models together in a single graphical interface, manages their installation and lets you specify the properties you want to design for. You do not need to write code. If you prefer to work in a terminal or use an AI assistant, the same workflows and results are accessible through the standalone command line and the Model Context Protocol (MCP).
 
-**[Download app (.dmg)](https://github.com/t-j-fryer/iProteinStudio/releases/download/v0.2.48-beta/iProteinStudio-0.2.48-unsigned-beta-apple-silicon.dmg)** · **[All releases](https://github.com/t-j-fryer/iProteinStudio/releases)** · **[Installation](docs/INSTALL_UNSIGNED_BETA.md)** · **[First workflows](docs/QUICKSTART.md)** · **[Documentation](docs/README.md)**
+**[Download app (.dmg)](https://github.com/t-j-fryer/iProteinStudio/releases/download/v0.2.49-beta/iProteinStudio-0.2.49-unsigned-beta-apple-silicon.dmg)** · **[All releases](https://github.com/t-j-fryer/iProteinStudio/releases)** · **[Installation](docs/INSTALL_UNSIGNED_BETA.md)** · **[First workflows](docs/QUICKSTART.md)** · **[Documentation](docs/README.md)**
 
 1. Download the app DMG. Each release also provides `SHA256SUMS.txt` and `BUILD_PROVENANCE.txt` for verification.
 2. Open the DMG and drag **iProteinStudio** to **Applications**.
@@ -16,7 +16,7 @@ With iProteinStudio, you can predict protein structures, design new proteins and
 
 Use the override only for the official release.
 
-The app requires Apple silicon and macOS 14 or later. The recommended RFD4 and ESMFold2 packages require macOS 26.2 or later. Memory use depends on the model, total complex size and prediction settings. Check the [measured footprints and memory review](docs/PERFORMANCE.md). The downloadable [0.2.48 trusted beta](https://github.com/t-j-fryer/iProteinStudio/releases/tag/v0.2.48-beta) is ad hoc signed and uses signed Sparkle updates. [Package requirements](docs/reference/MACOS_SUPPORT.md) · [Distribution and licensing](LICENSING.md)
+The app requires Apple silicon and macOS 14 or later. The recommended RFD4 and ESMFold2 packages require macOS 26.2 or later. Memory use depends on the model, total complex size and prediction settings. Check the [measured footprints and memory review](docs/PERFORMANCE.md). The downloadable [0.2.49 trusted beta](https://github.com/t-j-fryer/iProteinStudio/releases/tag/v0.2.49-beta) is ad hoc signed and uses signed Sparkle updates. [Package requirements](docs/reference/MACOS_SUPPORT.md) · [Distribution and licensing](LICENSING.md)
 
 ## What can I do with iProteinStudio?
 
@@ -56,6 +56,20 @@ The Mac workflows used the same 50 starting families. For BindCraft2 and BoltzGe
 <img src="docs/images/pdl1-design-benchmark-figure1c.png" width="540" alt="PD-L1 designs passing the specified screen per workflow hour. Mac RFD4 beam 240.9 and iterative 62.0, both ESMFold2-Full and AF3. RTX 5090 BindCraft2 Native Pass 9.34 and BoltzGen Native Pass 6.30, direct AF3.">
 
 [Counts, timing and analysis](benchmarks/pdl1/README.md)
+
+## Use Studio in Terminal or over SSH
+
+From a source checkout or archive, stage the CLI and add it to your session.
+
+```bash
+bash install.sh --stage-only
+export PATH="$HOME/.iproteinstudio/bin:$PATH"
+```
+
+Use `studioctl engines list` to check your models, `studioctl predict`
+to preview or submit a fold, and `studioctl watch` to follow it. The CLI also
+supports saved design requests, per-job memory review, ranked results and export.
+[CLI walkthrough](docs/CLI.md) · [Headless install](docs/reference/HEADLESS_INSTALL.md)
 
 ## Reproducibility and access
 

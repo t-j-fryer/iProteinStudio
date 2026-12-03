@@ -203,5 +203,15 @@ class ConfirmationTests(unittest.TestCase):
             with self.assertRaises(common.StudioError):submission.submit(self.request)
             start.assert_not_called()
 
+    def test_cli_review_accepts_campaign_directory_used_by_design_planners(self):
+        plan = dict(id='plan-fixture', sha256='f'*64, kind='iterative_design',
+                    normalized_request=dict(campaign=str(self.out), memory_workloads=[config()]))
+        with patch('iprotein_mcp.plans.load_plan', return_value=plan), \
+             patch('iprotein_mcp.broker.start_job', return_value={'id': 'job-inert'}) as start:
+            review = submission.prepare_memory_review(plan)
+            self.assertEqual(submission.confirm(plan['id'], plan['sha256'], review['report_sha256'])['id'], 'job-inert')
+            start.assert_called_once_with(plan['id'], plan['sha256'])
+            self.assertEqual(common.load_json(self.out/'studio_memory_confirmation.json')['plan_sha256'], plan['sha256'])
+
 
 if __name__=='__main__':unittest.main()

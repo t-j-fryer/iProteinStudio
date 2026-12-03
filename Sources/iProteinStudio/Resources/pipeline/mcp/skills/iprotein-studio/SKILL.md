@@ -13,11 +13,13 @@ installed capabilities. Do not assume the current source checkout is deployed.
 No external server or hosted model is needed merely to operate Studio's local
 engines. Client/server prefixes on tool names vary.
 
-The installed `studioctl` also runs these workflows locally without an MCP
-server. The CLI includes `plan-rfd4`, `plan-recipe`, `review-results`,
-`compare-structures`, `backbone-progression`, and portable exports. Discover
-exact schemas with `studioctl tools --profile run`; named commands accept
-JSON files or `-` for standard input.
+The installed `studioctl` also runs workflows locally without an MCP server.
+Use `studioctl schema COMMAND` for a single request schema, or
+`studioctl tools --profile run` for the full registry. Bridge 68 adds terminal
+workflow previews and per-job confirmation, `watch`, `wait --until-complete`,
+ranked results and exports. Named request commands still accept JSON files
+or `-` for standard input. A workflow preview does not authorize execution.
+An explicit memory override applies only to that frozen plan.
 
 ## Orient and route
 

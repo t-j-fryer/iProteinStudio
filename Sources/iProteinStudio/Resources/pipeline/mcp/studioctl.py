@@ -10,10 +10,11 @@ import sys
 sys.dont_write_bytecode = True
 from pathlib import Path
 
-from server import MCPServer
+from server import MCPServer, TOOLS
 
+from iprotein_mcp import terminal
 from iprotein_mcp.broker import cancel_job, list_jobs, load_state, resume_job, run_worker, start_job, wait_job
-from iprotein_mcp.catalog import detect_engines, list_projects, list_runs, query_results, run_status
+from iprotein_mcp.catalog import detect_engines, list_projects, list_runs, run_status
 from iprotein_mcp.common import StudioError, import_artifact, project_root, project_uuid, workflow_release, runtime_root
 
 
@@ -52,10 +53,11 @@ def read_request(path):
         return json.load(handle)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Stable JSON front controller for iProteinStudio workflows.")
-    sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("doctor")
+def make_parser():
+    parser = argparse.ArgumentParser(prog="studioctl", description="iProteinStudio — Protein design on your own computer",
+                                     epilog=terminal.HELP, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+    sub.add_parser("doctor", description="Check the staged bridge, managed root and packaged schemas. Outputs JSON.")
     tools_list = sub.add_parser("tools", help="Discover the exact deployed MCP tool schemas")
     tools_list.add_argument("--profile", choices=["read", "run"], default="read")
     call = sub.add_parser("call", help="Invoke any deployed read/run MCP tool using a JSON request file")
@@ -76,20 +78,24 @@ def main() -> int:
     runs.add_argument("--project")
     status = sub.add_parser("status")
     status.add_argument("run_id")
-    jobs = sub.add_parser("jobs")
+    jobs = sub.add_parser("jobs", description="List active and recent jobs. Outputs JSON unless --table is selected.")
+    jobs.add_argument("--table", action="store_true", help="Show a concise job table")
     sub.add_parser("jobs-cleanup")
     job_status = sub.add_parser("job-status")
     job_status.add_argument("job_id")
-    results = sub.add_parser("results")
-    results.add_argument("run_id")
-    results.add_argument("--dataset")
-    results.add_argument("--metric")
-    results.add_argument("--hit-only", action="store_true")
-    results.add_argument("--limit", type=int, default=100)
+    results = sub.add_parser("results", description="Preview recorded rows or review an entire candidate snapshot.",
+                             epilog="Example: studioctl results PROJECT/WORKFLOW/RUN --rank --metric ipsae_min --limit 20")
+    terminal.add_review_options(results, legacy=True)
+    results.add_argument("--dataset", help="Result dataset for the bounded legacy preview")
+    results.add_argument("--limit", type=int, default=100, help="Rows to return (default: 100). CSV and summary use the full selection.")
+    results.add_argument("--rank", action="store_true", help="Rank across the entire snapshot and return the first page")
+    results.add_argument("--summary", action="store_true", help="Show counts, metrics and cycle medians for the full snapshot")
+    results.add_argument("--format", choices=("json", "table", "csv"), help="Ranked review output format. CSV includes all matches.")
     imported = sub.add_parser("import")
     imported.add_argument("path")
     for name, tool in REQUEST_COMMANDS.items():
-        command = sub.add_parser(name, help=f"Run the local {tool} command")
+        command = sub.add_parser(name, description=TOOLS[tool]["description"],
+                                 epilog=f"Run studioctl schema {name} to see the exact request contract.")
         command.add_argument("request_json", help="JSON request file or - for stdin")
     desktop = sub.add_parser("_desktop-submit")
     desktop.add_argument("request_json")
@@ -102,9 +108,11 @@ def main() -> int:
     start = sub.add_parser("start")
     start.add_argument("plan_id")
     start.add_argument("plan_sha256")
-    wait = sub.add_parser("wait")
-    wait.add_argument("job_id")
-    wait.add_argument("--timeout", type=int, default=30)
+    wait = sub.add_parser("wait", description="Poll the shared queue, or block until the job completes.",
+                          epilog="Completion exit codes: 0 completed, 1 failed/cancelled, 2 error, 124 timeout, 130 interrupted.")
+    wait.add_argument("job_id", help="Job ID from submission or studioctl jobs")
+    wait.add_argument("--timeout", type=int, help="Poll seconds (default: 30, max: 55) or total deadline with --until-complete (default: none)")
+    wait.add_argument("--until-complete", action="store_true", help="Return only at a terminal state or the supplied deadline")
     cancel = sub.add_parser("cancel")
     cancel.add_argument("job_id")
     resume = sub.add_parser("resume")
@@ -114,10 +122,17 @@ def main() -> int:
         command.add_argument("job_id")
     worker = sub.add_parser("_run-job")
     worker.add_argument("--job-id", required=True)
-    args = parser.parse_args()
+    terminal.add_commands(sub)
+    return parser
+
+
+def main() -> int:
+    args = make_parser().parse_args()
     try:
+        result = terminal.dispatch(args, MCPServer, TOOLS, REQUEST_COMMANDS, read_request, emit)
+        if result is not None:
+            return result
         if args.command == "tools":
-            from server import TOOLS
             server = MCPServer(args.profile)
             emit({"profile": args.profile, "tools": [{"name": name, **TOOLS[name]} for name in sorted(set(server.allowed))]})
         elif args.command == "call":
@@ -181,8 +196,6 @@ def main() -> int:
             directory = state_path(args.job_id).parent
             emit(dict(job=state, lines=tail_text(directory / "pipeline.log", 500),
                       worker_lines=tail_text(directory / "job.log", 100)))
-        elif args.command == "results":
-            emit(query_results(args.run_id, args.dataset, args.metric, args.hit_only, args.limit))
         elif args.command == "import":
             emit(import_artifact(args.path))
         elif args.command in REQUEST_COMMANDS:
@@ -197,7 +210,7 @@ def main() -> int:
         elif args.command == "start":
             emit(start_job(args.plan_id, args.plan_sha256))
         elif args.command == "wait":
-            emit(wait_job(args.job_id, args.timeout))
+            emit(wait_job(args.job_id, args.timeout if args.timeout is not None else 30))
         elif args.command == "cancel":
             emit(cancel_job(args.job_id))
         elif args.command == "resume":
@@ -205,9 +218,12 @@ def main() -> int:
         elif args.command == "_run-job":
             return run_worker(args.job_id)
         return 0
-    except (StudioError, OSError, json.JSONDecodeError) as exc:
-        print(json.dumps({"error": str(exc)}), file=sys.stderr)
+    except (StudioError, OSError, json.JSONDecodeError, UnicodeError) as exc:
+        message = str(exc) if terminal.human_errors(args) else json.dumps({"error": str(exc)})
+        print(message, file=sys.stderr)
         return 2
+    except KeyboardInterrupt:
+        return 130
 
 
 if __name__ == "__main__":

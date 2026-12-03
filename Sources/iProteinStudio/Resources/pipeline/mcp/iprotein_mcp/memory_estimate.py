@@ -229,7 +229,7 @@ def for_plan(plan, machine=None):
     return result
 
 
-def describe(report):
+def describe(report, *, include_prompt=True):
     """Short, factual text for the native confirmation; no scientific input text."""
     lines = []
     if report.get('total_gib') is not None: lines.append(f"This Mac has {report['total_gib']:.0f} GiB of installed memory.")
@@ -252,5 +252,6 @@ def describe(report):
     lines += report['notes']
     if not report['details'] and not report['notes']: lines.append('This preparation stage loads no prediction model.')
     lines.append('These are planning estimates from the M4 Max benchmarks, not guaranteed upper limits. Loading, other apps and different Macs can increase memory use; macOS may swap or stop the process.')
-    lines.append('Proceed with these saved settings? This choice applies only to this run.')
+    if include_prompt:
+        lines.append('Proceed with these saved settings? This choice applies only to this run.')
     return '\n\n'.join(lines)

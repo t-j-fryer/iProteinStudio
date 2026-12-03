@@ -5,15 +5,20 @@ import io
 import json
 import os
 from pathlib import Path
+import platform
+import signal
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
+import zipfile
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 BRIDGE = ROOT / "Sources/iProteinStudio/Resources/pipeline/mcp"
+RESOURCES = BRIDGE.parents[1]
 sys.path.insert(0, str(BRIDGE))
 from studioctl import REQUEST_COMMANDS
 
@@ -38,12 +43,62 @@ class CLIRequests(unittest.TestCase):
             "files": {str(pdb): hashlib.sha256(pdb.read_bytes()).hexdigest()}, "result": result,
         }))
 
-    def cli(self, *args, payload=None, status=0):
-        response = subprocess.run([sys.executable, "-B", str(BRIDGE / "studioctl.py"), *args],
+    def command(self, *args):
+        return [sys.executable, "-B", str(BRIDGE / "studioctl.py"), *args]
+
+    def execute(self, *args, payload=None, status=0):
+        response = subprocess.run(self.command(*args),
                                   input=json.dumps(payload) if payload is not None else None,
-                                  cwd=self.root, env=self.env, text=True, capture_output=True)
+                                  cwd=self.root, env=self.env, text=True, capture_output=True, timeout=30)
         self.assertEqual(response.returncode, status, response.stderr)
-        return json.loads(response.stdout if status == 0 else response.stderr)
+        return response
+
+    def cli(self, *args, payload=None, status=0):
+        response = self.execute(*args, payload=payload, status=status)
+        return json.loads(response.stdout if status == 0 else response.stderr.splitlines()[-1])
+
+    def stage_with_fixture_prediction(self):
+        subprocess.run([sys.executable, str(RESOURCES / "pipeline/scripts/stage_assets.py"),
+                        "--resources", str(RESOURCES), "--root", str(self.root)],
+                       capture_output=True, text=True, check=True, timeout=30, env=self.env)
+        # Keep all real control, admission and queue code. Replace only the
+        # selected inference command inside this isolated test installation.
+        (self.root / 'rfd3_scripts/predict_batch.py').write_text('''import csv, json, sys, time
+from pathlib import Path
+config = json.loads(Path(sys.argv[-1]).read_text())
+output = Path(config['output'])
+print('IPROTEINSTUDIO_PROGRESS|engine=fixture|stage=prediction|completed=0|total=1', flush=True)
+time.sleep(2)
+with (output / 'predictions.csv').open('w') as handle:
+    writer = csv.writer(handle)
+    writer.writerows([['name', 'predictor', 'plddt'], ['synthetic', 'boltz', '81']])
+structure = output / 'synthetic.pdb'
+structure.write_text('ATOM      1  CA  ALA A   1       1.000   2.000   3.000  1.00 81.00           C\\nEND\\n')
+(output / 'confidence.json').write_text(json.dumps({'plddt': 81}))
+receipts = output / '.studio_live_results'
+receipts.mkdir()
+stat = structure.stat()
+(receipts / 'fixture.json').write_text(json.dumps({
+    'schema': 1, 'job': 'synthetic', 'engine': 'boltz',
+    'artifacts': [{'structure': structure.name, 'confidence': 'confidence.json', 'sample': 'synthetic',
+                   'size': stat.st_size, 'mtime_ns': str(stat.st_mtime_ns)}],
+}))
+print('IPROTEINSTUDIO_PROGRESS|engine=fixture|stage=prediction|completed=1|total=1', flush=True)
+''')
+        (self.root / 'setup_pipeline.sh').write_text('''#!/bin/bash
+if [[ "$1" = '--detect' ]]; then
+    printf '%s\n' 'NHSTATE|boltz|ok|Fixture engine'
+else
+    printf '%s\n' "$@" > "$NANOHUNTER_ROOT/fixture-installer-options"
+fi
+''')
+
+    def frozen_request(self):
+        config = self.root / 'fixture-request.json'
+        config.write_text(json.dumps(dict(project='demo', memory_policy='override', request=dict(
+            predictors=['boltz'], offline_only=True, jobs=[dict(name='fixture', chains=[
+                dict(id='A', kind='protein', sequence='ACDEFGHIKLMNPQRSTVWY' * 8, msa='empty')])]))))
+        return str(config)
 
     def test_direct_commands_use_the_deployed_run_schemas(self):
         registry = self.cli("tools", "--profile", "run")
@@ -70,6 +125,158 @@ class CLIRequests(unittest.TestCase):
         self.assertTrue(Path(record["local_path"]).is_file())
         rejected = self.cli("call", "results_review_export", "-", payload=request, status=2)
         self.assertIn("profile", rejected["error"])
+
+    def test_human_help_schema_and_snapshot_review(self):
+        self.assertIn('Workflows', self.execute('--help').stdout)
+        self.assertEqual(self.cli('schema', 'predict')['name'], 'prediction_plan')
+        self.assertEqual(self.cli('config', 'new', 'minibinder')['request']['task'], 'protein')
+        self.assertIn('1 selected / 1', self.execute('results', self.run_id, '--summary').stdout)
+        result = self.cli('results', self.run_id, '--rank', '--limit', '1')
+        self.assertEqual(result['candidates'][0]['metrics']['ipsae_min'], 0.7)
+        csv = self.execute('results', self.run_id, '--format', 'csv', '--rule', 'ipsae_min', '>=', '0.6').stdout
+        self.assertIn('ipsae_min', csv)
+        self.assertIn('0.7', csv)
+        archive = self.root / 'results.zip'
+        self.cli('export', self.run_id, '--output', str(archive), '--json')
+        with zipfile.ZipFile(archive) as handle:
+            self.assertEqual(set(handle.namelist()), {'designs.csv', 'review.json'})
+        self.assertIn('already exists', self.cli('export', self.run_id, '--output', str(archive), status=2)['error'])
+        shortlist = self.root / 'shortlist.zip'
+        self.execute('export', self.run_id, '--include-structures', '1', '--output', str(shortlist))
+        with zipfile.ZipFile(shortlist) as handle:
+            self.assertTrue(any(path.endswith('.pdb') for path in handle.namelist()))
+
+    def test_preview_install_and_memory_approval_boundaries(self):
+        self.stage_with_fixture_prediction()
+        self.assertIn('assets are staged', self.execute('setup').stdout)
+        self.assertIn('Installed', self.execute('engines', 'list').stdout)
+        install = self.cli('engines', 'install', 'boltz', '--preview', '--json')
+        self.assertEqual(install['plan']['normalized_request']['arguments'], ['--with-boltz'])
+        fasta = RESOURCES / 'examples/t4_lysozyme/target.fasta'
+        preview = self.cli('predict', str(fasta), '--preview', '--json')
+        config = preview['plan']['normalized_request']['config']
+        self.assertEqual(config['predictors'], ['boltz'])
+        self.assertFalse(config['msa']['allow_server'])
+        self.assertEqual(len(config['jobs']), 1)
+        self.assertFalse(preview['submitted'])
+        (self.root / 'setup_pipeline.sh').write_text('#!/bin/bash\necho "NHSTATE|boltz|missing|Fixture missing"\n')
+        missing = self.cli('predict', str(fasta), '--preview', '--json', status=2)
+        self.assertIn('studioctl engines install boltz', missing['error'])
+        request = self.frozen_request()
+        declined = self.cli('predict', '--config', request, '--json')
+        self.assertFalse(declined['submitted'])
+        error = self.cli('predict', '--config', request, '--yes', '--json', status=2)
+        self.assertIn('allow-memory-override', error['error'])
+        self.assertEqual(self.cli('jobs'), {'jobs': []})
+
+    def test_executable_recipe_preview_preserves_recipe_digest(self):
+        self.stage_with_fixture_prediction()
+        parameters = json.loads(Path(self.frozen_request()).read_text())
+        policy = parameters.pop('memory_policy')
+        recipe = dict(schema_version=2, route='prediction', parameters=parameters)
+        response = self.cli('predict', '--config', '-', '--preview', '--json',
+                            payload=dict(recipe, memory_policy=policy))
+        saved = response['plan']['normalized_request']['pipeline_recipe']
+        self.assertEqual(saved['recipe'], recipe)
+        self.assertEqual(len(saved['recipe_sha256']), 64)
+        self.assertFalse(response['submitted'])
+
+    def test_rfd3_native_prediction_structure_column_is_reviewable(self):
+        run_id = 'demo/rfd3_runs/native-metrics'
+        run = self.root / 'projects' / run_id
+        holo = run / 'predictions/holo'
+        holo.mkdir(parents=True)
+        (run / 'campaign_progress.json').write_text('{}')
+        (holo / 'fixture.cif').write_text('data_fixture\n')
+        (holo / 'confidence.json').write_text('{"complex_plddt": 0.8}')
+        (holo / 'prediction_metrics.csv').write_text(
+            'design,predictor,structure,confidence_json,complex_plddt\n'
+            'family_1,esmfold2-fast-mlx,predictions/holo/fixture.cif,predictions/holo/confidence.json,0.8\n')
+        listing = self.cli('list-candidates', '-', payload={'run_id': run_id})
+        artifact = listing['candidates'][0]['artifacts'][0]
+        self.assertEqual(artifact['path'], 'predictions/holo/fixture.cif')
+        self.assertEqual(artifact['confidence_json'], 'predictions/holo/confidence.json')
+        self.assertEqual(self.cli('results', run_id, '--rank')['candidates'][0]['metrics']['complex_plddt'], 80.0)
+
+    def test_interactive_override_defaults_to_no(self):
+        self.stage_with_fixture_prediction()
+        request = self.frozen_request()
+        master, slave = os.openpty()
+        try:
+            with subprocess.Popen(self.command('predict', '--config', request), stdin=slave,
+                                  env=self.env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
+                os.write(master, b'\n')
+                out, err = process.communicate(timeout=20)
+            self.assertEqual(process.returncode, 0, err)
+            self.assertIn('Override memory admission and submit this job? [y/N]', err)
+            self.assertIn('Preview saved. No job submitted.', out)
+            self.assertEqual(self.cli('jobs'), {'jobs': []})
+        finally:
+            os.close(master)
+            os.close(slave)
+
+    def test_monitor_keeps_waiting_after_status_changes_and_does_not_cancel(self):
+        root = self.root / 'agent/jobs/job-fixture'
+        root.mkdir(parents=True)
+        state = root / 'state.json'
+        row = dict(id='job-fixture', status='queued', stage='queued')
+        state.write_text(json.dumps(row))
+        with subprocess.Popen(self.command('watch', 'job-fixture'), env=self.env, text=True,
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE) as watcher:
+            self.assertIn('queued', watcher.stdout.readline())
+            watcher.send_signal(signal.SIGINT)
+            self.assertEqual(watcher.wait(timeout=5), 130)
+        self.assertEqual(json.loads(state.read_text())['status'], 'queued')
+        self.assertFalse((root / 'cancel.json').exists())
+        self.execute('wait', 'job-fixture', '--until-complete', '--timeout', '0', status=124)
+        with subprocess.Popen(self.command('wait', 'job-fixture', '--until-complete', '--timeout', '10'),
+                              env=self.env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as waiter:
+            row.update(status='running', stage='prediction')
+            pending = state.with_suffix('.new')
+            pending.write_text(json.dumps(row))
+            pending.replace(state)
+            time.sleep(1.5)
+            self.assertIsNone(waiter.poll())
+            row.update(status='completed', stage='done')
+            pending.write_text(json.dumps(row))
+            pending.replace(state)
+            output, err = waiter.communicate(timeout=5)
+        self.assertEqual(waiter.returncode, 0, err)
+        self.assertEqual(json.loads(output)['status'], 'completed')
+        state.write_text(json.dumps(dict(row, status='failed')))
+        self.execute('wait', 'job-fixture', '--until-complete', status=1)
+
+    @unittest.skipUnless(platform.system() == 'Darwin', 'managed worker uses native macOS process tracking')
+    def test_real_queue_with_cpu_fixture(self):
+        from iprotein_mcp.process_tree import ProcessInspectionUnavailable, snapshot
+        try:
+            snapshot()
+        except ProcessInspectionUnavailable as exc:
+            self.skipTest(str(exc))
+        self.stage_with_fixture_prediction()
+        install = self.cli('engines', 'install', 'boltz', '--yes', '--json')
+        self.cli('wait', install['id'], '--until-complete', '--timeout', '15')
+        self.assertEqual((self.root / 'fixture-installer-options').read_text().strip(), '--with-boltz')
+        request = self.frozen_request()
+        job = self.cli('predict', '--config', request, '--yes', '--allow-memory-override', '--json')
+        watch = self.execute('watch', job['id'], '--timeout', '15')
+        self.assertIn('fixture: prediction', watch.stdout)
+        self.assertIn('completed', watch.stdout)
+        end = self.cli('wait', job['id'], '--until-complete')
+        run = Path(end['output_root'])
+        review = json.loads((run / 'studio_memory_confirmation.json').read_text())
+        self.assertEqual(review['plan_sha256'], job['plan_sha256'])
+        self.assertEqual(review['choice'], 'proceed')
+        self.assertIn('synthetic', (run / 'predictions.csv').read_text())
+        run_id = run.relative_to(self.root / 'projects').as_posix()
+        summary = self.execute('results', run_id, '--summary').stdout
+        self.assertIn('1 selected / 1', summary)
+        self.assertIn('plddt', summary)
+        archive = self.root / 'prediction-results.zip'
+        self.execute('export', run_id, '--output', str(archive))
+        with zipfile.ZipFile(archive) as handle:
+            self.assertIn(b'synthetic', handle.read('designs.csv'))
+            self.assertIn(b'81', handle.read('designs.csv'))
 
 
 class WorkedRFD4Plans(unittest.TestCase):

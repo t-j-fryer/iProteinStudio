@@ -1,6 +1,6 @@
 # Studio pipeline identity. Included in managed installation receipts and immutable snapshots.
 studio_workflow_release: WORKFLOW_RELEASE.json
-workflow_generation: 2026113002
+workflow_generation: 2026120301
 bridge_version_file: mcp/MCP_VERSION
 upstream_repo: https://github.com/t-j-fryer/iProteinHunter.git
 upstream_commit: 434b8fff6d7d220db57ccafb4b0bd3883dbfe18e

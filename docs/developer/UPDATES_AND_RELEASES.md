@@ -56,7 +56,7 @@ Developer ID signed or notarized. Sparkle signatures verify continuity with the
 project's key; they do not replace Apple's identity/notarization checks or the
 first-install Gatekeeper approval.
 
-The 0.2.48 trusted beta is build 122. It bundles CLI/MCP bridge 67 and workflow generation 2026113002. [Historical qualification receipts](../../Validation/README.md)
+The 0.2.49 trusted beta is build 123. It bundles CLI/MCP bridge 68 and workflow generation 2026120301. [Historical qualification receipts](../../Validation/README.md)
 
 ## Maintainer release procedure
 

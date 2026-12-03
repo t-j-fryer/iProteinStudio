@@ -652,6 +652,9 @@ def _rfd3_overview(root: Path, limit: int) -> Dict[str, Any]:
             if not derivative:
                 continue
             row = {**raw, **rmsd_rows.get(derivative, {}), **verdict_rows.get(derivative, {})}
+            structure = raw.get('pdb') or raw.get('structure') or raw.get('structure_path')
+            if structure:
+                row['pdb'] = structure
             parent = parent_for(derivative, row)
             group = groups.setdefault(parent, {"primary_artifacts": [], "variants": {}})
             variant = group["variants"].setdefault(derivative, {

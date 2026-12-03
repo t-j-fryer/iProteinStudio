@@ -14,6 +14,10 @@ Optional RCSB discovery queries an external service for public structures. Verif
 
 [Privacy](../PRIVACY.md) · [Headless setup](reference/HEADLESS_INSTALL.md) · [MCP transport and remote access](../Sources/iProteinStudio/Resources/pipeline/mcp/README.md)
 
+For a local terminal session, `studioctl schema COMMAND` shows one deployed
+request contract. The terminal offers previews, per-job confirmation and the
+same managed results as the bridge. [Terminal walkthrough](CLI.md)
+
 ## Try an assistant-driven campaign
 
 Open the demo workspace, provide the bundled T4 lysozyme target and connect a client with the run profile. For example:

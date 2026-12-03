@@ -141,18 +141,25 @@ def rfd3_runtime_scripts(root: Path) -> List[Path]:
     return list(dict.fromkeys(scripts))
 
 
+class MemoryAdmissionError(StudioError):
+    """A refusal from memory admission, distinct from input or runtime errors."""
+
+
 def _persist(kind: str, project: str, normalized: Dict[str, Any], preview: List[str], resource_class: str, provenance: List[Dict[str, Any]]) -> Dict[str, Any]:
     from .memory import check_plan, configs_for_plan
     normalized = {**normalized, 'memory_policy': requested_policy(normalized)}
     try:
         workloads = configs_for_plan(kind, normalized)
-    except StudioError:
+    except StudioError as exc:
         if normalized['memory_policy'] != 'override':
-            raise
+            raise MemoryAdmissionError(str(exc)) from exc
         workloads = []
     if workloads:
         normalized = {**normalized, 'memory_workloads': workloads}
-    memory = check_plan(kind, normalized)
+    try:
+        memory = check_plan(kind, normalized)
+    except StudioError as exc:
+        raise MemoryAdmissionError(str(exc)) from exc
     if memory is not None:
         normalized = {**normalized, 'memory_admission': memory}
     from .composition import PLAN_CONTEXT
