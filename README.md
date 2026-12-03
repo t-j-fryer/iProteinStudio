@@ -8,6 +8,14 @@ With iProteinStudio, you can predict protein structures, design new proteins and
 
 **[Download app (.dmg)](https://github.com/t-j-fryer/iProteinStudio/releases/download/v0.2.48-beta/iProteinStudio-0.2.48-unsigned-beta-apple-silicon.dmg)** · **[All releases](https://github.com/t-j-fryer/iProteinStudio/releases)** · **[Installation](docs/INSTALL_UNSIGNED_BETA.md)** · **[First workflows](docs/QUICKSTART.md)** · **[Documentation](docs/README.md)**
 
+1. Download the app DMG. Each release also provides `SHA256SUMS.txt` and `BUILD_PROVENANCE.txt` for verification.
+2. Open the DMG and drag **iProteinStudio** to **Applications**.
+3. Eject the DMG and launch the copy in Applications.
+4. If macOS blocks the launch, open **System Settings → Privacy & Security** and choose **Open Anyway** for this app, then confirm **Open**.
+5. In Studio, choose the engines needed for your work and review their download and disk-space requirements before installing.
+
+Use the override only for the official release.
+
 The app requires Apple silicon and macOS 14 or later. The recommended RFD4 and ESMFold2 packages require macOS 26.2 or later. Memory use depends on the model, total complex size and prediction settings. Check the [measured footprints and memory review](docs/PERFORMANCE.md). The downloadable [0.2.48 trusted beta](https://github.com/t-j-fryer/iProteinStudio/releases/tag/v0.2.48-beta) is ad hoc signed and uses signed Sparkle updates. [Package requirements](docs/reference/MACOS_SUPPORT.md) · [Distribution and licensing](LICENSING.md)
 
 ## What can I do with iProteinStudio?
