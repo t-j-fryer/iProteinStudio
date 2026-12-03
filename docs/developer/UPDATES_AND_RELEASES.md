@@ -62,7 +62,9 @@ The 0.2.48 trusted beta is build 122. It bundles CLI/MCP bridge 67 and workflow 
 
 1. Update `VERSION`, increase `BUILD_NUMBER`, and add concise release notes to
    `CHANGELOG.md`. Increase `pipeline/mcp/MCP_VERSION` when the staged bridge
-   changes. Keep the app's bundle identifier and Sparkle public key stable.
+   changes. Set the README’s **Download app (.dmg)** link to the versioned DMG
+   asset URL for the release. GitHub’s latest release alias excludes
+   prereleases. Keep the app's bundle identifier and Sparkle public key stable.
 2. Run the relevant [tests](TESTING.md) and `swift build`. Commit a clean release
    checkout. Never include model weights or unrelated local experiments.
 3. Publish the current trusted-beta channel:
@@ -75,10 +77,11 @@ The 0.2.48 trusted beta is build 122. It bundles CLI/MCP bridge 67 and workflow 
    ZIP, generates the appcast, publishes `vVERSION-beta` with its assets, then
    commits/pushes the generated feed to `main`. Existing published versions must
    not be overwritten: increment the version/build for a correction.
-4. Verify the GitHub asset sizes/digests, the live appcast URL, its build number
-   and ZIP signature. Confirm a previous distribution bundle uses the same feed
-   and public key. Record what was tested, including whether an actual updater
-   installation on another Mac was performed.
+4. Verify that the live README’s DMG link downloads without signing in.
+   Check the GitHub asset sizes and digests, the live appcast URL, its build
+   number and ZIP signature. Confirm a previous distribution bundle uses the
+   same feed and public key. Record what was tested, including whether an
+   actual updater installation on another Mac was performed.
 
 For a local package without publication, use `--unsigned-beta`. The
 `--allow-dirty` option creates a clearly marked local-only test artifact and
