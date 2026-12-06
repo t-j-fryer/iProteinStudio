@@ -20,6 +20,19 @@ import Foundation
         precondition(RFD4Request.searchFromStructures(task: .protein, policy: .greedy, paths: []) == nil)
         var motifRequest = RFD4Request(); motifRequest.task = .motif; motifRequest.source = "motif.pdb"
         var motif = RFD4Motif(); motif.residues = [.init(chain: "A", residue: 10, atoms: ["N", "CA", "C", "O"])]
+        precondition(motif.coordinate_mode == "absolute" && motif.fix_sequence && !motif.unindexed && motif.group_segments)
+        precondition(motif.scaffoldLength == 41...41 && !motif.hasSeparatedSegments)
+        var twoStretches = motif
+        twoStretches.residues += [.init(chain: "A", residue: 20, atoms: ["CA"]), .init(chain: "A", residue: 21, atoms: ["CA"])]
+        precondition(twoStretches.scaffoldLength == 53...53 && twoStretches.hasSeparatedSegments)
+        twoStretches.prefix = [15, 25]
+        precondition(twoStretches.scaffoldLength == 48...58)
+        twoStretches.unindexed = true
+        precondition(twoStretches.scaffoldLength == 45...55)
+        twoStretches.linker = [0, 0]
+        precondition(twoStretches.scaffoldLength == 35...45)
+        twoStretches.prefix = [25, 15]
+        precondition(twoStretches.scaffoldLength == nil && !twoStretches.issues.isEmpty)
         motifRequest.motif = motif; precondition(motifRequest.validationIssues.isEmpty)
         motifRequest.optimized_kernels = false
         let motifCopy = try JSONDecoder().decode(RFD4Request.self, from: JSONEncoder().encode(motifRequest))

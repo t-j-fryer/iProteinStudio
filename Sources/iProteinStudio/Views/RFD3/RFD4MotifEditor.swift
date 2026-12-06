@@ -30,8 +30,8 @@ struct RFD4MotifEditor: View {
     var body: some View {
         ScrollView {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Choose the motif to scaffold").font(.title2)
-            Text("Select residues on the structure or in the list, then choose the atoms to condition. Amber spheres mark the chosen atoms. RFD4 conditions generation on this geometry; inspect the generated motif because coordinates are not guaranteed to match exactly.").font(.callout)
+            Text("Choose what to keep in the new protein").font(.title2)
+            Text("Click residues in the structure or select them in the list. Studio starts with the backbone atoms. Amber spheres show which atoms RFD4 will try to preserve.").font(.callout)
             if inspector.running { ProgressView("Reading native residue and atom identities…") }
             if let error = inspector.error { Text(error).foregroundStyle(.red).textSelection(.enabled) }
             if sourceChanged { Text("The source file changed. Choose the motif again on the current structure.").foregroundStyle(.orange) }
@@ -48,11 +48,13 @@ struct RFD4MotifEditor: View {
                                         selected.wrappedValue = on ? selected.wrappedValue + [residue.id] : selected.wrappedValue.filter { $0 != residue.id }
                                     }))
                                     if let index = motif.residues.firstIndex(where: { $0.id == residue.id }) {
-                                        DisclosureGroup("Coordinate atoms: " + motif.residues[index].atoms.joined(separator: ", ")) {
+                                        DisclosureGroup("Atoms to preserve · " + motif.residues[index].atoms.joined(separator: ", ")) {
                                             HStack {
                                                 Button("Backbone") { motif.residues[index].atoms = residue.atoms.filter { ["N", "CA", "C", "O"].contains($0) } }
-                                                Button("All atoms") { motif.residues[index].atoms = residue.atoms }
+                                                Button("All heavy atoms") { motif.residues[index].atoms = residue.atoms }
                                             }
+                                            Text("Use Backbone to keep the local shape and let side chains repack. Tick individual side-chain atoms if their positions matter.")
+                                                .font(.caption).foregroundStyle(.secondary)
                                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 70))], alignment: .leading) {
                                                 ForEach(residue.atoms, id: \.self) { atom in
                                                     Toggle(atom, isOn: Binding(get: { motif.residues[index].atoms.contains(atom) }, set: { on in
@@ -69,12 +71,12 @@ struct RFD4MotifEditor: View {
                     }.frame(width: 345)
                 }
                 HStack {
-                    Text("\(motif.residues.count) residues · \(motif.residues.reduce(0) { $0 + $1.atoms.count }) coordinate atoms")
+                    Text("\(motif.residues.count) residues · \(motif.residues.reduce(0) { $0 + $1.atoms.count }) atoms selected")
                     Button("Clear all") { motif.residues = [] }
                 }
-                DisclosureGroup("Retain binding partners from this complex") {
+                DisclosureGroup("Keep binding partners (optional)") {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Choose the partner side of a protein interface, bound small molecules, or both. They stay in the source motif’s coordinate frame during generation. The motif-bearing chain becomes the new scaffold; unselected source chains are omitted.").font(.caption)
+                        Text("Select other protein chains or bound molecules to include while RFD4 builds the new protein. Leave everything clear to design the protein on its own.").font(.caption)
                         ForEach(inventory.chains) { chain in
                             Toggle("Protein chain \(chain.chain) · \(chain.sequence.count) residues", isOn: Binding(get: { (motif.partner_chains ?? []).contains(chain.chain) }, set: { on in
                                 var chains = motif.partner_chains ?? []; chains.removeAll { $0 == chain.chain }; if on { chains.append(chain.chain) }; motif.partner_chains = chains
@@ -85,31 +87,13 @@ struct RFD4MotifEditor: View {
                                 var ids = motif.ligand_ids ?? []; ids.removeAll { $0 == ligand.id }; if on { ids.append(ligand.id) }; motif.ligand_ids = ids
                             }))
                         }
-                        Button("Clear retained partners") { motif.partner_chains = nil; motif.ligand_ids = nil }
-                        Text("A separate sequence has no binding pose. Use Predict from sequence with both chains to prepare a proposed complex first, then select the motif and partner here. Covalently attached ligands and nucleic acids require a separate workflow.").font(.caption).foregroundStyle(.secondary)
+                        Button("Clear partners") { motif.partner_chains = nil; motif.ligand_ids = nil }
+                        Text("For a protein partner supplied as a sequence, first predict a structure with both proteins. Covalently attached ligands and nucleic acids require a separate workflow.").font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 Divider()
-                HStack(alignment: .top, spacing: 28) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Picker("Motif geometry", selection: $motif.coordinate_mode) {
-                            Text("Absolute-coordinate conditioning").tag("absolute")
-                            Text("Relative-coordinate conditioning (one group)").tag("relative")
-                        }
-                        Toggle("Keep motif residue identities", isOn: $motif.fix_sequence)
-                        Text("Backbone-only coordinates can allow sequence redesign. Selected sidechain atoms require the residue identity to stay fixed.").font(.caption).foregroundStyle(.secondary)
-                        Toggle("Let RFD4 place motif residues along the scaffold", isOn: $motif.unindexed)
-                        if motif.unindexed { Toggle("Keep relative spacing within each contiguous motif segment", isOn: $motif.group_segments) }
-                        Text(motif.unindexed ? "Unindexed residues can move in sequence. Geometry remains conditioned; groups retain offsets within each selected segment." : "Indexed residues follow the order and generated segment lengths below.").font(.caption).foregroundStyle(.secondary)
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("New scaffold residues · minimum / maximum").font(.headline)
-                        bounds("Before motif", values: $motif.prefix)
-                        bounds("Between separated motif segments", values: $motif.linker)
-                        bounds("After motif", values: $motif.suffix)
-                        Text(motif.unindexed ? "Free placement: motif residues occupy generated positions. Final length is the sum of these segments; their labels do not fix motif locations. Use 0 / 0 to omit a segment." : "Indexed placement: final length adds the selected motif residues to these segments. Equal bounds fix the length; 0 / 0 omits a segment.").font(.caption).foregroundStyle(.secondary)
-                    }.frame(width: 360)
-                }
+                lengthSection
+                advancedOptions
             }
             ForEach(motif.issues, id: \.self) { Text($0).font(.caption).foregroundStyle(.orange) }
             HStack {
@@ -134,6 +118,76 @@ struct RFD4MotifEditor: View {
             }
             .onDisappear { inspector.cancel() }
     }
+    private var lengthSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("New protein length").font(.headline)
+                if let length = motif.scaffoldLength {
+                    Text(length.lowerBound == length.upperBound
+                         ? "\(length.lowerBound) residues"
+                         : "\(length.lowerBound)–\(length.upperBound) residues")
+                        .monospacedDigit()
+                }
+            }
+            Text(motif.unindexed
+                 ? "RFD4 fits the selected motif residues within this length."
+                 : "The total includes the selected residues and the new residues around them.")
+                .font(.caption).foregroundStyle(.secondary)
+
+            DisclosureGroup("Edit length settings") {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Enter the same number twice for an exact length, or a minimum and maximum for a range. Enter 0 and 0 to skip a segment.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    HStack {
+                        Spacer()
+                        Text("Min").frame(width: 65)
+                        Text("/").hidden()
+                        Text("Max").frame(width: 65)
+                    }.font(.caption).foregroundStyle(.secondary)
+                    bounds(motif.unindexed ? "First length contribution" : "Before the first selected stretch", values: $motif.prefix)
+                    bounds(motif.unindexed ? "Extra length per gap in the selection" : "Per gap between selected stretches", values: $motif.linker)
+                    bounds(motif.unindexed ? "Last length contribution" : "After the last selected stretch", values: $motif.suffix)
+                    if !motif.hasSeparatedSegments {
+                        Text("The per-gap length applies only when you select two or more separate stretches.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    if motif.unindexed {
+                        Text("These fields size the chain. RFD4 chooses where the motif goes within it.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }.padding(.vertical, 4)
+            }
+        }.frame(maxWidth: 500, alignment: .leading)
+    }
+
+    private var advancedOptions: some View {
+        DisclosureGroup("Advanced motif options") {
+            VStack(alignment: .leading, spacing: 8) {
+                Toggle("Keep original amino acids", isOn: $motif.fix_sequence)
+                Text("Turn this off to let RFD4 change the amino acids at the selected positions. To do that, select only backbone atoms.")
+                    .font(.caption).foregroundStyle(.secondary)
+
+                Picker("Motif in 3D", selection: $motif.coordinate_mode) {
+                    Text("Use input coordinates").tag("absolute")
+                    Text("Let the motif move as one group").tag("relative")
+                }
+                Text(motif.coordinate_mode == "absolute"
+                     ? "RFD4 uses the selected atoms’ positions from the input structure."
+                     : "RFD4 uses the shape of the selected atoms and can move or rotate them together. Any retained partners stay in the same group.")
+                    .font(.caption).foregroundStyle(.secondary)
+
+                Toggle("Let RFD4 choose positions in the new sequence", isOn: $motif.unindexed)
+                Text(motif.unindexed
+                     ? "RFD4 chooses where the motif goes along the sequence. It still uses your selected atoms as a 3D guide."
+                     : "The length settings place the selected stretches along the new sequence in their original order.")
+                    .font(.caption).foregroundStyle(.secondary)
+                if motif.unindexed {
+                    Toggle("Keep consecutive motif residues together", isOn: $motif.group_segments)
+                }
+            }.padding(.vertical, 4)
+        }
+    }
+
     private func bounds(_ label: String, values: Binding<[Int]>) -> some View {
         HStack {
             Text(label).frame(maxWidth: .infinity, alignment: .leading)

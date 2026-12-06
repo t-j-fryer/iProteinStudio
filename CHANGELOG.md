@@ -1,5 +1,11 @@
 # iProteinStudio release notes
 
+## 0.2.50 (build 126)
+
+- Simplifies the guided RFD4 motif editor. It shows the new protein length as residues are selected and explains how backbone, individual side-chain atoms and binding partners affect the request.
+- Moves length ranges, 3D geometry and sequence placement into separate expandable panels. Defaults and saved requests retain the same scientific settings.
+- Continues to bundle CLI/MCP bridge 68 and workflow generation 2026120301.
+
 ## 0.2.49 (build 123)
 
 - Adds a terminal walkthrough with lightweight setup, engine management, FASTA prediction, design and optimisation previews, and per-job memory confirmation.

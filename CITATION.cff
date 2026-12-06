@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: Fryer
     given-names: Thomas J.
-version: "0.2.49"
-date-released: 2026-12-03
+version: "0.2.50"
+date-released: 2026-12-05
 repository-code: https://github.com/t-j-fryer/iProteinStudio
 preferred-citation:
   type: unpublished

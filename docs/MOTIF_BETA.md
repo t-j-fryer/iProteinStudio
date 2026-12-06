@@ -4,6 +4,21 @@ Use a motif workflow when a new scaffold must preserve an existing arrangement o
 
 RFD4 supports guided motif authoring and partner-aware assessment. RFdiffusion3 can generate backbones around structural constraints. Choose the generator first and check which constraints its form accepts. A successful input check confirms that the mapping is interpretable. To assess recovery, compare the predicted structure against the original mapped motif.
 
+## Pick a motif in RFD4
+
+Open **Design → Motif scaffolding** and choose a source structure. Click
+residues in the viewer or choose them in the list. Studio selects backbone
+atoms by default. Choose **All heavy atoms** or tick individual side-chain
+atoms when their positions matter. **Keep binding partners** is optional.
+
+**New protein length** updates as you select residues. **Edit length settings**
+lets you change the defaults of 20 new residues before the motif, 10 per gap
+between separate stretches and 20 after. Equal minimum and maximum values set
+an exact length. Open **Advanced motif options** to change whether the original
+amino acids are kept, how the motif sits in 3D, or who chooses its position in the
+new sequence. By default, Studio keeps the original amino acids and uses the
+input coordinates. The segment lengths determine where the motif sits.
+
 ## Atomic motif beta
 
 **Design → Motif scaffolding → Atomic motif beta** uses the pinned AME catalogue and explicit residue maps. Choose a case and inspect its atoms before starting. The preparation stage writes files. Backbone and cycle stages perform inference. The planner permits one to five roots. Templates can use original benchmark residue geometry or mapped RFD3 residues. Boltz supplies the guided prediction and a separate untemplated assessment. Protenix and IntelliFold template feature exports have CPU qualification only.

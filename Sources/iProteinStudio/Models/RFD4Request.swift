@@ -81,23 +81,50 @@ struct RFD4Motif: Codable, Hashable {
     var prefix = [20, 20]
     var linker = [10, 10]
     var suffix = [20, 20]
+
+    private var gapCount: Int {
+        let numbers = residues.map(\.residue).sorted()
+        return zip(numbers, numbers.dropFirst()).filter { first, next in
+            first == next || next != first + 1
+        }.count
+    }
+
+    var hasSeparatedSegments: Bool { gapCount > 0 }
+
+    private var validSegmentLengths: Bool {
+        [prefix, linker, suffix].allSatisfy { bounds in
+            bounds.count == 2 && bounds[0] >= 0 && bounds[0] <= bounds[1]
+                && bounds[1] <= 2000 && (bounds[0] != 0 || bounds[1] == 0)
+        }
+    }
+
+    var scaffoldLength: ClosedRange<Int>? {
+        guard !residues.isEmpty, validSegmentLengths,
+              residues.allSatisfy({ (1...Int(Int32.max)).contains($0.residue) }) else { return nil }
+        let gaps = gapCount
+        let motifLength = unindexed ? 0 : residues.count
+        let minimum = prefix[0] + suffix[0] + linker[0] * gaps + motifLength
+        let maximum = prefix[1] + suffix[1] + linker[1] * gaps + motifLength
+        return minimum...maximum
+    }
+
     var issues: [String] {
         var result: [String] = []
-        if !["absolute", "relative"].contains(coordinate_mode) { result.append("Choose fixed coordinates or relative geometry.") }
+        if !["absolute", "relative"].contains(coordinate_mode) { result.append("Choose how to preserve the motif’s 3D shape.") }
         if Set(residues.map(\.id)).count != residues.count { result.append("Choose each motif residue once.") }
         if residues.contains(where: { $0.residue < 1 || $0.residue > Int(Int32.max) }) { return ["Use positive native residue numbers."] }
-        if residues.isEmpty || residues.contains(where: { $0.atoms.isEmpty }) { result.append("Choose motif residues and at least one coordinate atom in each.") }
-        if Set(residues.map(\.chain)).count > 1 { result.append("The guided motif uses one source protein chain. Use native annotated input for multi-chain motifs.") }
-        if !Set(partner_chains ?? []).isDisjoint(with: Set(residues.map(\.chain))) { result.append("A retained partner cannot also be the motif-bearing chain.") }
-        if [prefix, linker, suffix].allSatisfy({ $0.count == 2 && $0.allSatisfy { (0...2000).contains($0) } }) {
-            let sorted = residues.sorted { $0.residue < $1.residue }
-            let gaps = zip(sorted, sorted.dropFirst()).filter { pair in pair.1.residue != pair.0.residue + 1 }.count
-            if prefix[1] + suffix[1] + linker[1] * gaps + (unindexed ? 0 : residues.count) > 2000 { result.append("The maximum scaffold length exceeds 2000 residues.") }
-            if unindexed && prefix[0] + suffix[0] + linker[0] * gaps < residues.count { result.append("Free placement needs at least one generated scaffold position per motif residue.") }
+        if residues.isEmpty || residues.contains(where: { $0.atoms.isEmpty }) { result.append("Select at least one residue and choose at least one atom in each selected residue.") }
+        if Set(residues.map(\.chain)).count > 1 { result.append("Select motif residues from one protein chain. For a motif spanning multiple chains, use an annotated CIF.") }
+        if !Set(partner_chains ?? []).isDisjoint(with: Set(residues.map(\.chain))) { result.append("Remove the motif’s own chain from the partner list.") }
+        if let length = scaffoldLength {
+            if length.upperBound > 2000 { result.append("Shorten the new protein to 2,000 residues or fewer.") }
+            if unindexed && length.lowerBound < residues.count { result.append("Increase the minimum length so every motif residue has a position in the new protein.") }
         }
-        if !fix_sequence && residues.contains(where: { !Set($0.atoms).isSubset(of: ["N", "CA", "C", "O"]) }) { result.append("Sidechain coordinates reveal sequence. Keep residue identities fixed or select backbone atoms only.") }
-        for bounds in [prefix, linker, suffix] {
-            if bounds.count != 2 || bounds[0] < 0 || bounds[0] > bounds[1] || bounds[1] > 2000 || (bounds[0] == 0 && bounds[1] != 0) { result.append("Use 0–0 to omit a segment, or positive ordered length bounds up to 2000.") }
+        if !fix_sequence && residues.contains(where: { !Set($0.atoms).isSubset(of: ["N", "CA", "C", "O"]) }) {
+            result.append("Side-chain atoms require the original amino acids. Turn on Keep original amino acids or select backbone atoms only.")
+        }
+        if !validSegmentLengths {
+            result.append("Enter 0 in both fields to skip a segment. Otherwise, enter positive lengths up to 2,000, with the smaller value first.")
         }
         return result
     }
