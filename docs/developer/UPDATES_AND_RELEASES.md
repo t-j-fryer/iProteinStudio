@@ -53,7 +53,7 @@ portable runtime identities and model assets. See [runtime preservation](PORTABL
 
 Public `main` tracks the maintained application. Publish new models and faster runtimes through the usual versioned app and engine releases. Measure any updated benchmark on the new configuration and identify its app, engine and hardware alongside the result.
 
-The [paper release](https://github.com/t-j-fryer/iProteinStudio/releases/tag/paper-v1) links the archived analyses to the [cited app build](https://github.com/t-j-fryer/iProteinStudio/releases/tag/v0.2.49-beta). Keep those tags, installers, data assets and checksums fixed. If published data need a correction, issue a new archive tag (for example, `paper-v1.1`), document the affected figures and values, and link the two release notes. Only application builds belong in the Sparkle appcast.
+The [Paper v1 release](https://github.com/t-j-fryer/iProteinStudio/releases/tag/paper-v1) links the archived analyses to the [cited app build](https://github.com/t-j-fryer/iProteinStudio/releases/tag/v0.2.50-beta). Keep those tags, installers, data assets and checksums fixed. If published data need a correction, issue a new archive tag (for example, `paper-v1.1`), document the affected figures and values, and link the two release notes. Only application builds belong in the Sparkle appcast.
 
 ## Current distribution status
 

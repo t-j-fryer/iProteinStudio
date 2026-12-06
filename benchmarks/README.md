@@ -3,7 +3,7 @@
 | Record | Available materials |
 | --- | --- |
 | [Paper data and analysis scripts](paper/) | Panel index, figure source tables, anonymous design and family records, timing accounts, filter verdicts and reproduction scripts |
-| [Paper target structures and inputs](https://github.com/t-j-fryer/iProteinStudio/releases/tag/paper-targets-v1.1) | [Download ZIP](https://github.com/t-j-fryer/iProteinStudio/releases/download/paper-targets-v1.1/Paper_target_inputs_v1.1.zip) · 22 molecular input files for 13 targets, including exact workstation crops, the Mac inputs and the supplied α-bungarotoxin complex |
+| [Paper v1 target structures and inputs](https://github.com/t-j-fryer/iProteinStudio/releases/tag/paper-targets-v1.1) | [Download ZIP](https://github.com/t-j-fryer/iProteinStudio/releases/download/paper-targets-v1.1/Paper_target_inputs_v1.1.zip) · 22 molecular input files for 13 targets, including exact workstation crops, the Mac inputs and the supplied α-bungarotoxin complex |
 | [PD-L1 design benchmark](pdl1/README.md) | Figure 1c workflow productivity comparison on MacBook Pro and RTX 5090 |
 | [Three-size memory measurements, 0.2.47](memory-0.2.47/README.md) | Downloadable 51-cell CSV, measurement scope and exact release source |
 | [Biotin exposure analysis, 0.2.47](biotin-exposure-0.2.47/README.md) | Archived analysis code, a deterministic regression fixture and original protocols |
