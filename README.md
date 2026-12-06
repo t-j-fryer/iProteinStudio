@@ -6,7 +6,7 @@ We developed iProteinStudio because we want designing a protein to become a rout
 
 With iProteinStudio, you can predict protein structures, design new proteins and optimise existing designs on an Apple-silicon Mac. The app brings the models together in a single graphical interface, manages their installation and lets you specify the properties you want to design for. You do not need to write code. If you prefer to work in a terminal or use an AI assistant, the same workflows and results are accessible through the standalone command line and the Model Context Protocol (MCP).
 
-**[Download app (.dmg)](https://github.com/t-j-fryer/iProteinStudio/releases/download/v0.2.50-beta/iProteinStudio-0.2.50-unsigned-beta-apple-silicon.dmg)** · **[All releases](https://github.com/t-j-fryer/iProteinStudio/releases)** · **[Installation](docs/INSTALL_UNSIGNED_BETA.md)** · **[First workflows](docs/QUICKSTART.md)** · **[Documentation](docs/README.md)**
+**[Download the current app (.dmg)](https://github.com/t-j-fryer/iProteinStudio/releases/download/v0.2.50-beta/iProteinStudio-0.2.50-unsigned-beta-apple-silicon.dmg)** · **[Paper software, data and analyses](https://github.com/t-j-fryer/iProteinStudio/releases/tag/paper-v1)** · **[All releases](https://github.com/t-j-fryer/iProteinStudio/releases)** · **[Installation](docs/INSTALL_UNSIGNED_BETA.md)** · **[First workflows](docs/QUICKSTART.md)** · **[Documentation](docs/README.md)**
 
 1. Download the app DMG. Each release also provides `SHA256SUMS.txt` and `BUILD_PROVENANCE.txt` for verification.
 2. Open the DMG and drag **iProteinStudio** to **Applications**.
@@ -73,7 +73,7 @@ supports saved design requests, per-job memory review, ranked results and export
 
 ## Reproducibility and access
 
-The [paper data and analysis scripts](benchmarks/paper/) cover all main and supplementary figures. [Figure data and Supplementary Tables (ZIP)](https://github.com/t-j-fryer/iProteinStudio/releases/download/paper-v1/Figure_Source_Data_and_Tables.zip) · [Complete reproducibility package (ZIP)](https://github.com/t-j-fryer/iProteinStudio/releases/download/paper-v1/iProteinStudio_Paper_Reproducibility.zip)
+The [paper release](https://github.com/t-j-fryer/iProteinStudio/releases/tag/paper-v1) brings together the [app cited in the paper (0.2.49)](https://github.com/t-j-fryer/iProteinStudio/releases/tag/v0.2.49-beta) and the [archived numerical data and analysis scripts](https://github.com/t-j-fryer/iProteinStudio/tree/paper-v1/benchmarks/paper) for all main and supplementary figures. [Figure data and Supplementary Tables (ZIP)](https://github.com/t-j-fryer/iProteinStudio/releases/download/paper-v1/Figure_Source_Data_and_Tables.zip) · [Complete reproducibility package (ZIP)](https://github.com/t-j-fryer/iProteinStudio/releases/download/paper-v1/iProteinStudio_Paper_Reproducibility.zip)
 
 Runs preserve their inputs, settings and model provenance. You can work through the graphical interface, the [command line](docs/CLI.md) or a compatible [AI assistant](docs/AI_ASSISTANTS.md). Remote alignment requests and external assistants have distinct data-sharing implications. [Privacy](PRIVACY.md)
 

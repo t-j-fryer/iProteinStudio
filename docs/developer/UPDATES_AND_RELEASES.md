@@ -38,6 +38,7 @@ of a distribution DMG. Multiple installed app copies update independently;
 | `vVERSION-beta` app release | DMG for installation, signed ZIP for Sparkle, checksums and build provenance | Manual first install; subsequent appcast-driven updates |
 | `appcast.xml` on `main` | Version/build, compatibility, release notes, archive URL/signature | HTTPS checks by Sparkle |
 | `runtimes-…` release | Immutable optional Python/engine runtime archives | Selected through **Engines**, using the catalog bundled in the app |
+| `paper-v1` | Fixed numerical archive and analysis scripts, with a link to the cited app release | The README’s **Paper software, data and analyses** link |
 | Repository source | Development, documentation and reproducibility | Cloning source does not install an app update |
 
 Learned model weights are not redistributed in these runtime archives. They are
@@ -47,6 +48,12 @@ App updates deliver UI, adapters, schemas and the trusted runtime catalog.
 Updating that catalog can offer a new engine/profile in **Engines**, but does not
 silently download or activate it. Existing job plans retain their recorded code,
 portable runtime identities and model assets. See [runtime preservation](PORTABLE_RUNTIME_IMPLEMENTATION.md).
+
+## Maintaining the paper release
+
+Public `main` tracks the maintained application. Publish new models and faster runtimes through the usual versioned app and engine releases. Measure any updated benchmark on the new configuration and identify its app, engine and hardware alongside the result.
+
+The [paper release](https://github.com/t-j-fryer/iProteinStudio/releases/tag/paper-v1) links the archived analyses to the [cited app build](https://github.com/t-j-fryer/iProteinStudio/releases/tag/v0.2.49-beta). Keep those tags, installers, data assets and checksums fixed. If published data need a correction, issue a new archive tag (for example, `paper-v1.1`), document the affected figures and values, and link the two release notes. Only application builds belong in the Sparkle appcast.
 
 ## Current distribution status
 
@@ -62,7 +69,7 @@ The 0.2.50 trusted beta is build 126. It bundles CLI/MCP bridge 68 and workflow 
 
 1. Update `VERSION`, increase `BUILD_NUMBER`, and add concise release notes to
    `CHANGELOG.md`. Increase `pipeline/mcp/MCP_VERSION` when the staged bridge
-   changes. Set the README’s **Download app (.dmg)** link to the versioned DMG
+   changes. Set the README’s **Download the current app (.dmg)** link to the versioned DMG
    asset URL for the release. GitHub’s latest release alias excludes
    prereleases. Keep the app's bundle identifier and Sparkle public key stable.
 2. Run the relevant [tests](TESTING.md) and `swift build`. Commit a clean release
