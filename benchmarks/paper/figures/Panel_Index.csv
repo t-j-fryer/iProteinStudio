@@ -1,0 +1,65 @@
+Panel,Quantity and scope,Row selection,Numerical files
+1a,Schematic and recorded representative lineage,,
+1b,Native interface and read-only run overview,One row per cycle of the three-start interface example. The curve shows the median design-stage ipSAE(min) across proposals in that cycle.,Figure_1/Figure_1b_cycle_progression.csv
+1c,AF3-confirmed designs per accounted hour and memory capacity,Figure_1/Figure_1c_throughput.csv contains the four plotted bars. Mac rows require both ESMFold2-Full and AF3. BindCraft2 and BoltzGen rows count direct AF3 passes among native selections at native pipeline cost. The other files provide supporting records.,Figure_1/Figure_1c_throughput.csv; Figure_1/figures/figure1_authentic_20261108/build_audit.chart.json; Figure_1/tables/table_s5_prediction_benchmarks.csv; Figure_1/figures/local_application_20261103/pdl1_mac50_comparison/plotted_values.csv; Figure_1/data/comparator_routes_20261129/endpoints.csv
+1d,Representative predicted structures,,
+2a,Search-policy schematic,,
+2b,75-residue endpoints; designs and productive families per GPU-hour,"In the main figure plot records, select figure=2 and panel=b.",Figure_2/figures/page_composition_20261108/source_data/plotted_rates.csv; Figure_2/data/af3_backfill_20261106/derived/minibinder_rates.csv; Figure_2/figures/supplement_consolidated_20261107/source_data/benchmark_rates.csv
+2c,120-residue endpoints; designs and productive families per GPU-hour,"In the main figure plot records, select figure=2 and panel=c.",Figure_2/figures/page_composition_20261108/source_data/plotted_rates.csv; Figure_2/data/af3_backfill_20261106/derived/minibinder_rates.csv; Figure_2/figures/inference_search_20261103/bindcraft_accepted_full_rates.csv; Figure_2/data/comparator_routes_20261129/native_subset_esm_fig2ce.csv
+2d,Empirical threshold curves and equal-weight four-target mean,"In the main figure plot records, select figure=2 and panel=d.",tables/plotted_points-eccfb5a0dc.csv.gz; tables/mean_target_threshold_components-b1d3b7ac65.csv.gz; tables/threshold_plotted_values-6caeb56847.csv.gz
+2e,Nanobody designs and productive families per GPU-hour,"In the main figure plot records, select figure=2 and panel=e.",Figure_2/figures/page_composition_20261108/source_data/plotted_rates.csv; Figure_2/data/af3_backfill_20261106/derived/nanobody_joint_rates.csv; Figure_2/data/tnfa_nanobody_20261103/derived/rates.csv; Figure_2/data/comparator_routes_20261129/native_subset_esm_fig2ce.csv
+3a,Warmed time in seconds and peak process-tree footprint in GiB,"In the main figure plot records, select figure=3 and panel=a.",Figure_3/figures/figure3_prediction_scatter_v1/scatter_main_data.csv; tables/plotted_points-eccfb5a0dc.csv.gz
+3b,Mac50 PD-L1 endpoints and comparator accounts,"In the main figure plot records, select figure=3 and panel=b.",Figure_3/figures/local_application_20261103/pdl1_mac50_comparison/plotted_values.csv; Figure_3/data/mac50_pdl1_af3_20261112/derived/mac50_rates.csv; Figure_3/figures/page_composition_20261108/source_data/plotted_rates.csv; Figure_3/data/af3_backfill_20261106/derived/minibinder_rates.csv; Figure_3/data/comparator_routes_20261129/endpoints.csv; Figure_3/data/comparator_routes_20261129/native_subset_esm_fig2ce.csv
+3c,Local protein design endpoint rates,"In the main figure plot records, select figure=3 and panel=c.",Figure_3/figures/supplement_consolidated_20261107/source_data/local_patch_counts_and_rates.csv; Figure_3/figures/page_composition_20261108/source_data/plotted_rates.csv
+3d,Tag qualification counts and accounted rates,"In the main figure plot records, select figure=3 and panel=d.",Figure_3/figures/ha_myc_rates_v1/source_data/current_rates.csv; Figure_3/figures/page_composition_20261108/source_data/plotted_rates.csv
+3e,Mal d 1 epitope-specific qualification rates,"In the main figure plot records, select figure=3 and panel=e.",Figure_3/figures/figure4_mald1_v1/source_data/rates.json; Figure_3/figures/page_composition_20261108/source_data/plotted_rates.csv
+4a,Schematic of the ligand workflows,,
+4b,Fluorescein score by trajectory and cycle,"In the main figure plot records, select figure=4 and panel=b.",Figure_4/figures/figure4_v1/source_data/progress.csv; tables/plotted_points-eccfb5a0dc.csv.gz
+4c,Biotin score by trajectory and cycle,"In the main figure plot records, select figure=4 and panel=c.",Figure_4/figures/figure4_v1/source_data/progress.csv; Figure_4/figures/figure4_v1/source_data/nesso_progress.csv; tables/plotted_points-eccfb5a0dc.csv.gz
+4d,Biotin Boltz qualification counts and rates,"In the main figure plot records, select figure=4 and panel=d.",Figure_4/figures/supplement_consolidated_20261107/source_data/ligand_routes.csv; Figure_4/figures/page_composition_20261108/source_data/plotted_rates.csv; Figure_4/figures/figure5_streamlined_v1/source_data/curves.json
+4e,Biotin alternative-score qualification counts and rates,"In the main figure plot records, select figure=4 and panel=e.",Figure_4/figures/supplement_consolidated_20261107/source_data/ligand_routes.csv; Figure_4/figures/page_composition_20261108/source_data/plotted_rates.csv; Figure_4/figures/figure5_streamlined_v1/source_data/curves.json
+4f,Motif scaffold qualification and geometry controls,"In the main figure plot records, select figure=4 and panel=f.",Figure_4/figures/biotin_motif_20261105/build_audit.plotted_values.json; Figure_4/figures/page_composition_20261108/source_data/plotted_rates.csv
+S1a,Fraction of original starts with a passing descendant,,Figure_S1/figures/supplement_consolidated_20261107/source_data/successful_starting_families.csv
+S1b,Mean score and confidence interval across equally weighted families,,Figure_S1/figures/supplement_consolidated_20261107/source_data/population_cycle_summary.csv
+S2a,75-residue route endpoint comparison,"In plotted_values.csv, select panel=figure2b_75aa.",Figure_S2/figures/supplement_consolidated_20261107/source_data/benchmark_rates.csv; Figure_S2/figures/inference_search_20261103/plotted_values.csv
+S2b,"75-, 120- and 150-residue five-cycle length endpoint comparison","In plotted_values.csv, select panel=figureS21_lengths.",Figure_S2/figures/inference_search_20261103/plotted_values.csv
+S3a,AF3 confirmation by sequence under each route's indicated initial screen,"Use confirmation and lo/hi for search routes, or confirmation_fraction for comparator rows.",Figure_S3/figures/supplement_revised_20261112/source_data/confirmation_current.csv; Figure_S3/data/comparator_routes_20261129/confirmation.csv
+S3b,Mean AF3 confirmation across qualifying starting families,Use family_balanced_confirmation. Family_lo/family_hi give intervals where estimated.,Figure_S3/figures/supplement_revised_20261112/source_data/confirmation_current.csv; Figure_S3/data/comparator_routes_20261129/confirmation.csv
+S4a,"Complete ESMFold2-Full endpoints at 120 residues, including native-screened subsets",,Figure_S4/figures/supplement_revised_20261112/source_data/S4_endpoints_plotted.csv; Figure_S4/data/comparator_screening_20261128/native_subset_esm_rates.csv
+S4b,AF3-confirmed endpoints at 120 residues with route-specific initial screens,,Figure_S4/figures/supplement_revised_20261112/source_data/S4_joint_accounting_plotted.csv; Figure_S4/data/comparator_routes_20261129/endpoints.csv
+S4c,Search-only versus complete ESMFold2-Full workflow time at fixed Full pass counts,Compare design_gpu_hours with accounted_gpu_hours for identical numerator rows.,Figure_S4/figures/supplement_consolidated_20261107/source_data/benchmark_rates.csv
+S4d,Per-target threshold response including direct native and common-screen AF3 routes,,tables/S4_thresholds_plotted-9e1f08dee5.csv.gz; Figure_S4/data/comparator_routes_20261129/af3_curves.csv
+S5a,"SUMO secondary structure, counts and search time",,Figure_S5/figures/predictor_survey_20261112/source_data/secondary_structure.csv; Figure_S5/figures/figure3_v1/broad_efficiency/rates.csv; Figure_S5/figures/figure3_v1/full_xtoken/rates.csv
+S5b,"SUMO larger matched-route starts, counts and search time",,Figure_S5/figures/figure3_v1/unified/rates.csv; Figure_S5/figures/figure3_v1/rfd4/matched_rates.csv; Figure_S5/figures/figure3_v1/rfd4/native_rates.csv
+S5c,Representative unrefined starting structures,,
+S5d,"CDR survey scores, threshold counts and search time",,Figure_S5/figures/figure3_v1/nanobody_timing/engine_rates.csv; Figure_S5/figures/figure3_v1/nanobody_threshold_rates.csv; Figure_S5/figures/figure3_v1/nanobody/outputs.csv
+S6a,Full workstation nanobody route comparison,"In plotted_values.csv, select panel=figure2f_nanobody.",Figure_S6/data/af3_backfill_20261106/derived/nanobody_joint_rates.csv; Figure_S6/data/tnfa_nanobody_20261103/derived/rates.csv; Figure_S6/figures/inference_search_20261103/plotted_values.csv
+S6b,Productive / original families by framework and target,,Figure_S6/figures/predictor_survey_20261112/source_data/framework_recovery.csv
+S7a,"Four-target, 11-profile prediction measurements",,Figure_S7/figures/figure3_prediction_scatter_v1/scatter_data.csv; Figure_S7/tables/table_s5_prediction_benchmarks.csv
+S7b,SUMO execution profile time and structure agreement,Select the SUMO monomer rows. Use warmed request time and reference agreement.,Figure_S7/figures/figure2_v1/source_data.csv
+S7c,SUMO execution profile peak footprint,Select the SUMO monomer rows. Use peak process footprint.,Figure_S7/figures/figure2_v1/source_data.csv
+S7d,Per-seed model/profile comparison; see metric in CSV,"In source_data.csv, select panel=a.",Figure_S7/figures/figureS12_v1/source_data.csv
+S7e,Per-seed model/profile comparison; see metric in CSV,"In source_data.csv, select panel=b.",Figure_S7/figures/figureS12_v1/source_data.csv
+S7f,Per-seed model/profile comparison; see metric in CSV,"In source_data.csv, select panel=c.",Figure_S7/figures/figureS12_v1/source_data.csv
+S7g,Per-seed model/profile comparison; see metric in CSV,"In source_data.csv, select panel=d.",Figure_S7/figures/figureS12_v1/source_data.csv
+S7h,Per-seed model/profile comparison; see metric in CSV,"In source_data.csv, select panel=e.",Figure_S7/figures/figureS12_v1/source_data.csv
+S7i,Per-seed model/profile comparison; see metric in CSV,"In source_data.csv, select panel=f.",Figure_S7/figures/figureS12_v1/source_data.csv
+S8a,Ranking average precision and median request time,,Figure_S8/figures/figure2_v1/completed_screen/screen_ranking.csv
+S8b,Precision/recall among 563 scored designs at each threshold,Use the precision and recall columns.,Figure_S8/figures/figureS10_thresholds_v1/thresholds.csv
+S8c,Retained counts at each threshold,Use retained and validated_hits.,Figure_S8/figures/figureS10_thresholds_v1/thresholds.csv
+S8d,Precision and recall at each ranked depth,,Figure_S8/figures/figure2_v1/screen_topk_selected.csv
+S9a,Aggregate search-policy rates,,Figure_S9/figures/supplement_consolidated_20261107/source_data/local_rfd3_rates.csv
+S9b,Mal d 1 control rate comparison by epitope and cutoff,,Figure_S9/figures/supplement_consolidated_20261107/source_data/mald1_additional_rates.csv; Figure_S9/figures/figure4_mald1_v1/source_data/rates.json
+S9c,Aligned Mal d 1 structures,,
+S10a,Tag counts for 10 matched starting families,,Figure_S10/figures/ha_myc_rates_v1/source_data/matched10_counts.csv
+S10b,Hydrogen-bond and buried-unsatisfied-polar-atom measurements,,Figure_S10/figures/supplement_consolidated_20261107/source_data/matched_chemistry_summary.csv; Figure_S10/figures/supplement_consolidated_20261107/source_data/matched_chemistry_distributions.csv
+S11a,Native ligand specification screenshot,,
+S11b,Ligand atom-role assignments,,Figure_S11/figures/ligand_specification_20261106/source_data/biotin_atoms.json
+S11c,Ligand conformer comparison,,Figure_S11/figures/ligand_specification_20261106/source_data/aligned_conformers.json
+S11d,Sampled linker directions for designed complexes,,Figure_S11/figures/ligand_specification_20261106/source_data/angular_samples.samples.json
+S11e,Experimental 3RY2 biotin control,Select the 3RY2 experimental control.,Figure_S11/figures/figure5_exit_v1/source_data/experimental_metrics.results.json
+S11f,Experimental 4BX7 conjugate control,Select the 4BX7 experimental control.,Figure_S11/figures/figure5_exit_v1/source_data/experimental_metrics.results.json
+S12a,All ligand routes including zero yields,,Figure_S12/figures/supplement_consolidated_20261107/source_data/ligand_routes.csv
+S12b,Cumulative designs/families and counts per accounted hour,Use the points arrays from routes with passing_designs > 0.,Figure_S12/figures/figure5_streamlined_v1/source_data/curves.json
+S12c,Geometry or hit recovery divided by initially failing families,,Figure_S12/figures/supplement_consolidated_20261107/source_data/geometry_failure_recovery.csv
+S12d,Motif reward counts/rates with and without geometry filtering,Compare geometry=on and geometry=off at the same criterion.,Figure_S12/figures/biotin_motif_20261105/build_audit.plotted_values.json

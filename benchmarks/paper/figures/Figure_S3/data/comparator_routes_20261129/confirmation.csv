@@ -1,0 +1,29 @@
+target,route_key,length,cutoff,qualifying_screen,assessed_qualifiers,af3_passes,confirmation_fraction,eligible_families,family_balanced_confirmation
+IL7RA,bindcraft2,120,0.5,All designs → ESMFold2-Full,39,36,0.9230769230769231,14,0.8492063492063492
+IL7RA,bindcraft2/native_af3,120,0.5,BindCraft2 Accepted,4,3,0.75,4,0.75
+IL7RA,boltzgen,120,0.5,All designs → ESMFold2-Full,6,1,0.16666666666666666,6,0.16666666666666666
+IL7RA,boltzgen/native_af3,120,0.5,BoltzGen native filters,108,2,0.018518518518518517,58,0.017241379310344827
+IL7RA,complexa,120,0.5,All designs → ESMFold2-Full,61,33,0.5409836065573771,61,0.5409836065573771
+IL7RA,complexa/native_af3,120,0.5,Proteina-Complexa native-selected replicas,1000,80,0.08,1000,0.08
+InsulinR,bindcraft2,120,0.5,All designs → ESMFold2-Full,126,104,0.8253968253968254,39,0.7143874643874644
+InsulinR,bindcraft2/native_af3,120,0.5,BindCraft2 Accepted,17,13,0.7647058823529411,17,0.7647058823529411
+InsulinR,boltzgen,120,0.5,All designs → ESMFold2-Full,4,0,0.0,4,0.0
+InsulinR,boltzgen/native_af3,120,0.5,BoltzGen native filters,44,0,0.0,26,0.0
+InsulinR,complexa,120,0.5,All designs → ESMFold2-Full,220,132,0.6,220,0.6
+InsulinR,complexa/native_af3,120,0.5,Proteina-Complexa native-selected replicas,1000,236,0.236,1000,0.236
+PDGFRB,bindcraft2,120,0.5,All designs → ESMFold2-Full,20,5,0.25,9,0.10277777777777779
+PDGFRB,bindcraft2/native_af3,120,0.5,BindCraft2 Accepted,2,1,0.5,2,0.5
+PDGFRB,boltzgen,120,0.5,All designs → ESMFold2-Full,10,0,0.0,7,0.0
+PDGFRB,boltzgen/native_af3,120,0.5,BoltzGen native filters,409,0,0.0,155,0.0
+PDGFRB,complexa,120,0.5,All designs → ESMFold2-Full,37,9,0.24324324324324326,37,0.24324324324324326
+PDGFRB,complexa/native_af3,120,0.5,Proteina-Complexa native-selected replicas,1000,25,0.025,1000,0.025
+PDL1,bindcraft2,120,0.5,All designs → ESMFold2-Full,199,179,0.8994974874371859,58,0.8585249042145594
+PDL1,bindcraft2/native_af3,120,0.5,BindCraft2 Accepted,33,28,0.8484848484848485,33,0.8484848484848485
+PDL1,boltzgen,120,0.5,All designs → ESMFold2-Full,108,31,0.28703703703703703,43,0.2759689922480621
+PDL1,boltzgen/native_af3,120,0.5,BoltzGen native filters,387,29,0.07493540051679587,132,0.06262626262626261
+TNFA,bindcraft2,120,0.5,All designs → ESMFold2-Full,0,0,,0,
+TNFA,bindcraft2/native_af3,120,0.5,BindCraft2 Accepted,0,0,,0,
+TNFA,boltzgen,120,0.5,All designs → ESMFold2-Full,0,0,,0,
+TNFA,boltzgen/native_af3,120,0.5,BoltzGen native filters,3,0,0.0,3,0.0
+TNFA,complexa,120,0.5,All designs → ESMFold2-Full,0,0,,0,
+TNFA,complexa/native_af3,120,0.5,Proteina-Complexa native-selected replicas,47,0,0.0,47,0.0

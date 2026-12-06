@@ -1,0 +1,111 @@
+target,label,column,length,generator,route_key,policy,cutoff,tested,successful_families,starts,percentage,accounted_gpu_hours
+PDL1,PD-L1,0,75,Boltz2 X,boltz2_epitope/fixed_mpnn,Fixed,0.5,True,3.0,100.0,3.0,0.4844959456235167
+PDL1,PD-L1,0,75,Boltz2 X,boltz2_epitope/fixed_mpnn,Fixed,0.65,True,1.0,100.0,1.0,0.4844959456235167
+PDL1,PD-L1,1,75,Boltz2 X,boltz2_epitope/esmfold2_full,Iterative,0.5,True,35.0,100.0,35.0,0.4862694444444445
+PDL1,PD-L1,1,75,Boltz2 X,boltz2_epitope/esmfold2_full,Iterative,0.65,True,15.0,100.0,15.0,0.4862694444444445
+PDL1,PD-L1,2,75,RFD3,rfd3/fixed_mpnn,Fixed,0.5,True,30.0,100.0,30.0,0.2540630161739638
+PDL1,PD-L1,2,75,RFD3,rfd3/fixed_mpnn,Fixed,0.65,True,16.0,100.0,16.0,0.2540630161739638
+PDL1,PD-L1,3,75,RFD3,rfd3/esmfold2_full,Iterative,0.5,True,48.0,100.0,48.0,0.2534
+PDL1,PD-L1,3,75,RFD3,rfd3/esmfold2_full,Iterative,0.65,True,32.0,100.0,32.0,0.2534
+PDL1,PD-L1,4,120,RFD3,rfd3/esmfold2_full,Iterative,0.5,True,50.0,100.0,50.0,0.304775
+PDL1,PD-L1,4,120,RFD3,rfd3/esmfold2_full,Iterative,0.65,True,33.0,100.0,33.0,0.304775
+PDL1,PD-L1,5,120,RFD3,rfd3/esmfold2_greedy4,Greedy,0.5,False,,,,
+PDL1,PD-L1,5,120,RFD3,rfd3/esmfold2_greedy4,Greedy,0.65,False,,,,
+PDL1,PD-L1,6,120,RFD3,rfd3/esmfold2_beam4x4,Beam,0.5,False,,,,
+PDL1,PD-L1,6,120,RFD3,rfd3/esmfold2_beam4x4,Beam,0.65,False,,,,
+PDL1,PD-L1,7,120,RFD4,rfd4/native,Native,0.5,True,40.0,100.0,40.0,0.1596862558782539
+PDL1,PD-L1,7,120,RFD4,rfd4/native,Native,0.65,True,30.0,100.0,30.0,0.1596862558782539
+PDL1,PD-L1,8,120,RFD4,rfd4/fixed_mpnn,Fixed,0.5,True,56.0,100.0,56.0,0.3559233026208127
+PDL1,PD-L1,8,120,RFD4,rfd4/fixed_mpnn,Fixed,0.65,True,36.0,100.0,36.0,0.3559233026208127
+PDL1,PD-L1,9,120,RFD4,rfd4/esmfold2_full,Iterative,0.5,True,66.0,100.0,66.0,0.3423720740609697
+PDL1,PD-L1,9,120,RFD4,rfd4/esmfold2_full,Iterative,0.65,True,45.0,100.0,45.0,0.3423720740609697
+PDL1,PD-L1,10,120,RFD4,rfd4/esmfold2_beam4x4,Beam,0.5,True,100.0,100.0,100.0,3.9460474866628648
+PDL1,PD-L1,10,120,RFD4,rfd4/esmfold2_beam4x4,Beam,0.65,True,99.0,100.0,99.0,3.9460474866628648
+IL7RA,IL-7Rα,0,75,Boltz2 X,boltz2_epitope/fixed_mpnn,Fixed,0.5,True,6.0,100.0,6.0,0.6276736221518725
+IL7RA,IL-7Rα,0,75,Boltz2 X,boltz2_epitope/fixed_mpnn,Fixed,0.65,True,2.0,100.0,2.0,0.6276736221518725
+IL7RA,IL-7Rα,1,75,Boltz2 X,boltz2_epitope/esmfold2_full,Iterative,0.5,True,23.0,100.0,23.0,0.6365638888888889
+IL7RA,IL-7Rα,1,75,Boltz2 X,boltz2_epitope/esmfold2_full,Iterative,0.65,True,15.0,100.0,15.0,0.6365638888888889
+IL7RA,IL-7Rα,2,75,RFD3,rfd3/fixed_mpnn,Fixed,0.5,True,6.0,100.0,6.0,0.4016608733820055
+IL7RA,IL-7Rα,2,75,RFD3,rfd3/fixed_mpnn,Fixed,0.65,True,2.0,100.0,2.0,0.4016608733820055
+IL7RA,IL-7Rα,3,75,RFD3,rfd3/esmfold2_full,Iterative,0.5,True,30.0,100.0,30.0,0.4119361111111111
+IL7RA,IL-7Rα,3,75,RFD3,rfd3/esmfold2_full,Iterative,0.65,True,18.0,100.0,18.0,0.4119361111111111
+IL7RA,IL-7Rα,4,120,RFD3,rfd3/esmfold2_full,Iterative,0.5,True,34.0,100.0,34.0,0.4255638888888889
+IL7RA,IL-7Rα,4,120,RFD3,rfd3/esmfold2_full,Iterative,0.65,True,18.0,100.0,18.0,0.4255638888888889
+IL7RA,IL-7Rα,5,120,RFD3,rfd3/esmfold2_greedy4,Greedy,0.5,False,,,,
+IL7RA,IL-7Rα,5,120,RFD3,rfd3/esmfold2_greedy4,Greedy,0.65,False,,,,
+IL7RA,IL-7Rα,6,120,RFD3,rfd3/esmfold2_beam4x4,Beam,0.5,False,,,,
+IL7RA,IL-7Rα,6,120,RFD3,rfd3/esmfold2_beam4x4,Beam,0.65,False,,,,
+IL7RA,IL-7Rα,7,120,RFD4,rfd4/native,Native,0.5,True,21.0,100.0,21.0,0.2438608285459366
+IL7RA,IL-7Rα,7,120,RFD4,rfd4/native,Native,0.65,True,15.0,100.0,15.0,0.2438608285459366
+IL7RA,IL-7Rα,8,120,RFD4,rfd4/fixed_mpnn,Fixed,0.5,True,27.0,100.0,27.0,0.5221082032664183
+IL7RA,IL-7Rα,8,120,RFD4,rfd4/fixed_mpnn,Fixed,0.65,True,16.0,100.0,16.0,0.5221082032664183
+IL7RA,IL-7Rα,9,120,RFD4,rfd4/esmfold2_full,Iterative,0.5,True,43.0,100.0,43.0,0.4954239945279226
+IL7RA,IL-7Rα,9,120,RFD4,rfd4/esmfold2_full,Iterative,0.65,True,21.0,100.0,21.0,0.4954239945279226
+IL7RA,IL-7Rα,10,120,RFD4,rfd4/esmfold2_beam4x4,Beam,0.5,True,88.0,100.0,88.0,5.631182886163394
+IL7RA,IL-7Rα,10,120,RFD4,rfd4/esmfold2_beam4x4,Beam,0.65,True,82.0,100.0,82.0,5.631182886163394
+InsulinR,Insulin receptor,0,75,Boltz2 X,boltz2_epitope/fixed_mpnn,Fixed,0.5,True,4.0,100.0,4.0,0.5571113652007731
+InsulinR,Insulin receptor,0,75,Boltz2 X,boltz2_epitope/fixed_mpnn,Fixed,0.65,True,3.0,100.0,3.0,0.5571113652007731
+InsulinR,Insulin receptor,1,75,Boltz2 X,boltz2_epitope/esmfold2_full,Iterative,0.5,True,33.0,100.0,33.0,0.5706194444444445
+InsulinR,Insulin receptor,1,75,Boltz2 X,boltz2_epitope/esmfold2_full,Iterative,0.65,True,15.0,100.0,15.0,0.5706194444444445
+InsulinR,Insulin receptor,2,75,RFD3,rfd3/fixed_mpnn,Fixed,0.5,True,18.0,100.0,18.0,0.3353759161393569
+InsulinR,Insulin receptor,2,75,RFD3,rfd3/fixed_mpnn,Fixed,0.65,True,8.0,100.0,8.0,0.3353759161393569
+InsulinR,Insulin receptor,3,75,RFD3,rfd3/esmfold2_full,Iterative,0.5,True,38.0,100.0,38.0,0.3459305555555555
+InsulinR,Insulin receptor,3,75,RFD3,rfd3/esmfold2_full,Iterative,0.65,True,25.0,100.0,25.0,0.3459305555555555
+InsulinR,Insulin receptor,4,120,RFD3,rfd3/esmfold2_full,Iterative,0.5,True,43.0,100.0,43.0,0.3772305555555555
+InsulinR,Insulin receptor,4,120,RFD3,rfd3/esmfold2_full,Iterative,0.65,True,24.0,100.0,24.0,0.3772305555555555
+InsulinR,Insulin receptor,5,120,RFD3,rfd3/esmfold2_greedy4,Greedy,0.5,False,,,,
+InsulinR,Insulin receptor,5,120,RFD3,rfd3/esmfold2_greedy4,Greedy,0.65,False,,,,
+InsulinR,Insulin receptor,6,120,RFD3,rfd3/esmfold2_beam4x4,Beam,0.5,False,,,,
+InsulinR,Insulin receptor,6,120,RFD3,rfd3/esmfold2_beam4x4,Beam,0.65,False,,,,
+InsulinR,Insulin receptor,7,120,RFD4,rfd4/native,Native,0.5,True,49.0,100.0,49.0,0.1957052065986156
+InsulinR,Insulin receptor,7,120,RFD4,rfd4/native,Native,0.65,True,42.0,100.0,42.0,0.1957052065986156
+InsulinR,Insulin receptor,8,120,RFD4,rfd4/fixed_mpnn,Fixed,0.5,True,61.0,100.0,61.0,0.4351395493613729
+InsulinR,Insulin receptor,8,120,RFD4,rfd4/fixed_mpnn,Fixed,0.65,True,47.0,100.0,47.0,0.4351395493613729
+InsulinR,Insulin receptor,9,120,RFD4,rfd4/esmfold2_full,Iterative,0.5,True,58.0,100.0,58.0,0.4108530182970893
+InsulinR,Insulin receptor,9,120,RFD4,rfd4/esmfold2_full,Iterative,0.65,True,47.0,100.0,47.0,0.4108530182970893
+InsulinR,Insulin receptor,10,120,RFD4,rfd4/esmfold2_beam4x4,Beam,0.5,True,98.0,100.0,98.0,4.529226215018166
+InsulinR,Insulin receptor,10,120,RFD4,rfd4/esmfold2_beam4x4,Beam,0.65,True,94.0,100.0,94.0,4.529226215018166
+PDGFRB,PDGFRβ,0,75,Boltz2 X,boltz2_epitope/fixed_mpnn,Fixed,0.5,True,2.0,100.0,2.0,0.6276748453643696
+PDGFRB,PDGFRβ,0,75,Boltz2 X,boltz2_epitope/fixed_mpnn,Fixed,0.65,True,0.0,100.0,0.0,0.6276748453643696
+PDGFRB,PDGFRβ,1,75,Boltz2 X,boltz2_epitope/esmfold2_full,Iterative,0.5,True,40.0,100.0,40.0,0.6327527777777777
+PDGFRB,PDGFRβ,1,75,Boltz2 X,boltz2_epitope/esmfold2_full,Iterative,0.65,True,19.0,100.0,19.0,0.6327527777777777
+PDGFRB,PDGFRβ,2,75,RFD3,rfd3/fixed_mpnn,Fixed,0.5,True,6.0,100.0,6.0,0.3971498233976126
+PDGFRB,PDGFRβ,2,75,RFD3,rfd3/fixed_mpnn,Fixed,0.65,True,0.0,100.0,0.0,0.3971498233976126
+PDGFRB,PDGFRβ,3,75,RFD3,rfd3/esmfold2_full,Iterative,0.5,True,37.0,100.0,37.0,0.4099805555555555
+PDGFRB,PDGFRβ,3,75,RFD3,rfd3/esmfold2_full,Iterative,0.65,True,10.0,100.0,10.0,0.4099805555555555
+PDGFRB,PDGFRβ,4,120,RFD3,rfd3/esmfold2_full,Iterative,0.5,True,61.0,100.0,61.0,0.4158555555555555
+PDGFRB,PDGFRβ,4,120,RFD3,rfd3/esmfold2_full,Iterative,0.65,True,36.0,100.0,36.0,0.4158555555555555
+PDGFRB,PDGFRβ,5,120,RFD3,rfd3/esmfold2_greedy4,Greedy,0.5,False,,,,
+PDGFRB,PDGFRβ,5,120,RFD3,rfd3/esmfold2_greedy4,Greedy,0.65,False,,,,
+PDGFRB,PDGFRβ,6,120,RFD3,rfd3/esmfold2_beam4x4,Beam,0.5,False,,,,
+PDGFRB,PDGFRβ,6,120,RFD3,rfd3/esmfold2_beam4x4,Beam,0.65,False,,,,
+PDGFRB,PDGFRβ,7,120,RFD4,rfd4/native,Native,0.5,True,15.0,100.0,15.0,0.238082543346807
+PDGFRB,PDGFRβ,7,120,RFD4,rfd4/native,Native,0.65,True,9.0,100.0,9.0,0.238082543346807
+PDGFRB,PDGFRβ,8,120,RFD4,rfd4/fixed_mpnn,Fixed,0.5,True,41.0,100.0,41.0,0.5148144718510433
+PDGFRB,PDGFRβ,8,120,RFD4,rfd4/fixed_mpnn,Fixed,0.65,True,27.0,100.0,27.0,0.5148144718510433
+PDGFRB,PDGFRβ,9,120,RFD4,rfd4/esmfold2_full,Iterative,0.5,True,71.0,100.0,71.0,0.4876477330260804
+PDGFRB,PDGFRβ,9,120,RFD4,rfd4/esmfold2_full,Iterative,0.65,True,43.0,100.0,43.0,0.4876477330260804
+PDGFRB,PDGFRβ,10,120,RFD4,rfd4/esmfold2_beam4x4,Beam,0.5,True,98.0,100.0,98.0,5.458089133501053
+PDGFRB,PDGFRβ,10,120,RFD4,rfd4/esmfold2_beam4x4,Beam,0.65,True,94.0,100.0,94.0,5.458089133501053
+TNFA,TNFα,0,75,Boltz2 X,boltz2_epitope/fixed_mpnn,Fixed,0.5,True,0.0,100.0,0.0,1.318437223121891
+TNFA,TNFα,0,75,Boltz2 X,boltz2_epitope/fixed_mpnn,Fixed,0.65,True,0.0,100.0,0.0,1.318437223121891
+TNFA,TNFα,1,75,Boltz2 X,boltz2_epitope/esmfold2_full,Iterative,0.5,True,1.0,100.0,1.0,1.345597222222222
+TNFA,TNFα,1,75,Boltz2 X,boltz2_epitope/esmfold2_full,Iterative,0.65,True,0.0,100.0,0.0,1.345597222222222
+TNFA,TNFα,2,75,RFD3,rfd3/fixed_mpnn,Fixed,0.5,True,0.0,100.0,0.0,3.035096685617712
+TNFA,TNFα,2,75,RFD3,rfd3/fixed_mpnn,Fixed,0.65,True,0.0,100.0,0.0,3.035096685617712
+TNFA,TNFα,3,75,RFD3,rfd3/esmfold2_full,Iterative,0.5,True,4.0,100.0,4.0,3.048783333333333
+TNFA,TNFα,3,75,RFD3,rfd3/esmfold2_full,Iterative,0.65,True,1.0,100.0,1.0,3.048783333333333
+TNFA,TNFα,4,120,RFD3,rfd3/esmfold2_full,Iterative,0.5,True,2.0,100.0,2.0,3.5541666666666667
+TNFA,TNFα,4,120,RFD3,rfd3/esmfold2_full,Iterative,0.65,True,1.0,100.0,1.0,3.5541666666666667
+TNFA,TNFα,5,120,RFD3,rfd3/esmfold2_greedy4,Greedy,0.5,True,21.0,100.0,21.0,6.554166666666666
+TNFA,TNFα,5,120,RFD3,rfd3/esmfold2_greedy4,Greedy,0.65,True,13.0,100.0,13.0,6.554166666666666
+TNFA,TNFα,6,120,RFD3,rfd3/esmfold2_beam4x4,Beam,0.5,True,58.0,100.0,58.0,16.979166666666668
+TNFA,TNFα,6,120,RFD3,rfd3/esmfold2_beam4x4,Beam,0.65,True,33.0,100.0,33.0,16.979166666666668
+TNFA,TNFα,7,120,RFD4,rfd4/native,Native,0.5,True,1.0,100.0,1.0,0.7124784083438173
+TNFA,TNFα,7,120,RFD4,rfd4/native,Native,0.65,True,0.0,100.0,0.0,0.7124784083438173
+TNFA,TNFα,8,120,RFD4,rfd4/fixed_mpnn,Fixed,0.5,True,1.0,100.0,1.0,1.4479795988259827
+TNFA,TNFα,8,120,RFD4,rfd4/fixed_mpnn,Fixed,0.65,True,0.0,100.0,0.0,1.4479795988259827
+TNFA,TNFα,9,120,RFD4,rfd4/esmfold2_full,Iterative,0.5,True,1.0,25.0,4.0,0.417388993948698
+TNFA,TNFα,9,120,RFD4,rfd4/esmfold2_full,Iterative,0.65,True,0.0,25.0,0.0,0.417388993948698
+TNFA,TNFα,10,120,RFD4,rfd4/esmfold2_beam4x4,Beam,0.5,True,36.0,100.0,36.0,14.631907890240353
+TNFA,TNFα,10,120,RFD4,rfd4/esmfold2_beam4x4,Beam,0.65,True,15.0,100.0,15.0,14.631907890240353

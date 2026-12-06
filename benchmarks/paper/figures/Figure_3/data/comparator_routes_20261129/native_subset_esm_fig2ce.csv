@@ -1,0 +1,35 @@
+panel,target,method,selection,cutoff,native_subset_designs,esm_outputs,esm_families,accounted_gpu_hours,esm_outputs_rate,esm_families_rate
+2c,IL7RA,bindcraft2,BindCraft2 Accepted,0.5,4,3,3,2.9969444444444444,1.001019556956159,1.001019556956159
+2c,IL7RA,bindcraft2,BindCraft2 Accepted,0.65,4,3,3,2.9969444444444444,1.001019556956159,1.001019556956159
+2c,IL7RA,boltzgen,BoltzGen native filters,0.5,108,3,3,4.839722222222222,0.6198702864030305,0.6198702864030305
+2c,IL7RA,boltzgen,BoltzGen native filters,0.65,108,0,0,4.839722222222222,0.0,0.0
+2c,IL7RA,complexa,Proteina-Complexa native selection,0.5,1000,58,58,2.9966666666666666,19.35483870967742,19.35483870967742
+2c,IL7RA,complexa,Proteina-Complexa native selection,0.65,1000,17,17,2.9966666666666666,5.672969966629589,5.672969966629589
+2c,InsulinR,bindcraft2,BindCraft2 Accepted,0.5,17,13,13,2.9966666666666666,4.338153503893214,4.338153503893214
+2c,InsulinR,bindcraft2,BindCraft2 Accepted,0.65,17,8,8,2.9966666666666666,2.669632925472748,2.669632925472748
+2c,InsulinR,boltzgen,BoltzGen native filters,0.5,44,1,1,4.713055555555556,0.2121765780632993,0.2121765780632993
+2c,InsulinR,boltzgen,BoltzGen native filters,0.65,44,0,0,4.713055555555556,0.0,0.0
+2c,InsulinR,complexa,Proteina-Complexa native selection,0.5,1000,205,205,2.9944444444444445,68.46011131725417,68.46011131725417
+2c,InsulinR,complexa,Proteina-Complexa native selection,0.65,1000,86,86,2.9944444444444445,28.719851576994433,28.719851576994433
+2c,PDGFRB,bindcraft2,BindCraft2 Accepted,0.5,2,2,2,2.9969444444444444,0.667346371304106,0.667346371304106
+2c,PDGFRB,bindcraft2,BindCraft2 Accepted,0.65,2,0,0,2.9969444444444444,0.0,0.0
+2c,PDGFRB,boltzgen,BoltzGen native filters,0.5,409,8,6,4.748888888888889,1.6846045858680394,1.2634534394010295
+2c,PDGFRB,boltzgen,BoltzGen native filters,0.65,409,1,1,4.748888888888889,0.2105755732335049,0.2105755732335049
+2c,PDGFRB,complexa,Proteina-Complexa native selection,0.5,1000,32,32,2.995,10.684474123539232,10.684474123539232
+2c,PDGFRB,complexa,Proteina-Complexa native selection,0.65,1000,2,2,2.995,0.667779632721202,0.667779632721202
+2c,PDL1,bindcraft2,BindCraft2 Accepted,0.5,33,22,22,2.9966666666666666,7.341490545050056,7.341490545050056
+2c,PDL1,bindcraft2,BindCraft2 Accepted,0.65,33,13,13,2.9966666666666666,4.338153503893214,4.338153503893214
+2c,PDL1,boltzgen,BoltzGen native filters,0.5,387,82,34,4.603611111111111,17.812104024618353,7.385506546792977
+2c,PDL1,boltzgen,BoltzGen native filters,0.65,387,48,27,4.603611111111111,10.426597477825378,5.864961081276776
+2c,TNFA,bindcraft2,BindCraft2 Accepted,0.5,0,0,0,2.9963888888888888,0.0,0.0
+2c,TNFA,bindcraft2,BindCraft2 Accepted,0.65,0,0,0,2.9963888888888888,0.0,0.0
+2c,TNFA,boltzgen,BoltzGen native filters,0.5,3,0,0,8.451666666666666,0.0,0.0
+2c,TNFA,boltzgen,BoltzGen native filters,0.65,3,0,0,8.451666666666666,0.0,0.0
+2c,TNFA,complexa,Proteina-Complexa native selection,0.5,47,0,0,2.9972222222222222,0.0,0.0
+2c,TNFA,complexa,Proteina-Complexa native selection,0.65,47,0,0,2.9972222222222222,0.0,0.0
+2e,PDL1,bindcraft2,Final accepted,0.5,24,12,12,3.0,4.0,4.0
+2e,PDL1,bindcraft2,Final accepted,0.65,24,5,5,3.0,1.6666666666666667,1.6666666666666667
+2e,PDL1,boltzgen,Final accepted,0.5,128,0,0,2.023522273339428,0.0,0.0
+2e,PDL1,boltzgen,Final accepted,0.65,128,0,0,2.023522273339428,0.0,0.0
+2e,PDL1,boltzgen,Passed native filters (including unselected),0.5,133,0,0,2.023522273339428,0.0,0.0
+2e,PDL1,boltzgen,Passed native filters (including unselected),0.65,133,0,0,2.023522273339428,0.0,0.0

@@ -1,0 +1,762 @@
+[
+  {
+    "pdb": "4BX7",
+    "resolution": 2.26,
+    "symmetry_copy": false,
+    "first_linker_max_vdw_overlap_a": -0.05966618201955409,
+    "metrics": {
+      "carbonyl_C": {
+        "bound_a2": 0.0,
+        "free_a2": 2.415256432079832,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.753306542237121,
+        "occupancy": 1.0,
+        "b_iso": 50.7400016784668
+      },
+      "carbonyl_O": {
+        "bound_a2": 0.0,
+        "free_a2": 34.99482888686743,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 2.968351225849126,
+        "occupancy": 1.0,
+        "b_iso": 56.630001068115234
+      },
+      "attachment_N": {
+        "bound_a2": 0.0,
+        "free_a2": 14.702653618800232,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.2096661820195544,
+        "occupancy": 1.0,
+        "b_iso": 59.119998931884766
+      },
+      "linker_1": {
+        "bound_a2": 0.0,
+        "free_a2": 31.39833361703782,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.3268672952193317,
+        "occupancy": 1.0,
+        "b_iso": 58.83000183105469
+      },
+      "linker_2": {
+        "bound_a2": 16.906795024558825,
+        "free_a2": 19.322051456638658,
+        "fraction": 0.875,
+        "protein_only_fraction": 0.875,
+        "nearest_protein_distance_a": 4.101206285960263,
+        "occupancy": 1.0,
+        "b_iso": 70.6500015258789
+      },
+      "linker_3": {
+        "bound_a2": 2.261946710584651,
+        "free_a2": 13.571680263507906,
+        "fraction": 0.16666666666666669,
+        "protein_only_fraction": 0.16666666666666669,
+        "nearest_protein_distance_a": 4.01586478856049,
+        "occupancy": 1.0,
+        "b_iso": 68.1500015258789
+      }
+    }
+  },
+  {
+    "pdb": "4BX7",
+    "resolution": 2.26,
+    "symmetry_copy": true,
+    "first_linker_max_vdw_overlap_a": -0.05947877388213829,
+    "metrics": {
+      "carbonyl_C": {
+        "bound_a2": 0.0,
+        "free_a2": 4.830512864159664,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.752949107035695,
+        "occupancy": 1.0,
+        "b_iso": 50.7400016784668
+      },
+      "carbonyl_O": {
+        "bound_a2": 0.0,
+        "free_a2": 33.90124048415282,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 2.968426182339728,
+        "occupancy": 1.0,
+        "b_iso": 56.630001068115234
+      },
+      "attachment_N": {
+        "bound_a2": 0.0,
+        "free_a2": 13.571680263507906,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.2094787738821386,
+        "occupancy": 1.0,
+        "b_iso": 59.119998931884766
+      },
+      "linker_1": {
+        "bound_a2": 1.207628216039916,
+        "free_a2": 33.81359004911765,
+        "fraction": 0.03571428571428571,
+        "protein_only_fraction": 0.03571428571428571,
+        "nearest_protein_distance_a": 3.3267336833597003,
+        "occupancy": 1.0,
+        "b_iso": 58.83000183105469
+      },
+      "linker_2": {
+        "bound_a2": 15.69916680851891,
+        "free_a2": 18.114423240598743,
+        "fraction": 0.8666666666666667,
+        "protein_only_fraction": 0.8666666666666667,
+        "nearest_protein_distance_a": 4.100792362458746,
+        "occupancy": 1.0,
+        "b_iso": 70.6500015258789
+      },
+      "linker_3": {
+        "bound_a2": 4.523893421169302,
+        "free_a2": 12.440706908215581,
+        "fraction": 0.36363636363636365,
+        "protein_only_fraction": 0.36363636363636365,
+        "nearest_protein_distance_a": 4.015514163840044,
+        "occupancy": 1.0,
+        "b_iso": 68.1500015258789
+      }
+    }
+  },
+  {
+    "pdb": "1LCZ",
+    "resolution": 1.95,
+    "symmetry_copy": false,
+    "first_linker_max_vdw_overlap_a": 0.691543502470096,
+    "metrics": {
+      "carbonyl_C": {
+        "bound_a2": 0.0,
+        "free_a2": 6.038141080199581,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.375292579910666,
+        "occupancy": 1.0,
+        "b_iso": 38.63999938964844
+      },
+      "carbonyl_O": {
+        "bound_a2": 0.0,
+        "free_a2": 30.620475276009003,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.062706809343657,
+        "occupancy": 1.0,
+        "b_iso": 39.040000915527344
+      },
+      "attachment_N": {
+        "bound_a2": 0.0,
+        "free_a2": 13.571680263507906,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 2.508456497529904,
+        "occupancy": 1.0,
+        "b_iso": 42.04999923706055
+      },
+      "linker_1": {
+        "bound_a2": 6.038141080199581,
+        "free_a2": 21.73730788871849,
+        "fraction": 0.2777777777777778,
+        "protein_only_fraction": 0.2777777777777778,
+        "nearest_protein_distance_a": 3.258981129126096,
+        "occupancy": 1.0,
+        "b_iso": 46.65999984741211
+      },
+      "linker_2": {
+        "bound_a2": 3.6228846481197485,
+        "free_a2": 31.39833361703782,
+        "fraction": 0.11538461538461538,
+        "protein_only_fraction": 0.11538461538461538,
+        "nearest_protein_distance_a": 3.6791724613015897,
+        "occupancy": 1.0,
+        "b_iso": 51.119998931884766
+      },
+      "linker_3": {
+        "bound_a2": 14.491538592478994,
+        "free_a2": 35.021218265157565,
+        "fraction": 0.4137931034482759,
+        "protein_only_fraction": 0.4137931034482759,
+        "nearest_protein_distance_a": 4.2399841980837625,
+        "occupancy": 1.0,
+        "b_iso": 54.4900016784668
+      }
+    }
+  },
+  {
+    "pdb": "1LCZ",
+    "resolution": 1.95,
+    "symmetry_copy": false,
+    "first_linker_max_vdw_overlap_a": -0.11924654928318246,
+    "metrics": {
+      "carbonyl_C": {
+        "bound_a2": 0.0,
+        "free_a2": 4.830512864159664,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.8057721949691112,
+        "occupancy": 1.0,
+        "b_iso": 46.900001525878906
+      },
+      "carbonyl_O": {
+        "bound_a2": 0.0,
+        "free_a2": 21.871768054292144,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.0050572373916626,
+        "occupancy": 1.0,
+        "b_iso": 48.40999984741211
+      },
+      "attachment_N": {
+        "bound_a2": 0.0,
+        "free_a2": 20.357520395261858,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.269246549283183,
+        "occupancy": 1.0,
+        "b_iso": 48.31999969482422
+      },
+      "linker_1": {
+        "bound_a2": 9.661025728319329,
+        "free_a2": 22.94493610475841,
+        "fraction": 0.42105263157894735,
+        "protein_only_fraction": 0.42105263157894735,
+        "nearest_protein_distance_a": 4.107643606740976,
+        "occupancy": 1.0,
+        "b_iso": 50.27000045776367
+      },
+      "linker_2": {
+        "bound_a2": 0.0,
+        "free_a2": 21.73730788871849,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.8371490719022145,
+        "occupancy": 1.0,
+        "b_iso": 51.93000030517578
+      },
+      "linker_3": {
+        "bound_a2": 13.283910376439078,
+        "free_a2": 32.605961833077735,
+        "fraction": 0.40740740740740744,
+        "protein_only_fraction": 0.40740740740740744,
+        "nearest_protein_distance_a": 3.4799821838624427,
+        "occupancy": 1.0,
+        "b_iso": 53.88999938964844
+      }
+    }
+  },
+  {
+    "pdb": "1LCZ",
+    "resolution": 1.95,
+    "symmetry_copy": true,
+    "first_linker_max_vdw_overlap_a": 0.691543502470096,
+    "metrics": {
+      "carbonyl_C": {
+        "bound_a2": 0.0,
+        "free_a2": 4.830512864159664,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.375292579910666,
+        "occupancy": 1.0,
+        "b_iso": 38.63999938964844
+      },
+      "carbonyl_O": {
+        "bound_a2": 0.0,
+        "free_a2": 31.71406367872361,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.062706809343657,
+        "occupancy": 1.0,
+        "b_iso": 39.040000915527344
+      },
+      "attachment_N": {
+        "bound_a2": 0.0,
+        "free_a2": 14.702653618800232,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 2.508456497529904,
+        "occupancy": 1.0,
+        "b_iso": 42.04999923706055
+      },
+      "linker_1": {
+        "bound_a2": 8.453397512279412,
+        "free_a2": 22.94493610475841,
+        "fraction": 0.36842105263157887,
+        "protein_only_fraction": 0.36842105263157887,
+        "nearest_protein_distance_a": 3.258981129126096,
+        "occupancy": 1.0,
+        "b_iso": 46.65999984741211
+      },
+      "linker_2": {
+        "bound_a2": 2.415256432079832,
+        "free_a2": 31.39833361703782,
+        "fraction": 0.07692307692307691,
+        "protein_only_fraction": 0.07692307692307691,
+        "nearest_protein_distance_a": 3.6791724613015897,
+        "occupancy": 1.0,
+        "b_iso": 51.119998931884766
+      },
+      "linker_3": {
+        "bound_a2": 12.076282160399161,
+        "free_a2": 35.021218265157565,
+        "fraction": 0.3448275862068966,
+        "protein_only_fraction": 0.3448275862068966,
+        "nearest_protein_distance_a": 4.2399841980837625,
+        "occupancy": 1.0,
+        "b_iso": 54.4900016784668
+      }
+    }
+  },
+  {
+    "pdb": "1LCZ",
+    "resolution": 1.95,
+    "symmetry_copy": true,
+    "first_linker_max_vdw_overlap_a": -0.11924654928318246,
+    "metrics": {
+      "carbonyl_C": {
+        "bound_a2": 0.0,
+        "free_a2": 3.6228846481197485,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.8057721949691112,
+        "occupancy": 1.0,
+        "b_iso": 46.900001525878906
+      },
+      "carbonyl_O": {
+        "bound_a2": 0.0,
+        "free_a2": 25.152533262435966,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.0050572373916626,
+        "occupancy": 1.0,
+        "b_iso": 48.40999984741211
+      },
+      "attachment_N": {
+        "bound_a2": 0.0,
+        "free_a2": 20.357520395261858,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.269246549283183,
+        "occupancy": 1.0,
+        "b_iso": 48.31999969482422
+      },
+      "linker_1": {
+        "bound_a2": 8.453397512279412,
+        "free_a2": 21.73730788871849,
+        "fraction": 0.3888888888888889,
+        "protein_only_fraction": 0.3888888888888889,
+        "nearest_protein_distance_a": 4.107643606740976,
+        "occupancy": 1.0,
+        "b_iso": 50.27000045776367
+      },
+      "linker_2": {
+        "bound_a2": 0.0,
+        "free_a2": 21.73730788871849,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.8371490719022145,
+        "occupancy": 1.0,
+        "b_iso": 51.93000030517578
+      },
+      "linker_3": {
+        "bound_a2": 13.283910376439078,
+        "free_a2": 31.39833361703782,
+        "fraction": 0.4230769230769231,
+        "protein_only_fraction": 0.4230769230769231,
+        "nearest_protein_distance_a": 3.4799821838624427,
+        "occupancy": 1.0,
+        "b_iso": 53.88999938964844
+      }
+    }
+  },
+  {
+    "pdb": "1LEL",
+    "resolution": 2.9,
+    "symmetry_copy": false,
+    "first_linker_max_vdw_overlap_a": -1.1181282235806638,
+    "metrics": {
+      "carbonyl_C": {
+        "bound_a2": 0.0,
+        "free_a2": 8.453397512279412,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 4.038748568554373,
+        "occupancy": 1.0,
+        "b_iso": 50.959999084472656
+      },
+      "carbonyl_O": {
+        "bound_a2": 14.216649235289895,
+        "free_a2": 48.11788971944272,
+        "fraction": 0.2954545454545454,
+        "protein_only_fraction": 0.2954545454545454,
+        "nearest_protein_distance_a": 3.3914617792332584,
+        "occupancy": 1.0,
+        "b_iso": 50.689998626708984
+      },
+      "attachment_N": {
+        "bound_a2": 0.0,
+        "free_a2": 9.047786842338605,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 4.418128223580664,
+        "occupancy": 1.0,
+        "b_iso": 48.790000915527344
+      },
+      "linker_1": {
+        "bound_a2": 4.830512864159664,
+        "free_a2": 15.69916680851891,
+        "fraction": 0.30769230769230765,
+        "protein_only_fraction": 0.30769230769230765,
+        "nearest_protein_distance_a": 4.613941807175292,
+        "occupancy": 1.0,
+        "b_iso": 44.68000030517578
+      },
+      "linker_2": {
+        "bound_a2": 22.94493610475841,
+        "free_a2": 31.39833361703782,
+        "fraction": 0.7307692307692308,
+        "protein_only_fraction": 0.7307692307692308,
+        "nearest_protein_distance_a": 4.77225198412657,
+        "occupancy": 1.0,
+        "b_iso": 43.880001068115234
+      },
+      "linker_3": {
+        "bound_a2": 35.021218265157565,
+        "free_a2": 35.021218265157565,
+        "fraction": 1,
+        "protein_only_fraction": 1,
+        "nearest_protein_distance_a": 5.697082147906947,
+        "occupancy": 1.0,
+        "b_iso": 41.560001373291016
+      }
+    }
+  },
+  {
+    "pdb": "1LEL",
+    "resolution": 2.9,
+    "symmetry_copy": false,
+    "first_linker_max_vdw_overlap_a": -1.16318238480123,
+    "metrics": {
+      "carbonyl_C": {
+        "bound_a2": 1.207628216039916,
+        "free_a2": 9.661025728319329,
+        "fraction": 0.125,
+        "protein_only_fraction": 0.125,
+        "nearest_protein_distance_a": 3.4886331134127597,
+        "occupancy": 1.0,
+        "b_iso": 42.189998626708984
+      },
+      "carbonyl_O": {
+        "bound_a2": 7.655118819002251,
+        "free_a2": 45.930712914013505,
+        "fraction": 0.16666666666666666,
+        "protein_only_fraction": 0.16666666666666666,
+        "nearest_protein_distance_a": 2.7158471974689578,
+        "occupancy": 1.0,
+        "b_iso": 39.52000045776367
+      },
+      "attachment_N": {
+        "bound_a2": 0.0,
+        "free_a2": 9.047786842338605,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 4.46318238480123,
+        "occupancy": 1.0,
+        "b_iso": 45.0099983215332
+      },
+      "linker_1": {
+        "bound_a2": 12.076282160399161,
+        "free_a2": 19.322051456638658,
+        "fraction": 0.625,
+        "protein_only_fraction": 0.625,
+        "nearest_protein_distance_a": 5.295484302686581,
+        "occupancy": 1.0,
+        "b_iso": 45.689998626708984
+      },
+      "linker_2": {
+        "bound_a2": 22.94493610475841,
+        "free_a2": 31.39833361703782,
+        "fraction": 0.7307692307692308,
+        "protein_only_fraction": 0.7307692307692308,
+        "nearest_protein_distance_a": 5.243582458586874,
+        "occupancy": 1.0,
+        "b_iso": 43.130001068115234
+      },
+      "linker_3": {
+        "bound_a2": 36.228846481197486,
+        "free_a2": 36.228846481197486,
+        "fraction": 1,
+        "protein_only_fraction": 1,
+        "nearest_protein_distance_a": 6.513200826014811,
+        "occupancy": 1.0,
+        "b_iso": 41.38999938964844
+      }
+    }
+  },
+  {
+    "pdb": "1LEL",
+    "resolution": 2.9,
+    "symmetry_copy": true,
+    "first_linker_max_vdw_overlap_a": -1.1181282235806576,
+    "metrics": {
+      "carbonyl_C": {
+        "bound_a2": 1.207628216039916,
+        "free_a2": 9.661025728319329,
+        "fraction": 0.125,
+        "protein_only_fraction": 0.125,
+        "nearest_protein_distance_a": 4.038748568554376,
+        "occupancy": 1.0,
+        "b_iso": 50.959999084472656
+      },
+      "carbonyl_O": {
+        "bound_a2": 12.02947242986068,
+        "free_a2": 45.930712914013505,
+        "fraction": 0.2619047619047619,
+        "protein_only_fraction": 0.2619047619047619,
+        "nearest_protein_distance_a": 3.391461779233257,
+        "occupancy": 1.0,
+        "b_iso": 50.689998626708984
+      },
+      "attachment_N": {
+        "bound_a2": 1.1309733552923256,
+        "free_a2": 11.309733552923255,
+        "fraction": 0.1,
+        "protein_only_fraction": 0.1,
+        "nearest_protein_distance_a": 4.418128223580657,
+        "occupancy": 1.0,
+        "b_iso": 48.790000915527344
+      },
+      "linker_1": {
+        "bound_a2": 6.038141080199581,
+        "free_a2": 19.322051456638658,
+        "fraction": 0.3125,
+        "protein_only_fraction": 0.3125,
+        "nearest_protein_distance_a": 4.613941807175292,
+        "occupancy": 1.0,
+        "b_iso": 44.68000030517578
+      },
+      "linker_2": {
+        "bound_a2": 19.322051456638658,
+        "free_a2": 28.98307718495799,
+        "fraction": 0.6666666666666666,
+        "protein_only_fraction": 0.6666666666666666,
+        "nearest_protein_distance_a": 4.77225198412657,
+        "occupancy": 1.0,
+        "b_iso": 43.880001068115234
+      },
+      "linker_3": {
+        "bound_a2": 35.021218265157565,
+        "free_a2": 35.021218265157565,
+        "fraction": 1,
+        "protein_only_fraction": 1,
+        "nearest_protein_distance_a": 5.697082147906948,
+        "occupancy": 1.0,
+        "b_iso": 41.560001373291016
+      }
+    }
+  },
+  {
+    "pdb": "1LEL",
+    "resolution": 2.9,
+    "symmetry_copy": true,
+    "first_linker_max_vdw_overlap_a": -1.1631823848012344,
+    "metrics": {
+      "carbonyl_C": {
+        "bound_a2": 1.207628216039916,
+        "free_a2": 7.245769296239497,
+        "fraction": 0.16666666666666666,
+        "protein_only_fraction": 0.16666666666666666,
+        "nearest_protein_distance_a": 3.4886331134127633,
+        "occupancy": 1.0,
+        "b_iso": 42.189998626708984
+      },
+      "carbonyl_O": {
+        "bound_a2": 8.748707221716858,
+        "free_a2": 48.11788971944272,
+        "fraction": 0.1818181818181818,
+        "protein_only_fraction": 0.1818181818181818,
+        "nearest_protein_distance_a": 2.715847197468961,
+        "occupancy": 1.0,
+        "b_iso": 39.52000045776367
+      },
+      "attachment_N": {
+        "bound_a2": 0.0,
+        "free_a2": 10.178760197630929,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 4.463182384801234,
+        "occupancy": 1.0,
+        "b_iso": 45.0099983215332
+      },
+      "linker_1": {
+        "bound_a2": 8.453397512279412,
+        "free_a2": 18.114423240598743,
+        "fraction": 0.4666666666666666,
+        "protein_only_fraction": 0.4666666666666666,
+        "nearest_protein_distance_a": 5.295484302686587,
+        "occupancy": 1.0,
+        "b_iso": 45.689998626708984
+      },
+      "linker_2": {
+        "bound_a2": 24.152564320798323,
+        "free_a2": 30.190705400997903,
+        "fraction": 0.8,
+        "protein_only_fraction": 0.8,
+        "nearest_protein_distance_a": 5.2435824585868795,
+        "occupancy": 1.0,
+        "b_iso": 43.130001068115234
+      },
+      "linker_3": {
+        "bound_a2": 35.021218265157565,
+        "free_a2": 35.021218265157565,
+        "fraction": 1,
+        "protein_only_fraction": 1,
+        "nearest_protein_distance_a": 6.513200826014811,
+        "occupancy": 1.0,
+        "b_iso": 41.38999938964844
+      }
+    }
+  },
+  {
+    "pdb": "3RY2",
+    "resolution": 0.95,
+    "symmetry_copy": false,
+    "first_linker_max_vdw_overlap_a": null,
+    "metrics": {
+      "carbonyl_C": {
+        "bound_a2": 0.0,
+        "free_a2": 6.038141080199581,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.6323925999263893,
+        "occupancy": 1.0,
+        "b_iso": 10.920000076293945
+      },
+      "carbonyl_O": {
+        "bound_a2": 8.748707221716858,
+        "free_a2": 43.74353610858429,
+        "fraction": 0.2,
+        "protein_only_fraction": 0.2,
+        "nearest_protein_distance_a": 2.84340306674942,
+        "occupancy": 1.0,
+        "b_iso": 11.84000015258789
+      },
+      "acid_OH": {
+        "bound_a2": 5.467942013573036,
+        "free_a2": 51.39865492758654,
+        "fraction": 0.10638297872340424,
+        "protein_only_fraction": 0.10638297872340424,
+        "nearest_protein_distance_a": 2.805501381215133,
+        "occupancy": 1.0,
+        "b_iso": 12.40999984741211
+      }
+    }
+  },
+  {
+    "pdb": "3RY2",
+    "resolution": 0.95,
+    "symmetry_copy": false,
+    "first_linker_max_vdw_overlap_a": null,
+    "metrics": {
+      "carbonyl_C": {
+        "bound_a2": 0.0,
+        "free_a2": 3.6228846481197485,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.6969398155772026,
+        "occupancy": 1.0,
+        "b_iso": 11.5
+      },
+      "carbonyl_O": {
+        "bound_a2": 0.0,
+        "free_a2": 47.024301316728106,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.25581395348837216,
+        "nearest_protein_distance_a": 2.8650424080630983,
+        "occupancy": 1.0,
+        "b_iso": 12.539999961853027
+      },
+      "acid_OH": {
+        "bound_a2": 4.374353610858429,
+        "free_a2": 53.58583173301576,
+        "fraction": 0.08163265306122448,
+        "protein_only_fraction": 0.16326530612244897,
+        "nearest_protein_distance_a": 2.8257531739343413,
+        "occupancy": 1.0,
+        "b_iso": 12.90999984741211
+      }
+    }
+  },
+  {
+    "pdb": "3RY2",
+    "resolution": 0.95,
+    "symmetry_copy": true,
+    "first_linker_max_vdw_overlap_a": null,
+    "metrics": {
+      "carbonyl_C": {
+        "bound_a2": 0.0,
+        "free_a2": 6.038141080199581,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.6323925999263915,
+        "occupancy": 1.0,
+        "b_iso": 10.920000076293945
+      },
+      "carbonyl_O": {
+        "bound_a2": 12.02947242986068,
+        "free_a2": 45.930712914013505,
+        "fraction": 0.2619047619047619,
+        "protein_only_fraction": 0.2619047619047619,
+        "nearest_protein_distance_a": 2.84340306674942,
+        "occupancy": 1.0,
+        "b_iso": 11.84000015258789
+      },
+      "acid_OH": {
+        "bound_a2": 7.655118819002251,
+        "free_a2": 53.58583173301576,
+        "fraction": 0.14285714285714285,
+        "protein_only_fraction": 0.14285714285714285,
+        "nearest_protein_distance_a": 2.805501381215131,
+        "occupancy": 1.0,
+        "b_iso": 12.40999984741211
+      }
+    }
+  },
+  {
+    "pdb": "3RY2",
+    "resolution": 0.95,
+    "symmetry_copy": true,
+    "first_linker_max_vdw_overlap_a": null,
+    "metrics": {
+      "carbonyl_C": {
+        "bound_a2": 0.0,
+        "free_a2": 3.6228846481197485,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.0,
+        "nearest_protein_distance_a": 3.6969398155772004,
+        "occupancy": 1.0,
+        "b_iso": 11.5
+      },
+      "carbonyl_O": {
+        "bound_a2": 0.0,
+        "free_a2": 44.837124511298896,
+        "fraction": 0.0,
+        "protein_only_fraction": 0.21951219512195122,
+        "nearest_protein_distance_a": 2.8650424080630965,
+        "occupancy": 1.0,
+        "b_iso": 12.539999961853027
+      },
+      "acid_OH": {
+        "bound_a2": 3.2807652081438214,
+        "free_a2": 53.58583173301576,
+        "fraction": 0.06122448979591836,
+        "protein_only_fraction": 0.18367346938775508,
+        "nearest_protein_distance_a": 2.8257531739343413,
+        "occupancy": 1.0,
+        "b_iso": 12.90999984741211
+      }
+    }
+  }
+]

@@ -1,0 +1,774 @@
+{
+  "routes": {
+    "rfd3_initial": {
+      "EP1": {
+        "hours": 14.566668672429191,
+        "components_seconds": {
+          "generation_and_initial_screen": 52440.00722074509
+        },
+        "evaluations": 2500,
+        "families": 500,
+        "counts": {
+          "0.5": {
+            "outputs": 13,
+            "families": 10
+          },
+          "0.65": {
+            "outputs": 3,
+            "families": 3
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 0.8924483896998031,
+            "families": 0.6864987613075408
+          },
+          "0.65": {
+            "outputs": 0.20594962839226225,
+            "families": 0.20594962839226225
+          }
+        }
+      },
+      "EP2": {
+        "hours": 15.162940909994973,
+        "components_seconds": {
+          "generation_and_initial_screen": 54586.5872759819
+        },
+        "evaluations": 2500,
+        "families": 500,
+        "counts": {
+          "0.5": {
+            "outputs": 3,
+            "families": 3
+          },
+          "0.65": {
+            "outputs": 1,
+            "families": 1
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 0.19785080069938718,
+            "families": 0.19785080069938718
+          },
+          "0.65": {
+            "outputs": 0.06595026689979573,
+            "families": 0.06595026689979573
+          }
+        }
+      }
+    },
+    "rfd3_full": {
+      "EP1": {
+        "hours": 15.4922467697329,
+        "components_seconds": {
+          "generation_and_initial_screen": 52440.00722074509,
+          "full_refinement": 3332.08115029335
+        },
+        "evaluations": 2710,
+        "families": 500,
+        "counts": {
+          "0.5": {
+            "outputs": 52,
+            "families": 25
+          },
+          "0.65": {
+            "outputs": 26,
+            "families": 13
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 3.356517668024244,
+            "families": 1.6137104173193482
+          },
+          "0.65": {
+            "outputs": 1.678258834012122,
+            "families": 0.839129417006061
+          }
+        }
+      },
+      "EP2": {
+        "hours": 15.648277642793126,
+        "components_seconds": {
+          "generation_and_initial_screen": 54586.5872759819,
+          "full_refinement": 1747.212238073349
+        },
+        "evaluations": 2613,
+        "families": 500,
+        "counts": {
+          "0.5": {
+            "outputs": 5,
+            "families": 5
+          },
+          "0.65": {
+            "outputs": 1,
+            "families": 1
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 0.3195239830309867,
+            "families": 0.3195239830309867
+          },
+          "0.65": {
+            "outputs": 0.06390479660619736,
+            "families": 0.06390479660619736
+          }
+        }
+      }
+    },
+    "rfd3_boltz_full": {
+      "EP1": {
+        "hours": 21.263660383557795,
+        "components_seconds": {
+          "generation_and_initial_screen": 52440.00722074509,
+          "boltz_and_full_assessment": 24032.832088308776,
+          "reused_first_proposal_mpnn": 76.33807175420225
+        },
+        "evaluations": 3007,
+        "families": 500,
+        "counts": {
+          "0.5": {
+            "outputs": 43,
+            "families": 25
+          },
+          "0.65": {
+            "outputs": 22,
+            "families": 13
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 2.0222294385989117,
+            "families": 1.1757147898830882
+          },
+          "0.65": {
+            "outputs": 1.0346290150971176,
+            "families": 0.6113716907392058
+          }
+        }
+      },
+      "EP2": {
+        "hours": 17.953158131919494,
+        "components_seconds": {
+          "generation_and_initial_screen": 54586.5872759819,
+          "boltz_and_full_assessment": 10004.271583718812,
+          "reused_first_proposal_mpnn": 40.51041520945728
+        },
+        "evaluations": 2711,
+        "families": 500,
+        "counts": {
+          "0.5": {
+            "outputs": 9,
+            "families": 5
+          },
+          "0.65": {
+            "outputs": 4,
+            "families": 2
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 0.5013045578871503,
+            "families": 0.27850253215952797
+          },
+          "0.65": {
+            "outputs": 0.22280202572762237,
+            "families": 0.11140101286381118
+          }
+        }
+      }
+    },
+    "rfd4_native": {
+      "EP1": {
+        "hours": 3.5606106599655725,
+        "components_seconds": {
+          "complete_pipeline": 12818.198375876062
+        },
+        "evaluations": 127,
+        "families": 127,
+        "counts": {
+          "0.5": {
+            "outputs": 1,
+            "families": 1
+          },
+          "0.65": {
+            "outputs": 0,
+            "families": 0
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 0.28085070104510357,
+            "families": 0.28085070104510357
+          },
+          "0.65": {
+            "outputs": 0.0,
+            "families": 0.0
+          }
+        }
+      },
+      "EP2": {
+        "hours": 9.332016267885509,
+        "components_seconds": {
+          "generation": 30042.473387381528,
+          "original_native_assessment": 1608.0879208268598,
+          "new_native_assessment": 1944.6972561794469
+        },
+        "evaluations": 311,
+        "families": 311,
+        "counts": {
+          "0.5": {
+            "outputs": 0,
+            "families": 0
+          },
+          "0.65": {
+            "outputs": 0,
+            "families": 0
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 0.0,
+            "families": 0.0
+          },
+          "0.65": {
+            "outputs": 0.0,
+            "families": 0.0
+          }
+        }
+      }
+    },
+    "rfd4_iterative7_gated": {
+      "EP1": {
+        "hours": 3.727023287800839,
+        "components_seconds": {
+          "complete_pipeline": 13417.283836083021
+        },
+        "evaluations": 147,
+        "families": 132,
+        "counts": {
+          "0.5": {
+            "outputs": 5,
+            "families": 2
+          },
+          "0.65": {
+            "outputs": 4,
+            "families": 2
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 1.3415531951103776,
+            "families": 0.536621278044151
+          },
+          "0.65": {
+            "outputs": 1.073242556088302,
+            "families": 0.536621278044151
+          }
+        }
+      },
+      "EP2": {
+        "hours": 3.6793440779281728,
+        "components_seconds": {
+          "complete_pipeline": 13245.638680541422
+        },
+        "evaluations": 137,
+        "families": 133,
+        "counts": {
+          "0.5": {
+            "outputs": 0,
+            "families": 0
+          },
+          "0.65": {
+            "outputs": 0,
+            "families": 0
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 0.0,
+            "families": 0.0
+          },
+          "0.65": {
+            "outputs": 0.0,
+            "families": 0.0
+          }
+        }
+      }
+    },
+    "rfd4_beam7_gated": {
+      "EP1": {
+        "hours": 3.479493191886512,
+        "components_seconds": {
+          "complete_pipeline": 12526.175490791444
+        },
+        "evaluations": 616,
+        "families": 58,
+        "counts": {
+          "0.5": {
+            "outputs": 109,
+            "families": 5
+          },
+          "0.65": {
+            "outputs": 65,
+            "families": 4
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 31.326401285729304,
+            "families": 1.4369908846664818
+          },
+          "0.65": {
+            "outputs": 18.680881500664263,
+            "families": 1.1495927077331856
+          }
+        }
+      },
+      "EP2": {
+        "hours": 4.3864864129746435,
+        "components_seconds": {
+          "complete_pipeline": 15791.351086708717
+        },
+        "evaluations": 404,
+        "families": 93,
+        "counts": {
+          "0.5": {
+            "outputs": 0,
+            "families": 0
+          },
+          "0.65": {
+            "outputs": 0,
+            "families": 0
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 0.0,
+            "families": 0.0
+          },
+          "0.65": {
+            "outputs": 0.0,
+            "families": 0.0
+          }
+        }
+      }
+    },
+    "rfd3_beam7_gated": {
+      "EP1": null,
+      "EP2": {
+        "hours": 23.359031539427555,
+        "components_seconds": {
+          "generation_and_initial_screen": 54586.5872759819,
+          "beam_refinement": 29505.9262659573
+        },
+        "evaluations": 4780,
+        "families": 500,
+        "counts": {
+          "0.5": {
+            "outputs": 600,
+            "families": 23
+          },
+          "0.65": {
+            "outputs": 395,
+            "families": 18
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 25.68599639874898,
+            "families": 0.9846298619520442
+          },
+          "0.65": {
+            "outputs": 16.90994762917641,
+            "families": 0.7705798919624693
+          }
+        }
+      }
+    },
+    "rfd4_fixed4_replay": {
+      "EP1": {
+        "hours": 2.171924378111156,
+        "components_seconds": {
+          "generation": 5055.952831029892,
+          "model_and_allocated_other": 2762.9749301702686
+        },
+        "evaluations": 232,
+        "families": 58,
+        "counts": {
+          "0.5": {
+            "outputs": 4,
+            "families": 3
+          },
+          "0.65": {
+            "outputs": 2,
+            "families": 1
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 1.8416847475503062,
+            "families": 1.3812635606627297
+          },
+          "0.65": {
+            "outputs": 0.9208423737751531,
+            "families": 0.46042118688757655
+          }
+        }
+      },
+      "EP2": null
+    },
+    "rfd4_iterative5_replay": {
+      "EP1": {
+        "hours": 3.727023287800839,
+        "components_seconds": {
+          "generation": 11640.084879636765,
+          "model_and_allocated_other": 1777.1989564462565
+        },
+        "evaluations": 147,
+        "families": 132,
+        "counts": {
+          "0.5": {
+            "outputs": 5,
+            "families": 2
+          },
+          "0.65": {
+            "outputs": 4,
+            "families": 2
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 1.3415531951103776,
+            "families": 0.536621278044151
+          },
+          "0.65": {
+            "outputs": 1.073242556088302,
+            "families": 0.536621278044151
+          }
+        }
+      },
+      "EP2": {
+        "hours": 3.6793440779281728,
+        "components_seconds": {
+          "generation": 11605.29765200615,
+          "model_and_allocated_other": 1640.341028535273
+        },
+        "evaluations": 137,
+        "families": 133,
+        "counts": {
+          "0.5": {
+            "outputs": 0,
+            "families": 0
+          },
+          "0.65": {
+            "outputs": 0,
+            "families": 0
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 0.0,
+            "families": 0.0
+          },
+          "0.65": {
+            "outputs": 0.0,
+            "families": 0.0
+          }
+        }
+      }
+    },
+    "rfd4_fixed5": {
+      "EP2": {
+        "hours": 13.097247302509711,
+        "components_seconds": {
+          "generation": 30042.473387381528,
+          "mpnn_and_full_assessment": 17107.616901653433
+        },
+        "evaluations": 1555,
+        "families": 311,
+        "counts": {
+          "0.5": {
+            "outputs": 0,
+            "families": 0
+          },
+          "0.65": {
+            "outputs": 0,
+            "families": 0
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 0.0,
+            "families": 0.0
+          },
+          "0.65": {
+            "outputs": 0.0,
+            "families": 0.0
+          }
+        }
+      },
+      "EP1": {
+        "hours": 2.346409957236279,
+        "components_seconds": {
+          "original_generation_and_four_screen": 7818.9277612001615,
+          "fifth_sequence_screen": 628.1480848504419,
+          "refinement": 0
+        },
+        "evaluations": 290,
+        "families": 58,
+        "counts": {
+          "0.5": {
+            "outputs": 5,
+            "families": 3
+          },
+          "0.65": {
+            "outputs": 3,
+            "families": 1
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 2.13091492583387,
+            "families": 1.278548955500322
+          },
+          "0.65": {
+            "outputs": 1.278548955500322,
+            "families": 0.426182985166774
+          }
+        }
+      }
+    },
+    "rfd4_screen_iterative5": {
+      "EP2": null,
+      "EP1": {
+        "hours": 2.38129446526402,
+        "components_seconds": {
+          "original_generation_and_four_screen": 7818.9277612001615,
+          "fifth_sequence_screen": 628.1480848504419,
+          "refinement": 125.5842288998698
+        },
+        "evaluations": 301,
+        "families": 58,
+        "counts": {
+          "0.5": {
+            "outputs": 5,
+            "families": 3
+          },
+          "0.65": {
+            "outputs": 3,
+            "families": 1
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 2.0996983249804164,
+            "families": 1.25981899498825
+          },
+          "0.65": {
+            "outputs": 1.25981899498825,
+            "families": 0.4199396649960833
+          }
+        }
+      }
+    },
+    "rfd4_native_fixed5_ep2": {
+      "EP1": null,
+      "EP2": {
+        "hours": 14.084132073900351,
+        "components_seconds": {
+          "original_133_generation_and_native_assessment": 13473.442336958833,
+          "additional_178_generation_active_clock": 18177.118971249554,
+          "native_plus_five_screen": 19052.31415783288
+        },
+        "evaluations": 1866,
+        "families": 311,
+        "counts": {
+          "0.5": {
+            "outputs": 0,
+            "families": 0
+          },
+          "0.65": {
+            "outputs": 0,
+            "families": 0
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 0.0,
+            "families": 0.0
+          },
+          "0.65": {
+            "outputs": 0.0,
+            "families": 0.0
+          }
+        }
+      }
+    },
+    "rfd4_screen_beam7_ep2": {
+      "EP1": null,
+      "EP2": {
+        "hours": 15.09809152361122,
+        "components_seconds": {
+          "original_133_generation_and_native_assessment": 13473.442336958833,
+          "additional_178_generation_active_clock": 18177.118971249554,
+          "native_plus_five_screen": 19052.31415783288,
+          "gated_beam": 3650.2540189591236
+        },
+        "evaluations": 2182,
+        "families": 311,
+        "counts": {
+          "0.5": {
+            "outputs": 2,
+            "families": 2
+          },
+          "0.65": {
+            "outputs": 0,
+            "families": 0
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 0.13246707352861722,
+            "families": 0.13246707352861722
+          },
+          "0.65": {
+            "outputs": 0.0,
+            "families": 0.0
+          }
+        }
+      }
+    },
+    "rfd4_rigid_native": {
+      "EP1": null,
+      "EP2": {
+        "hours": 2.6375532293310866,
+        "components_seconds": {
+          "generation": 8375.305093416944,
+          "native_assessment": 1119.8865321749665
+        },
+        "evaluations": 100,
+        "families": 100,
+        "counts": {
+          "0.5": {
+            "outputs": 0,
+            "families": 0
+          },
+          "0.65": {
+            "outputs": 0,
+            "families": 0
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 0.0,
+            "families": 0.0
+          },
+          "0.65": {
+            "outputs": 0.0,
+            "families": 0.0
+          }
+        }
+      }
+    },
+    "rfd4_rigid_fixed5": {
+      "EP1": null,
+      "EP2": {
+        "hours": 3.8701108136318876,
+        "components_seconds": {
+          "generation": 8375.305093416944,
+          "mpnn_and_full_assessment": 5557.093835657851
+        },
+        "evaluations": 500,
+        "families": 100,
+        "counts": {
+          "0.5": {
+            "outputs": 0,
+            "families": 0
+          },
+          "0.65": {
+            "outputs": 0,
+            "families": 0
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 0.0,
+            "families": 0.0
+          },
+          "0.65": {
+            "outputs": 0.0,
+            "families": 0.0
+          }
+        }
+      }
+    },
+    "rfd4_rigid_screen": {
+      "EP1": null,
+      "EP2": {
+        "hours": 4.181190405902711,
+        "components_seconds": {
+          "generation": 8375.305093416944,
+          "native_plus_five_screen": 6676.980367832817
+        },
+        "evaluations": 600,
+        "families": 100,
+        "counts": {
+          "0.5": {
+            "outputs": 0,
+            "families": 0
+          },
+          "0.65": {
+            "outputs": 0,
+            "families": 0
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 0.0,
+            "families": 0.0
+          },
+          "0.65": {
+            "outputs": 0.0,
+            "families": 0.0
+          }
+        }
+      }
+    },
+    "rfd4_rigid_beam": {
+      "EP1": null,
+      "EP2": {
+        "hours": 5.335567132731408,
+        "components_seconds": {
+          "generation": 8375.305093416944,
+          "native_plus_five_screen": 6676.980367832817,
+          "gated_beam": 4155.756216583308
+        },
+        "evaluations": 952,
+        "families": 100,
+        "counts": {
+          "0.5": {
+            "outputs": 98,
+            "families": 4
+          },
+          "0.65": {
+            "outputs": 61,
+            "families": 2
+          }
+        },
+        "rates": {
+          "0.5": {
+            "outputs": 18.3673070850917,
+            "families": 0.7496860034731306
+          },
+          "0.65": {
+            "outputs": 11.432711552965241,
+            "families": 0.3748430017365653
+          }
+        }
+      }
+    }
+  }
+}

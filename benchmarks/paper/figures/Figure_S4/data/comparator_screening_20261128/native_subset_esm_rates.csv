@@ -1,0 +1,19 @@
+target,length,route_key,cutoff,selection,native_subset_designs,native_subset_families,esm_outputs,esm_families,accounted_gpu_hours,esm_outputs_rate,esm_families_rate
+PDL1,120,boltzgen/native_full_native_cost,0.5,BoltzGen native filters,387,132,82,34,4.603611111111111,17.812104024618353,7.385506546792977
+IL7RA,120,boltzgen/native_full_native_cost,0.5,BoltzGen native filters,108,58,3,3,4.839722222222222,0.6198702864030305,0.6198702864030305
+IL7RA,120,complexa/native_selected_full_native_cost,0.5,Proteina-Complexa native selection,1000,1000,58,58,2.9966666666666666,19.35483870967742,19.35483870967742
+InsulinR,120,boltzgen/native_full_native_cost,0.5,BoltzGen native filters,44,26,1,1,4.713055555555556,0.21217657806329931,0.21217657806329931
+InsulinR,120,complexa/native_selected_full_native_cost,0.5,Proteina-Complexa native selection,1000,1000,205,205,2.9944444444444445,68.46011131725417,68.46011131725417
+PDGFRB,120,boltzgen/native_full_native_cost,0.5,BoltzGen native filters,409,155,8,6,4.748888888888889,1.6846045858680394,1.2634534394010295
+PDGFRB,120,complexa/native_selected_full_native_cost,0.5,Proteina-Complexa native selection,1000,1000,32,32,2.995,10.684474123539232,10.684474123539232
+TNFA,120,boltzgen/native_full_native_cost,0.5,BoltzGen native filters,3,3,0,0,8.451666666666666,0.0,0.0
+TNFA,120,complexa/native_selected_full_native_cost,0.5,Proteina-Complexa native selection,47,47,0,0,2.9972222222222222,0.0,0.0
+PDL1,120,boltzgen/native_full_native_cost,0.65,BoltzGen native filters,387,132,48,27,4.603611111111111,10.426597477825378,5.864961081276776
+IL7RA,120,boltzgen/native_full_native_cost,0.65,BoltzGen native filters,108,58,0,0,4.839722222222222,0.0,0.0
+IL7RA,120,complexa/native_selected_full_native_cost,0.65,Proteina-Complexa native selection,1000,1000,17,17,2.9966666666666666,5.672969966629589,5.672969966629589
+InsulinR,120,boltzgen/native_full_native_cost,0.65,BoltzGen native filters,44,26,0,0,4.713055555555556,0.0,0.0
+InsulinR,120,complexa/native_selected_full_native_cost,0.65,Proteina-Complexa native selection,1000,1000,86,86,2.9944444444444445,28.719851576994433,28.719851576994433
+PDGFRB,120,boltzgen/native_full_native_cost,0.65,BoltzGen native filters,409,155,1,1,4.748888888888889,0.21057557323350493,0.21057557323350493
+PDGFRB,120,complexa/native_selected_full_native_cost,0.65,Proteina-Complexa native selection,1000,1000,2,2,2.995,0.667779632721202,0.667779632721202
+TNFA,120,boltzgen/native_full_native_cost,0.65,BoltzGen native filters,3,3,0,0,8.451666666666666,0.0,0.0
+TNFA,120,complexa/native_selected_full_native_cost,0.65,Proteina-Complexa native selection,47,47,0,0,2.9972222222222222,0.0,0.0

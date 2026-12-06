@@ -19,4 +19,4 @@ Run the following in the repository root to reproduce the rates, fold comparison
 python3 benchmarks/pdl1/plot.py --output /tmp/pdl1-figure1c.svg
 ```
 
-The README image is cropped from the manuscript’s publication rendering of Figure 1c. The CSV supports reproducing this chart; individual prediction records and model weights are separate from this aggregate release.
+The README image is cropped from the manuscript’s publication rendering of Figure 1c. The [paper data package](../paper/) includes anonymous design and family records for the Mac cohort and the workstation comparisons.

@@ -1,0 +1,33 @@
+route,endpoint,measure,cutoff,rate
+fixed,Full,designs,0.5,1.7517244679635324
+fixed,Full,designs,0.65,0.0
+fixed,Full,families,0.5,1.5014781153973136
+fixed,Full,families,0.65,0.0
+iterative,Full,designs,0.5,15.487691558858126
+iterative,Full,designs,0.65,1.1062636827755805
+iterative,Full,families,0.5,6.858834833208599
+iterative,Full,families,0.65,0.8850109462204644
+greedy4,Full,designs,0.5,36.08285281555502
+greedy4,Full,designs,0.65,5.248966988284764
+greedy4,Full,families,0.5,5.414704850408669
+greedy4,Full,families,0.65,1.0511502066464489
+beam4x4,Full,designs,0.5,66.77005275496633
+beam4x4,Full,designs,0.65,11.096408624864457
+beam4x4,Full,families,0.5,3.085459595284659
+beam4x4,Full,families,0.65,1.1108277931576667
+fixed,Full + AF3,designs,0.5,1.2512317628310945
+fixed,Full + AF3,designs,0.65,0.0
+fixed,Full + AF3,families,0.5,1.0009854102648756
+fixed,Full + AF3,families,0.65,0.0
+iterative,Full + AF3,designs,0.5,9.07136219875976
+iterative,Full + AF3,designs,0.65,0.4425054731102322
+iterative,Full + AF3,families,0.5,5.08881294076767
+iterative,Full + AF3,families,0.65,0.4425054731102322
+greedy4,Full + AF3,designs,0.5,22.079146400081218
+greedy4,Full + AF3,designs,0.65,1.4998329245593514
+greedy4,Full + AF3,families,0.5,3.9102160355560516
+greedy4,Full + AF3,families,0.65,0.29986993855746347
+beam4x4,Full + AF3,designs,0.5,41.19722730686871
+beam4x4,Full + AF3,designs,0.65,1.9372302816931297
+beam4x4,Full + AF3,families,0.5,2.7258606066325517
+beam4x4,Full + AF3,families,0.65,0.6643553779294366

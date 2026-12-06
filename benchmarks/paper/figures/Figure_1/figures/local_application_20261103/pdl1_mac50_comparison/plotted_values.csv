@@ -1,0 +1,49 @@
+route_key,endpoint,cutoff,measure,count,starts,hours,rate,qualifying_screen
+rfd4_mac/native,esm,0.5,outputs,21,50,0.7505387169122696,27.979902337875913,ESMFold2-Full
+rfd4_mac/native,esm,0.65,outputs,16,50,0.7505387169122696,21.31802082885784,ESMFold2-Full
+rfd4_mac/esmfold2_full,esm,0.5,outputs,101,50,1.080510512921545,93.47433346752962,ESMFold2-Full
+rfd4_mac/esmfold2_full,esm,0.65,outputs,69,50,1.080510512921545,63.85870306197568,ESMFold2-Full
+rfd4_mac/esmfold2_beam4x4,esm,0.5,outputs,3243,50,9.480752673546473,342.06144930335876,ESMFold2-Full
+rfd4_mac/esmfold2_beam4x4,esm,0.65,outputs,2488,50,9.480752673546473,262.42642179055093,ESMFold2-Full
+bindcraft2,esm,0.5,outputs,199,137,3.2288723617300197,61.63142351448554,ESMFold2-Full
+bindcraft2,esm,0.65,outputs,125,137,3.2288723617300197,38.71320572517936,ESMFold2-Full
+bindcraft2/accepted_full_native_cost,esm,0.5,outputs,22,137,2.9966666666666666,7.341490545050056,ESMFold2-Full
+bindcraft2/accepted_full_native_cost,esm,0.65,outputs,13,137,2.9966666666666666,4.338153503893214,ESMFold2-Full
+boltzgen,esm,0.5,outputs,108,200,5.136947966622448,21.024156892718185,ESMFold2-Full
+boltzgen,esm,0.65,outputs,62,200,5.136947966622448,12.069423401375252,ESMFold2-Full
+rfd4_mac/native,esm,0.5,families,21,50,0.7505387169122696,27.979902337875913,ESMFold2-Full
+rfd4_mac/native,esm,0.65,families,16,50,0.7505387169122696,21.31802082885784,ESMFold2-Full
+rfd4_mac/esmfold2_full,esm,0.5,families,34,50,1.080510512921545,31.46660730590106,ESMFold2-Full
+rfd4_mac/esmfold2_full,esm,0.65,families,24,50,1.080510512921545,22.211722804165458,ESMFold2-Full
+rfd4_mac/esmfold2_beam4x4,esm,0.5,families,50,50,9.480752673546473,5.273842881642905,ESMFold2-Full
+rfd4_mac/esmfold2_beam4x4,esm,0.65,families,50,50,9.480752673546473,5.273842881642905,ESMFold2-Full
+bindcraft2,esm,0.5,families,58,137,3.2288723617300197,17.96292745648322,ESMFold2-Full
+bindcraft2,esm,0.65,families,40,137,3.2288723617300197,12.388225832057396,ESMFold2-Full
+bindcraft2/accepted_full_native_cost,esm,0.5,families,22,137,2.9966666666666666,7.341490545050056,ESMFold2-Full
+bindcraft2/accepted_full_native_cost,esm,0.65,families,13,137,2.9966666666666666,4.338153503893214,ESMFold2-Full
+boltzgen,esm,0.5,families,43,200,5.136947966622448,8.370729133211869,ESMFold2-Full
+boltzgen,esm,0.65,families,32,200,5.136947966622448,6.229379820064647,ESMFold2-Full
+rfd4_mac/native,both,0.5,outputs,17,50,0.7505387169122696,22.650397130661453,ESMFold2-Full + AF3
+rfd4_mac/native,both,0.65,outputs,13,50,0.7505387169122696,17.320891923446993,ESMFold2-Full + AF3
+rfd4_mac/esmfold2_full,both,0.5,outputs,67,50,1.080510512921545,62.00772616162856,ESMFold2-Full + AF3
+rfd4_mac/esmfold2_full,both,0.65,outputs,47,50,1.080510512921545,43.49795715815735,ESMFold2-Full + AF3
+rfd4_mac/esmfold2_beam4x4,both,0.5,outputs,2284,50,9.480752673546473,240.90914283344787,ESMFold2-Full + AF3
+rfd4_mac/esmfold2_beam4x4,both,0.65,outputs,1498,50,9.480752673546473,158.0043327340214,ESMFold2-Full + AF3
+bindcraft2,both,0.5,outputs,179,137,3.2288723617300197,55.43731059845685,ESMFold2-Full + AF3
+bindcraft2,both,0.65,outputs,100,137,3.2288723617300197,30.97056458014349,ESMFold2-Full + AF3
+bindcraft2/accepted_full_native_cost,both,0.5,outputs,22,137,2.9966666666666666,7.341490545050056,ESMFold2-Full + AF3
+bindcraft2/accepted_full_native_cost,both,0.65,outputs,11,137,2.9966666666666666,3.670745272525028,ESMFold2-Full + AF3
+boltzgen,both,0.5,outputs,29,200,4.603611111111111,6.299402642852833,BoltzGen native filters + AF3
+boltzgen,both,0.65,outputs,6,200,4.603611111111111,1.3033246847281723,BoltzGen native filters + AF3
+rfd4_mac/native,both,0.5,families,17,50,0.7505387169122696,22.650397130661453,ESMFold2-Full + AF3
+rfd4_mac/native,both,0.65,families,13,50,0.7505387169122696,17.320891923446993,ESMFold2-Full + AF3
+rfd4_mac/esmfold2_full,both,0.5,families,25,50,1.080510512921545,23.137211254339014,ESMFold2-Full + AF3
+rfd4_mac/esmfold2_full,both,0.65,families,19,50,1.080510512921545,17.584280553297653,ESMFold2-Full + AF3
+rfd4_mac/esmfold2_beam4x4,both,0.5,families,49,50,9.480752673546473,5.168366024010046,ESMFold2-Full + AF3
+rfd4_mac/esmfold2_beam4x4,both,0.65,families,43,50,9.480752673546473,4.5355048782128975,ESMFold2-Full + AF3
+bindcraft2,both,0.5,families,53,137,3.2288723617300197,16.41439922747605,ESMFold2-Full + AF3
+bindcraft2,both,0.65,families,33,137,3.2288723617300197,10.220286311447351,ESMFold2-Full + AF3
+bindcraft2/accepted_full_native_cost,both,0.5,families,22,137,2.9966666666666666,7.341490545050056,ESMFold2-Full + AF3
+bindcraft2/accepted_full_native_cost,both,0.65,families,11,137,2.9966666666666666,3.670745272525028,ESMFold2-Full + AF3
+boltzgen,both,0.5,families,20,200,4.603611111111111,4.344415615760575,BoltzGen native filters + AF3
+boltzgen,both,0.65,families,4,200,4.603611111111111,0.8688831231521148,BoltzGen native filters + AF3

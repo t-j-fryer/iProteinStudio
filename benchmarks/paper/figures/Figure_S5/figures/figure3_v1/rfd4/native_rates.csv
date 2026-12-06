@@ -1,0 +1,3 @@
+cohort,engine,initializer,hk,kind,branch,outputs,starts,passed,passing_outputs,passing_starts,passing_pct,passing_starts_pct,search_seconds,passes_per_search_hour,families_per_search_hour,timing_scope
+survey,rfd4,rfd4,,native,native,25,25,5,5,5,20.0,20.0,747.8893713350408,24.067730723153076,24.067730723153076,original RFD4 generation only; separate Full assessment excluded
+matched,rfd4,rfd4,,native,native,100,100,14,14,14,14.000000000000002,14.000000000000002,2940.522999416571,17.13980812596938,17.13980812596938,original RFD4 generation only; separate Full assessment excluded

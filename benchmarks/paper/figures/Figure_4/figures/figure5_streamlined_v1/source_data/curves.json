@@ -1,0 +1,1347 @@
+{
+  "thresholds": {
+    "Boltz": 1.7,
+    "NESSO": 1.3
+  },
+  "routes": [
+    {
+      "key": "boltz/fixed",
+      "generator": "Boltz2 X-token",
+      "label": "LASErMPNN (1, 5)",
+      "policy": "fixed",
+      "starts": 100,
+      "candidates": 500,
+      "scored": 500,
+      "geometry_passers": 289,
+      "unknown_geometry_passers": 0,
+      "passing_designs": 0,
+      "passing_families": 0,
+      "passing_outputs": 0,
+      "generation_seconds": 4426.980822324753,
+      "prerequisite_seconds": 0,
+      "search_assessment_seconds": 6920.385972738266,
+      "accounted_hours": 3.15204633196195,
+      "designs_per_hour": 0.0,
+      "families_per_hour": 0.0,
+      "incomplete": false,
+      "cost_scope": "allocated model intervals",
+      "endpoint": true,
+      "points": [
+        {
+          "cycle": null,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 3.15204633196195,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        }
+      ]
+    },
+    {
+      "key": "boltz/boltz_pocket",
+      "generator": "Boltz2 X-token",
+      "label": "Boltz2 + pocket \u00b7 Iterative (5, 1)",
+      "policy": "sequential",
+      "starts": 100,
+      "candidates": 500,
+      "scored": 500,
+      "geometry_passers": 290,
+      "unknown_geometry_passers": 0,
+      "passing_designs": 0,
+      "passing_families": 0,
+      "passing_outputs": 0,
+      "generation_seconds": 4426.980822324753,
+      "prerequisite_seconds": 0,
+      "search_assessment_seconds": 9456.503178477287,
+      "accounted_hours": 3.8565233335561224,
+      "designs_per_hour": 0.0,
+      "families_per_hour": 0.0,
+      "incomplete": false,
+      "cost_scope": "allocated model intervals",
+      "endpoint": false,
+      "points": [
+        {
+          "cycle": 1,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 1.7927300981349414,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 2,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 2.308102203839355,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 3,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 2.8259209332201216,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 4,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 3.338157239390744,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 5,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 3.8565233335561224,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        }
+      ]
+    },
+    {
+      "key": "boltz/boltz_free",
+      "generator": "Boltz2 X-token",
+      "label": "Boltz2 \u00b7 Iterative (5, 1)",
+      "policy": "sequential",
+      "starts": 100,
+      "candidates": 500,
+      "scored": 500,
+      "geometry_passers": 299,
+      "unknown_geometry_passers": 0,
+      "passing_designs": 0,
+      "passing_families": 0,
+      "passing_outputs": 0,
+      "generation_seconds": 4426.980822324753,
+      "prerequisite_seconds": 0,
+      "search_assessment_seconds": 9812.537833333015,
+      "accounted_hours": 3.9554218487938244,
+      "designs_per_hour": 0.0,
+      "families_per_hour": 0.0,
+      "incomplete": false,
+      "cost_scope": "allocated model intervals",
+      "endpoint": false,
+      "points": [
+        {
+          "cycle": 1,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 1.7929676140679254,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 2,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 2.33263321303659,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 3,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 2.87349895424313,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 4,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 3.4214103598395984,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 5,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 3.9554218487938244,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        }
+      ]
+    },
+    {
+      "key": "boltz/esm_fast",
+      "generator": "Boltz2 X-token",
+      "label": "ESMFold2 Fast \u00b7 Iterative (5, 1)",
+      "policy": "sequential",
+      "starts": 100,
+      "candidates": 500,
+      "scored": 500,
+      "geometry_passers": 305,
+      "unknown_geometry_passers": 0,
+      "passing_designs": 0,
+      "passing_families": 0,
+      "passing_outputs": 0,
+      "generation_seconds": 4426.980822324753,
+      "prerequisite_seconds": 0,
+      "search_assessment_seconds": 7431.478063133312,
+      "accounted_hours": 3.2940163570716847,
+      "designs_per_hour": 0.0,
+      "families_per_hour": 0.0,
+      "incomplete": false,
+      "cost_scope": "allocated model intervals",
+      "endpoint": false,
+      "points": [
+        {
+          "cycle": 1,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 1.6729766103219783,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 2,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 2.0802939842579913,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 3,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 2.4856214641215693,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 4,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 2.8924198835378045,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 5,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 3.2940163570716847,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        }
+      ]
+    },
+    {
+      "key": "rfd3/fixed",
+      "generator": "RFD3",
+      "label": "LASErMPNN (1, 5)",
+      "policy": "fixed",
+      "starts": 100,
+      "candidates": 500,
+      "scored": 500,
+      "geometry_passers": 300,
+      "unknown_geometry_passers": 0,
+      "passing_designs": 0,
+      "passing_families": 0,
+      "passing_outputs": 0,
+      "generation_seconds": 1037.3709824085236,
+      "prerequisite_seconds": 0,
+      "search_assessment_seconds": 8845.115823864937,
+      "accounted_hours": 2.74513522396485,
+      "designs_per_hour": 0.0,
+      "families_per_hour": 0.0,
+      "incomplete": false,
+      "cost_scope": "allocated model intervals",
+      "endpoint": true,
+      "points": [
+        {
+          "cycle": null,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 2.74513522396485,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        }
+      ]
+    },
+    {
+      "key": "rfd3/boltz_pocket",
+      "generator": "RFD3",
+      "label": "Boltz2 + pocket \u00b7 Iterative (5, 1)",
+      "policy": "sequential",
+      "starts": 100,
+      "candidates": 500,
+      "scored": 500,
+      "geometry_passers": 306,
+      "unknown_geometry_passers": 0,
+      "passing_designs": 0,
+      "passing_families": 0,
+      "passing_outputs": 0,
+      "generation_seconds": 1037.3709824085236,
+      "prerequisite_seconds": 0,
+      "search_assessment_seconds": 9994.068402171135,
+      "accounted_hours": 3.064288717938794,
+      "designs_per_hour": 0.0,
+      "families_per_hour": 0.0,
+      "incomplete": false,
+      "cost_scope": "allocated model intervals",
+      "endpoint": false,
+      "points": [
+        {
+          "cycle": 1,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 0.8940372970700264,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 2,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 1.4343836756547292,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 3,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 1.9765693149964014,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 4,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 2.5116787380311223,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 5,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 3.064288717938794,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        }
+      ]
+    },
+    {
+      "key": "rfd3/boltz_free",
+      "generator": "RFD3",
+      "label": "Boltz2 \u00b7 Iterative (5, 1)",
+      "policy": "sequential",
+      "starts": 100,
+      "candidates": 500,
+      "scored": 500,
+      "geometry_passers": 310,
+      "unknown_geometry_passers": 0,
+      "passing_designs": 0,
+      "passing_families": 0,
+      "passing_outputs": 0,
+      "generation_seconds": 1037.3709824085236,
+      "prerequisite_seconds": 0,
+      "search_assessment_seconds": 10328.979048848152,
+      "accounted_hours": 3.1573194531268545,
+      "designs_per_hour": 0.0,
+      "families_per_hour": 0.0,
+      "incomplete": false,
+      "cost_scope": "allocated model intervals",
+      "endpoint": false,
+      "points": [
+        {
+          "cycle": 1,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 0.8963612107435862,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 2,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 1.4648337791694535,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 3,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 2.026442113684283,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 4,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 2.592283237245348,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 5,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 3.1573194531268545,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        }
+      ]
+    },
+    {
+      "key": "rfd3/esm_fast",
+      "generator": "RFD3",
+      "label": "ESMFold2 Fast \u00b7 Iterative (5, 1)",
+      "policy": "sequential",
+      "starts": 100,
+      "candidates": 500,
+      "scored": 500,
+      "geometry_passers": 316,
+      "unknown_geometry_passers": 0,
+      "passing_designs": 0,
+      "passing_families": 0,
+      "passing_outputs": 0,
+      "generation_seconds": 1037.3709824085236,
+      "prerequisite_seconds": 0,
+      "search_assessment_seconds": 7875.0612419182435,
+      "accounted_hours": 2.4756756178685464,
+      "designs_per_hour": 0.0,
+      "families_per_hour": 0.0,
+      "incomplete": false,
+      "cost_scope": "allocated model intervals",
+      "endpoint": false,
+      "points": [
+        {
+          "cycle": 1,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 0.7691595777182374,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 2,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 1.1992286652870503,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 3,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 1.6262826151576721,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 4,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 2.0520263431725714,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 5,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 2.4756756178685464,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        }
+      ]
+    },
+    {
+      "key": "rfd3/greedy4/10",
+      "generator": "RFD3",
+      "label": "Boltz2 \u00b7 Greedy (10, 4)",
+      "policy": "greedy",
+      "starts": 100,
+      "candidates": 4000,
+      "scored": 4000,
+      "geometry_passers": 2392,
+      "unknown_geometry_passers": 0,
+      "passing_designs": 3,
+      "passing_families": 3,
+      "passing_outputs": 3,
+      "generation_seconds": 1037.3709824085236,
+      "prerequisite_seconds": 0,
+      "search_assessment_seconds": 47819.544875860214,
+      "accounted_hours": 13.571365516185761,
+      "designs_per_hour": 0.22105365863310353,
+      "families_per_hour": 0.22105365863310353,
+      "incomplete": false,
+      "cost_scope": "allocated model intervals",
+      "endpoint": false,
+      "points": [
+        {
+          "cycle": 1,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 1.5940139421489503,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 2,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 2.968228091928694,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 3,
+          "designs": 1,
+          "families": 1,
+          "family_percent": 1.0,
+          "accounted_hours": 4.340571439928478,
+          "designs_per_hour": 0.23038441224606995,
+          "families_per_hour": 0.23038441224606995
+        },
+        {
+          "cycle": 4,
+          "designs": 1,
+          "families": 1,
+          "family_percent": 1.0,
+          "accounted_hours": 5.727626885374387,
+          "designs_per_hour": 0.17459237831177876,
+          "families_per_hour": 0.17459237831177876
+        },
+        {
+          "cycle": 5,
+          "designs": 2,
+          "families": 2,
+          "family_percent": 2.0,
+          "accounted_hours": 7.027879360318184,
+          "designs_per_hour": 0.28458086678218836,
+          "families_per_hour": 0.28458086678218836
+        },
+        {
+          "cycle": 6,
+          "designs": 2,
+          "families": 2,
+          "family_percent": 2.0,
+          "accounted_hours": 8.334218530522453,
+          "designs_per_hour": 0.2399745090286977,
+          "families_per_hour": 0.2399745090286977
+        },
+        {
+          "cycle": 7,
+          "designs": 2,
+          "families": 2,
+          "family_percent": 2.0,
+          "accounted_hours": 9.655581741862827,
+          "designs_per_hour": 0.2071340757573189,
+          "families_per_hour": 0.2071340757573189
+        },
+        {
+          "cycle": 8,
+          "designs": 2,
+          "families": 2,
+          "family_percent": 2.0,
+          "accounted_hours": 10.9758808926079,
+          "designs_per_hour": 0.18221772079787887,
+          "families_per_hour": 0.18221772079787887
+        },
+        {
+          "cycle": 9,
+          "designs": 3,
+          "families": 3,
+          "family_percent": 3.0,
+          "accounted_hours": 12.27732660293579,
+          "designs_per_hour": 0.24435287070416709,
+          "families_per_hour": 0.24435287070416709
+        },
+        {
+          "cycle": 10,
+          "designs": 3,
+          "families": 3,
+          "family_percent": 3.0,
+          "accounted_hours": 13.571365516185761,
+          "designs_per_hour": 0.22105365863310353,
+          "families_per_hour": 0.22105365863310353
+        }
+      ]
+    },
+    {
+      "key": "rfd3/beam4x4/13",
+      "generator": "RFD3",
+      "label": "Boltz2 \u00b7 Beam 4 (13, 4)",
+      "policy": "beam",
+      "starts": 100,
+      "candidates": 19600,
+      "scored": 19600,
+      "geometry_passers": 10917,
+      "unknown_geometry_passers": 0,
+      "passing_designs": 184,
+      "passing_families": 19,
+      "passing_outputs": 184,
+      "generation_seconds": 1037.3709824085236,
+      "prerequisite_seconds": 0,
+      "search_assessment_seconds": 245782.21884155273,
+      "accounted_hours": 68.56099717332258,
+      "designs_per_hour": 2.683741596331322,
+      "families_per_hour": 0.27712549092551697,
+      "incomplete": false,
+      "cost_scope": "allocated model intervals",
+      "endpoint": false,
+      "points": [
+        {
+          "cycle": 1,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 1.5940139421489503,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 2,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 6.700525514880816,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 3,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 11.794889925718307,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 4,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 17.070976990063986,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 5,
+          "designs": 1,
+          "families": 1,
+          "family_percent": 1.0,
+          "accounted_hours": 22.257837551434836,
+          "designs_per_hour": 0.0449279943610486,
+          "families_per_hour": 0.0449279943610486
+        },
+        {
+          "cycle": 6,
+          "designs": 4,
+          "families": 2,
+          "family_percent": 2.0,
+          "accounted_hours": 27.284232509732245,
+          "designs_per_hour": 0.14660482014926407,
+          "families_per_hour": 0.07330241007463204
+        },
+        {
+          "cycle": 7,
+          "designs": 8,
+          "families": 4,
+          "family_percent": 4.0,
+          "accounted_hours": 32.27419945008225,
+          "designs_per_hour": 0.24787601664212966,
+          "families_per_hour": 0.12393800832106483
+        },
+        {
+          "cycle": 8,
+          "designs": 17,
+          "families": 7,
+          "family_percent": 7.0,
+          "accounted_hours": 37.93928177886539,
+          "designs_per_hour": 0.44808439176806153,
+          "families_per_hour": 0.18450533778684888
+        },
+        {
+          "cycle": 9,
+          "designs": 37,
+          "families": 8,
+          "family_percent": 8.0,
+          "accounted_hours": 44.576923917863105,
+          "designs_per_hour": 0.8300258687247184,
+          "families_per_hour": 0.1794650526972364
+        },
+        {
+          "cycle": 10,
+          "designs": 63,
+          "families": 10,
+          "family_percent": 10.0,
+          "accounted_hours": 50.5764864670568,
+          "designs_per_hour": 1.2456381295097536,
+          "families_per_hour": 0.1977203380174212
+        },
+        {
+          "cycle": 11,
+          "designs": 94,
+          "families": 12,
+          "family_percent": 12.0,
+          "accounted_hours": 56.37583082874616,
+          "designs_per_hour": 1.6673811918718402,
+          "families_per_hour": 0.21285717343044766
+        },
+        {
+          "cycle": 12,
+          "designs": 135,
+          "families": 16,
+          "family_percent": 16.0,
+          "accounted_hours": 62.37146879600154,
+          "designs_per_hour": 2.1644511922838423,
+          "families_per_hour": 0.25652754871512207
+        },
+        {
+          "cycle": 13,
+          "designs": 184,
+          "families": 19,
+          "family_percent": 19.0,
+          "accounted_hours": 68.56099717332258,
+          "designs_per_hour": 2.683741596331322,
+          "families_per_hour": 0.27712549092551697
+        }
+      ]
+    },
+    {
+      "key": "rfd4/minimal/native",
+      "generator": "RFD4",
+      "label": "Native (1, 1)\nHotspots only \u2020",
+      "policy": "native",
+      "starts": 50,
+      "candidates": 50,
+      "scored": 23,
+      "geometry_passers": 32,
+      "unknown_geometry_passers": 9,
+      "passing_designs": 0,
+      "passing_families": 0,
+      "passing_outputs": 0,
+      "generation_seconds": 854.615484953858,
+      "prerequisite_seconds": 0,
+      "search_assessment_seconds": 538.6690154075623,
+      "accounted_hours": 0.38702347232261675,
+      "designs_per_hour": 0.0,
+      "families_per_hour": 0.0,
+      "incomplete": true,
+      "cost_scope": "allocated model intervals",
+      "endpoint": true,
+      "points": [
+        {
+          "cycle": null,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 0.38702347232261675,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        }
+      ]
+    },
+    {
+      "key": "rfd4/minimal/lasermpnn",
+      "generator": "RFD4",
+      "label": "LASErMPNN (1, 4)\nHotspots only \u2020",
+      "policy": "fixed",
+      "starts": 50,
+      "candidates": 200,
+      "scored": 85,
+      "geometry_passers": 109,
+      "unknown_geometry_passers": 24,
+      "passing_designs": 0,
+      "passing_families": 0,
+      "passing_outputs": 0,
+      "generation_seconds": 854.615484953858,
+      "prerequisite_seconds": 0,
+      "search_assessment_seconds": 2129.090276837349,
+      "accounted_hours": 0.8288071560531131,
+      "designs_per_hour": 0.0,
+      "families_per_hour": 0.0,
+      "incomplete": true,
+      "cost_scope": "allocated model intervals",
+      "endpoint": true,
+      "points": [
+        {
+          "cycle": null,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 0.8288071560531131,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        }
+      ]
+    },
+    {
+      "key": "rfd4/enriched/native",
+      "generator": "RFD4",
+      "label": "Native (1, 1)\nAdditional ligand conditioning \u2020",
+      "policy": "native",
+      "starts": 50,
+      "candidates": 50,
+      "scored": 30,
+      "geometry_passers": 41,
+      "unknown_geometry_passers": 11,
+      "passing_designs": 0,
+      "passing_families": 0,
+      "passing_outputs": 0,
+      "generation_seconds": 852.9843759629875,
+      "prerequisite_seconds": 0,
+      "search_assessment_seconds": 593.1645395755768,
+      "accounted_hours": 0.40170803209404565,
+      "designs_per_hour": 0.0,
+      "families_per_hour": 0.0,
+      "incomplete": true,
+      "cost_scope": "allocated model intervals",
+      "endpoint": true,
+      "points": [
+        {
+          "cycle": null,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 0.40170803209404565,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        }
+      ]
+    },
+    {
+      "key": "rfd4/enriched/lasermpnn",
+      "generator": "RFD4",
+      "label": "LASErMPNN (1, 4)\nAdditional ligand conditioning \u2020",
+      "policy": "fixed",
+      "starts": 50,
+      "candidates": 200,
+      "scored": 108,
+      "geometry_passers": 139,
+      "unknown_geometry_passers": 31,
+      "passing_designs": 1,
+      "passing_families": 1,
+      "passing_outputs": 1,
+      "generation_seconds": 852.9843759629875,
+      "prerequisite_seconds": 0,
+      "search_assessment_seconds": 2321.9888433218002,
+      "accounted_hours": 0.8819370053568855,
+      "designs_per_hour": 1.1338678317453512,
+      "families_per_hour": 1.1338678317453512,
+      "incomplete": true,
+      "cost_scope": "allocated model intervals",
+      "endpoint": true,
+      "points": [
+        {
+          "cycle": null,
+          "designs": 1,
+          "families": 1,
+          "family_percent": 2.0,
+          "accounted_hours": 0.8819370053568855,
+          "designs_per_hour": 1.1338678317453512,
+          "families_per_hour": 1.1338678317453512
+        }
+      ]
+    },
+    {
+      "key": "rfd4/boltz_beam13",
+      "generator": "RFD4",
+      "label": "Boltz2 \u00b7 Beam 4 (13, 4)\nNative-seeded",
+      "policy": "beam",
+      "starts": 25,
+      "candidates": 4900,
+      "scored": 4900,
+      "geometry_passers": 3116,
+      "unknown_geometry_passers": 0,
+      "passing_designs": 205,
+      "passing_families": 11,
+      "passing_outputs": 205,
+      "generation_seconds": 429.1563277938403,
+      "prerequisite_seconds": 179.27831983566284,
+      "search_assessment_seconds": 72173.03334760666,
+      "accounted_hours": 20.217074443121156,
+      "designs_per_hour": 10.139943866593967,
+      "families_per_hour": 0.5440945489391884,
+      "incomplete": false,
+      "cost_scope": "allocated model intervals",
+      "endpoint": false,
+      "points": [
+        {
+          "cycle": 1,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 0.5659908111420615,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 2,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 2.1705749533766516,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 3,
+          "designs": 1,
+          "families": 1,
+          "family_percent": 4.0,
+          "accounted_hours": 3.7852779906518603,
+          "designs_per_hour": 0.26418138970759997,
+          "families_per_hour": 0.26418138970759997
+        },
+        {
+          "cycle": 4,
+          "designs": 6,
+          "families": 2,
+          "family_percent": 8.0,
+          "accounted_hours": 5.396047810136677,
+          "designs_per_hour": 1.111924914514059,
+          "families_per_hour": 0.370641638171353
+        },
+        {
+          "cycle": 5,
+          "designs": 13,
+          "families": 3,
+          "family_percent": 12.0,
+          "accounted_hours": 7.033908537844222,
+          "designs_per_hour": 1.848190082378337,
+          "families_per_hour": 0.42650540362577005
+        },
+        {
+          "cycle": 6,
+          "designs": 25,
+          "families": 4,
+          "family_percent": 16.0,
+          "accounted_hours": 8.777066045886345,
+          "designs_per_hour": 2.848332218226506,
+          "families_per_hour": 0.45573315491624095
+        },
+        {
+          "cycle": 7,
+          "designs": 34,
+          "families": 4,
+          "family_percent": 16.0,
+          "accounted_hours": 10.575365427817967,
+          "designs_per_hour": 3.215018926018831,
+          "families_per_hour": 0.3782375207080978
+        },
+        {
+          "cycle": 8,
+          "designs": 54,
+          "families": 5,
+          "family_percent": 20.0,
+          "accounted_hours": 12.33990495710181,
+          "designs_per_hour": 4.3760466703531735,
+          "families_per_hour": 0.4051895065141828
+        },
+        {
+          "cycle": 9,
+          "designs": 80,
+          "families": 7,
+          "family_percent": 28.0,
+          "accounted_hours": 14.126143717255262,
+          "designs_per_hour": 5.66325825372136,
+          "families_per_hour": 0.495535097200619
+        },
+        {
+          "cycle": 10,
+          "designs": 106,
+          "families": 9,
+          "family_percent": 36.0,
+          "accounted_hours": 15.892222462249531,
+          "designs_per_hour": 6.669929284704701,
+          "families_per_hour": 0.566314750588135
+        },
+        {
+          "cycle": 11,
+          "designs": 136,
+          "families": 10,
+          "family_percent": 40.0,
+          "accounted_hours": 17.32975827132934,
+          "designs_per_hour": 7.847772477299976,
+          "families_per_hour": 0.5770420939191159
+        },
+        {
+          "cycle": 12,
+          "designs": 172,
+          "families": 11,
+          "family_percent": 44.0,
+          "accounted_hours": 18.751580705661972,
+          "designs_per_hour": 9.172560047061271,
+          "families_per_hour": 0.586617212312058
+        },
+        {
+          "cycle": 13,
+          "designs": 205,
+          "families": 11,
+          "family_percent": 44.0,
+          "accounted_hours": 20.217074443121156,
+          "designs_per_hour": 10.139943866593967,
+          "families_per_hour": 0.5440945489391884
+        }
+      ]
+    },
+    {
+      "key": "rfd4/mpnn_boltz_beam13",
+      "generator": "RFD4",
+      "label": "Boltz2 \u00b7 Beam 4 (13, 4)\nLASErMPNN-seeded",
+      "policy": "beam",
+      "starts": 25,
+      "candidates": 4900,
+      "scored": 4900,
+      "geometry_passers": 3303,
+      "unknown_geometry_passers": 0,
+      "passing_designs": 79,
+      "passing_families": 5,
+      "passing_outputs": 79,
+      "generation_seconds": 422.56505995895714,
+      "prerequisite_seconds": 1419.3661904335022,
+      "search_assessment_seconds": 57210.02069878578,
+      "accounted_hours": 16.403319985882845,
+      "designs_per_hour": 4.8160982086546875,
+      "families_per_hour": 0.3048163423199169,
+      "incomplete": false,
+      "cost_scope": "allocated model intervals",
+      "endpoint": false,
+      "points": [
+        {
+          "cycle": 1,
+          "designs": 2,
+          "families": 1,
+          "family_percent": 4.0,
+          "accounted_hours": 0.8332916779813564,
+          "designs_per_hour": 2.4001199734107352,
+          "families_per_hour": 1.2000599867053676
+        },
+        {
+          "cycle": 2,
+          "designs": 2,
+          "families": 1,
+          "family_percent": 4.0,
+          "accounted_hours": 2.1219259396027255,
+          "designs_per_hour": 0.9425399646014258,
+          "families_per_hour": 0.4712699823007129
+        },
+        {
+          "cycle": 3,
+          "designs": 3,
+          "families": 1,
+          "family_percent": 4.0,
+          "accounted_hours": 3.3957936908964377,
+          "designs_per_hour": 0.8834458960338212,
+          "families_per_hour": 0.294481965344607
+        },
+        {
+          "cycle": 4,
+          "designs": 4,
+          "families": 1,
+          "family_percent": 4.0,
+          "accounted_hours": 4.659587150298628,
+          "designs_per_hour": 0.8584451521083031,
+          "families_per_hour": 0.21461128802707577
+        },
+        {
+          "cycle": 5,
+          "designs": 8,
+          "families": 2,
+          "family_percent": 8.0,
+          "accounted_hours": 5.917912319517539,
+          "designs_per_hour": 1.3518280718042481,
+          "families_per_hour": 0.33795701795106203
+        },
+        {
+          "cycle": 6,
+          "designs": 13,
+          "families": 3,
+          "family_percent": 12.0,
+          "accounted_hours": 7.1794474598597215,
+          "designs_per_hour": 1.8107243033231983,
+          "families_per_hour": 0.41785945461304574
+        },
+        {
+          "cycle": 7,
+          "designs": 22,
+          "families": 4,
+          "family_percent": 16.0,
+          "accounted_hours": 8.435555963929898,
+          "designs_per_hour": 2.608008303669743,
+          "families_per_hour": 0.4741833279399533
+        },
+        {
+          "cycle": 8,
+          "designs": 28,
+          "families": 4,
+          "family_percent": 16.0,
+          "accounted_hours": 9.690947686648773,
+          "designs_per_hour": 2.8892943090153738,
+          "families_per_hour": 0.4127563298593391
+        },
+        {
+          "cycle": 9,
+          "designs": 41,
+          "families": 4,
+          "family_percent": 16.0,
+          "accounted_hours": 10.960283871772958,
+          "designs_per_hour": 3.740779023579045,
+          "families_per_hour": 0.3649540510808824
+        },
+        {
+          "cycle": 10,
+          "designs": 46,
+          "families": 4,
+          "family_percent": 16.0,
+          "accounted_hours": 12.29189601018999,
+          "designs_per_hour": 3.7423030557585233,
+          "families_per_hour": 0.32541765702248027
+        },
+        {
+          "cycle": 11,
+          "designs": 57,
+          "families": 4,
+          "family_percent": 16.0,
+          "accounted_hours": 13.666187392621973,
+          "designs_per_hour": 4.170877975138322,
+          "families_per_hour": 0.292693191237777
+        },
+        {
+          "cycle": 12,
+          "designs": 66,
+          "families": 4,
+          "family_percent": 16.0,
+          "accounted_hours": 15.034610156896782,
+          "designs_per_hour": 4.3898710582611296,
+          "families_per_hour": 0.2660527914097654
+        },
+        {
+          "cycle": 13,
+          "designs": 79,
+          "families": 5,
+          "family_percent": 20.0,
+          "accounted_hours": 16.403319985882845,
+          "designs_per_hour": 4.8160982086546875,
+          "families_per_hour": 0.3048163423199169
+        }
+      ]
+    },
+    {
+      "key": "rfd4/native_latent",
+      "generator": "RFD4",
+      "label": "RFD4 latent \u00b7 Beam 2 (2, 2) \u2021",
+      "policy": "beam",
+      "starts": 25,
+      "candidates": 250,
+      "scored": 250,
+      "geometry_passers": 186,
+      "unknown_geometry_passers": 0,
+      "passing_designs": 1,
+      "passing_families": 1,
+      "passing_outputs": 1,
+      "generation_seconds": 429.1563277938403,
+      "prerequisite_seconds": 0,
+      "search_assessment_seconds": 5199.701112416107,
+      "accounted_hours": 1.56357151116943,
+      "designs_per_hour": 0.6395614097957552,
+      "families_per_hour": 0.6395614097957552,
+      "incomplete": false,
+      "cost_scope": "measured sequential family-search wall incl. RFD4, Boltz callbacks and in-stage overhead",
+      "endpoint": true,
+      "points": [
+        {
+          "cycle": null,
+          "designs": 1,
+          "families": 1,
+          "family_percent": 4.0,
+          "accounted_hours": 1.56357151116943,
+          "designs_per_hour": 0.6395614097957552,
+          "families_per_hour": 0.6395614097957552
+        }
+      ]
+    },
+    {
+      "key": "rfd4/nesso_fast_beam13",
+      "generator": "RFD4",
+      "policy": "beam",
+      "label": "NESSO / ESMFold2 Fast\nLASErMPNN \u00b7 Beam 4 (13, 4)*",
+      "starts": 25,
+      "candidates": 4900,
+      "scored": 4900,
+      "incomplete": false,
+      "passing_designs": 101,
+      "passing_families": 15,
+      "accounted_hours": 9.640469447658527,
+      "designs_per_hour": 10.476668231600572,
+      "families_per_hour": 1.5559408264753325,
+      "endpoint": false,
+      "points": [
+        {
+          "cycle": 1,
+          "designs": 0,
+          "families": 0,
+          "family_percent": 0.0,
+          "accounted_hours": 0.4185599514041355,
+          "designs_per_hour": 0.0,
+          "families_per_hour": 0.0
+        },
+        {
+          "cycle": 2,
+          "designs": 5,
+          "families": 4,
+          "family_percent": 16.0,
+          "accounted_hours": 1.0704704380890406,
+          "designs_per_hour": 4.670843604916164,
+          "families_per_hour": 3.736674883932931
+        },
+        {
+          "cycle": 3,
+          "designs": 13,
+          "families": 7,
+          "family_percent": 28.0,
+          "accounted_hours": 1.7806969208380259,
+          "designs_per_hour": 7.300512427393866,
+          "families_per_hour": 3.931045153212082
+        },
+        {
+          "cycle": 4,
+          "designs": 19,
+          "families": 7,
+          "family_percent": 28.0,
+          "accounted_hours": 2.7334857160707986,
+          "designs_per_hour": 6.950832004826138,
+          "families_per_hour": 2.560832843883314
+        },
+        {
+          "cycle": 5,
+          "designs": 26,
+          "families": 8,
+          "family_percent": 32.0,
+          "accounted_hours": 3.5201970100595563,
+          "designs_per_hour": 7.385950253835401,
+          "families_per_hour": 2.2726000781032005
+        },
+        {
+          "cycle": 6,
+          "designs": 32,
+          "families": 8,
+          "family_percent": 32.0,
+          "accounted_hours": 4.3144155725036075,
+          "designs_per_hour": 7.416995294551738,
+          "families_per_hour": 1.8542488236379344
+        },
+        {
+          "cycle": 7,
+          "designs": 42,
+          "families": 8,
+          "family_percent": 32.0,
+          "accounted_hours": 5.126521122408643,
+          "designs_per_hour": 8.192690324909211,
+          "families_per_hour": 1.5605124428398498
+        },
+        {
+          "cycle": 8,
+          "designs": 47,
+          "families": 9,
+          "family_percent": 36.0,
+          "accounted_hours": 6.006253840810127,
+          "designs_per_hour": 7.8251770980196556,
+          "families_per_hour": 1.4984381677058913
+        },
+        {
+          "cycle": 9,
+          "designs": 54,
+          "families": 11,
+          "family_percent": 44.0,
+          "accounted_hours": 6.762696120824484,
+          "designs_per_hour": 7.984980995037895,
+          "families_per_hour": 1.6265702026929045
+        },
+        {
+          "cycle": 10,
+          "designs": 63,
+          "families": 12,
+          "family_percent": 48.0,
+          "accounted_hours": 7.4544489476608575,
+          "designs_per_hour": 8.451328923483857,
+          "families_per_hour": 1.6097769378064488
+        },
+        {
+          "cycle": 11,
+          "designs": 74,
+          "families": 13,
+          "family_percent": 52.0,
+          "accounted_hours": 8.181301742877631,
+          "designs_per_hour": 9.045015368663298,
+          "families_per_hour": 1.5889891863867958
+        },
+        {
+          "cycle": 12,
+          "designs": 91,
+          "families": 15,
+          "family_percent": 60.0,
+          "accounted_hours": 8.897904502834944,
+          "designs_per_hour": 10.227127069188782,
+          "families_per_hour": 1.685790176239909
+        },
+        {
+          "cycle": 13,
+          "designs": 101,
+          "families": 15,
+          "family_percent": 60.0,
+          "accounted_hours": 9.640469447658527,
+          "designs_per_hour": 10.476668231600572,
+          "families_per_hour": 1.5559408264753325
+        }
+      ],
+      "threshold": 1.3,
+      "objective": "NESSO P(bind) + 1 - entropy_crop_pl",
+      "timing_scope": "Observed inclusive execution wall time across all six attempts plus original 25-root generation and native Boltz prerequisite cost. Includes CPU, loading, reporting geometry, checkpoint replay, restart and interrupted work inside execution intervals; excludes paused and queued time. Included reusable 20-child qualification remains in production. Not GPU-kernel utilisation or model-call-only timing.",
+      "unrankable": 1,
+      "rankable": 4899
+    }
+  ]
+}

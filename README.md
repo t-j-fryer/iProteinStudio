@@ -73,6 +73,8 @@ supports saved design requests, per-job memory review, ranked results and export
 
 ## Reproducibility and access
 
+The [paper data and analysis scripts](benchmarks/paper/) cover all main and supplementary figures. [Figure data and Supplementary Tables (ZIP)](https://github.com/t-j-fryer/iProteinStudio/releases/download/paper-v1/Figure_Source_Data_and_Tables.zip) · [Complete reproducibility package (ZIP)](https://github.com/t-j-fryer/iProteinStudio/releases/download/paper-v1/iProteinStudio_Paper_Reproducibility.zip)
+
 Runs preserve their inputs, settings and model provenance. You can work through the graphical interface, the [command line](docs/CLI.md) or a compatible [AI assistant](docs/AI_ASSISTANTS.md). Remote alignment requests and external assistants have distinct data-sharing implications. [Privacy](PRIVACY.md)
 
 Studio integrates published models and methods with local installation, search, assessment and results review. Please cite the engines used in your work and the software release. [Models and contributors](docs/MODELS.md) · [Software citation](CITATION.cff) · [Benchmarks](benchmarks/README.md)

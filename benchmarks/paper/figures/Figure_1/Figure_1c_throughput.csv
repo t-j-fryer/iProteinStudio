@@ -1,0 +1,5 @@
+route,endpoint,label,hardware,count,hours,rate
+rfd4_mac/esmfold2_beam4x4,both,RFD4 → beam,MacBook Pro,2284,9.480752673546473,240.90914283344787
+rfd4_mac/esmfold2_full,both,RFD4 → iterative,MacBook Pro,67,1.080510512921545,62.007726161628575
+bindcraft2/native_af3,af3_direct,BindCraft2 · Accepted,RTX 5090,28,2.9966666666666666,9.343715239154616
+boltzgen/native_af3,af3_direct,BoltzGen · native filters,RTX 5090,29,4.603611111111111,6.299402642852833

@@ -1,0 +1,6 @@
+initializer,engine,hk,branch,kind,starts,outputs,passed,passing_outputs,passing_starts,passing_pct,passing_starts_pct,search_seconds,passes_per_search_hour,families_per_search_hour,host_qualified_cohorts,timed_cohorts
+rfd4,rfd4,,static,static,100,500,64,64,18,12.8,18.0,3142.6754516675137,73.31332921372744,20.61937384136084,0,10
+rfd4,rfd4,,boltz,iterative,100,500,76,76,23,15.2,23.0,8453.146805793513,32.36664478753444,9.79516881728016,0,10
+rfd4,rfd4,,esmfold2_fast,iterative,100,500,88,88,31,17.6,31.0,5547.799789709039,57.103718953169896,20.116082813048486,0,10
+rfd4,rfd4,,esmfold2_full,iterative,100,500,99,99,32,19.8,32.0,6508.34220487671,54.760488735971656,17.700359995465586,0,10
+rfd4,rfd4,,protenix_v2,iterative,100,500,109,109,38,21.8,38.0,20112.813019456808,19.509951174925092,6.801634354561041,0,10

@@ -1,0 +1,434 @@
+[
+  {
+    "route": "native",
+    "criterion": "binding",
+    "geometry": "off",
+    "metric": "designs",
+    "count": 0,
+    "rate": 0.0,
+    "accounted_hours": 0.059118152358051804
+  },
+  {
+    "route": "native",
+    "criterion": "binding",
+    "geometry": "off",
+    "metric": "families",
+    "count": 0,
+    "rate": 0.0,
+    "accounted_hours": 0.059118152358051804
+  },
+  {
+    "route": "native",
+    "criterion": "binding",
+    "geometry": "on",
+    "metric": "designs",
+    "count": 0,
+    "rate": 0.0,
+    "accounted_hours": 0.059118152358051804
+  },
+  {
+    "route": "native",
+    "criterion": "binding",
+    "geometry": "on",
+    "metric": "families",
+    "count": 0,
+    "rate": 0.0,
+    "accounted_hours": 0.059118152358051804
+  },
+  {
+    "route": "binding_only",
+    "criterion": "binding",
+    "geometry": "off",
+    "metric": "designs",
+    "count": 74,
+    "rate": 12.486941076126152,
+    "accounted_hours": 5.926191174352619
+  },
+  {
+    "route": "binding_only",
+    "criterion": "binding",
+    "geometry": "off",
+    "metric": "families",
+    "count": 4,
+    "rate": 0.674969787898711,
+    "accounted_hours": 5.926191174352619
+  },
+  {
+    "route": "binding_only",
+    "criterion": "binding",
+    "geometry": "on",
+    "metric": "designs",
+    "count": 54,
+    "rate": 9.112092136632597,
+    "accounted_hours": 5.926191174352619
+  },
+  {
+    "route": "binding_only",
+    "criterion": "binding",
+    "geometry": "on",
+    "metric": "families",
+    "count": 3,
+    "rate": 0.5062273409240332,
+    "accounted_hours": 5.926191174352619
+  },
+  {
+    "route": "apo_only",
+    "criterion": "binding",
+    "geometry": "off",
+    "metric": "designs",
+    "count": 32,
+    "rate": 5.375461255344071,
+    "accounted_hours": 5.952977517638485
+  },
+  {
+    "route": "apo_only",
+    "criterion": "binding",
+    "geometry": "off",
+    "metric": "families",
+    "count": 6,
+    "rate": 1.0078989853770133,
+    "accounted_hours": 5.952977517638485
+  },
+  {
+    "route": "apo_only",
+    "criterion": "binding",
+    "geometry": "on",
+    "metric": "designs",
+    "count": 20,
+    "rate": 3.3596632845900443,
+    "accounted_hours": 5.952977517638485
+  },
+  {
+    "route": "apo_only",
+    "criterion": "binding",
+    "geometry": "on",
+    "metric": "families",
+    "count": 4,
+    "rate": 0.6719326569180089,
+    "accounted_hours": 5.952977517638485
+  },
+  {
+    "route": "balanced",
+    "criterion": "binding",
+    "geometry": "off",
+    "metric": "designs",
+    "count": 61,
+    "rate": 10.274303398743152,
+    "accounted_hours": 5.9371421723308355
+  },
+  {
+    "route": "balanced",
+    "criterion": "binding",
+    "geometry": "off",
+    "metric": "families",
+    "count": 5,
+    "rate": 0.8421560162904222,
+    "accounted_hours": 5.9371421723308355
+  },
+  {
+    "route": "balanced",
+    "criterion": "binding",
+    "geometry": "on",
+    "metric": "designs",
+    "count": 38,
+    "rate": 6.400385723807209,
+    "accounted_hours": 5.9371421723308355
+  },
+  {
+    "route": "balanced",
+    "criterion": "binding",
+    "geometry": "on",
+    "metric": "families",
+    "count": 4,
+    "rate": 0.6737248130323378,
+    "accounted_hours": 5.9371421723308355
+  },
+  {
+    "route": "native",
+    "criterion": "apo",
+    "geometry": "off",
+    "metric": "designs",
+    "count": 2,
+    "rate": 33.83055660953185,
+    "accounted_hours": 0.059118152358051804
+  },
+  {
+    "route": "native",
+    "criterion": "apo",
+    "geometry": "off",
+    "metric": "families",
+    "count": 2,
+    "rate": 33.83055660953185,
+    "accounted_hours": 0.059118152358051804
+  },
+  {
+    "route": "native",
+    "criterion": "apo",
+    "geometry": "on",
+    "metric": "designs",
+    "count": 2,
+    "rate": 33.83055660953185,
+    "accounted_hours": 0.059118152358051804
+  },
+  {
+    "route": "native",
+    "criterion": "apo",
+    "geometry": "on",
+    "metric": "families",
+    "count": 2,
+    "rate": 33.83055660953185,
+    "accounted_hours": 0.059118152358051804
+  },
+  {
+    "route": "binding_only",
+    "criterion": "apo",
+    "geometry": "off",
+    "metric": "designs",
+    "count": 331,
+    "rate": 55.853749948618336,
+    "accounted_hours": 5.926191174352619
+  },
+  {
+    "route": "binding_only",
+    "criterion": "apo",
+    "geometry": "off",
+    "metric": "families",
+    "count": 8,
+    "rate": 1.349939575797422,
+    "accounted_hours": 5.926191174352619
+  },
+  {
+    "route": "binding_only",
+    "criterion": "apo",
+    "geometry": "on",
+    "metric": "designs",
+    "count": 271,
+    "rate": 45.72920313013767,
+    "accounted_hours": 5.926191174352619
+  },
+  {
+    "route": "binding_only",
+    "criterion": "apo",
+    "geometry": "on",
+    "metric": "families",
+    "count": 7,
+    "rate": 1.1811971288227443,
+    "accounted_hours": 5.926191174352619
+  },
+  {
+    "route": "apo_only",
+    "criterion": "apo",
+    "geometry": "off",
+    "metric": "designs",
+    "count": 399,
+    "rate": 67.02528252757138,
+    "accounted_hours": 5.952977517638485
+  },
+  {
+    "route": "apo_only",
+    "criterion": "apo",
+    "geometry": "off",
+    "metric": "families",
+    "count": 7,
+    "rate": 1.1758821496065155,
+    "accounted_hours": 5.952977517638485
+  },
+  {
+    "route": "apo_only",
+    "criterion": "apo",
+    "geometry": "on",
+    "metric": "designs",
+    "count": 266,
+    "rate": 44.68352168504759,
+    "accounted_hours": 5.952977517638485
+  },
+  {
+    "route": "apo_only",
+    "criterion": "apo",
+    "geometry": "on",
+    "metric": "families",
+    "count": 6,
+    "rate": 1.0078989853770133,
+    "accounted_hours": 5.952977517638485
+  },
+  {
+    "route": "balanced",
+    "criterion": "apo",
+    "geometry": "off",
+    "metric": "designs",
+    "count": 418,
+    "rate": 70.4042429618793,
+    "accounted_hours": 5.9371421723308355
+  },
+  {
+    "route": "balanced",
+    "criterion": "apo",
+    "geometry": "off",
+    "metric": "families",
+    "count": 8,
+    "rate": 1.3474496260646756,
+    "accounted_hours": 5.9371421723308355
+  },
+  {
+    "route": "balanced",
+    "criterion": "apo",
+    "geometry": "on",
+    "metric": "designs",
+    "count": 294,
+    "rate": 49.51877375787683,
+    "accounted_hours": 5.9371421723308355
+  },
+  {
+    "route": "balanced",
+    "criterion": "apo",
+    "geometry": "on",
+    "metric": "families",
+    "count": 8,
+    "rate": 1.3474496260646756,
+    "accounted_hours": 5.9371421723308355
+  },
+  {
+    "route": "native",
+    "criterion": "both",
+    "geometry": "off",
+    "metric": "designs",
+    "count": 0,
+    "rate": 0.0,
+    "accounted_hours": 0.059118152358051804
+  },
+  {
+    "route": "native",
+    "criterion": "both",
+    "geometry": "off",
+    "metric": "families",
+    "count": 0,
+    "rate": 0.0,
+    "accounted_hours": 0.059118152358051804
+  },
+  {
+    "route": "native",
+    "criterion": "both",
+    "geometry": "on",
+    "metric": "designs",
+    "count": 0,
+    "rate": 0.0,
+    "accounted_hours": 0.059118152358051804
+  },
+  {
+    "route": "native",
+    "criterion": "both",
+    "geometry": "on",
+    "metric": "families",
+    "count": 0,
+    "rate": 0.0,
+    "accounted_hours": 0.059118152358051804
+  },
+  {
+    "route": "binding_only",
+    "criterion": "both",
+    "geometry": "off",
+    "metric": "designs",
+    "count": 47,
+    "rate": 7.930895007809854,
+    "accounted_hours": 5.926191174352619
+  },
+  {
+    "route": "binding_only",
+    "criterion": "both",
+    "geometry": "off",
+    "metric": "families",
+    "count": 4,
+    "rate": 0.674969787898711,
+    "accounted_hours": 5.926191174352619
+  },
+  {
+    "route": "binding_only",
+    "criterion": "both",
+    "geometry": "on",
+    "metric": "designs",
+    "count": 37,
+    "rate": 6.243470538063076,
+    "accounted_hours": 5.926191174352619
+  },
+  {
+    "route": "binding_only",
+    "criterion": "both",
+    "geometry": "on",
+    "metric": "families",
+    "count": 3,
+    "rate": 0.5062273409240332,
+    "accounted_hours": 5.926191174352619
+  },
+  {
+    "route": "apo_only",
+    "criterion": "both",
+    "geometry": "off",
+    "metric": "designs",
+    "count": 14,
+    "rate": 2.351764299213031,
+    "accounted_hours": 5.952977517638485
+  },
+  {
+    "route": "apo_only",
+    "criterion": "both",
+    "geometry": "off",
+    "metric": "families",
+    "count": 4,
+    "rate": 0.6719326569180089,
+    "accounted_hours": 5.952977517638485
+  },
+  {
+    "route": "apo_only",
+    "criterion": "both",
+    "geometry": "on",
+    "metric": "designs",
+    "count": 10,
+    "rate": 1.6798316422950221,
+    "accounted_hours": 5.952977517638485
+  },
+  {
+    "route": "apo_only",
+    "criterion": "both",
+    "geometry": "on",
+    "metric": "families",
+    "count": 3,
+    "rate": 0.5039494926885066,
+    "accounted_hours": 5.952977517638485
+  },
+  {
+    "route": "balanced",
+    "criterion": "both",
+    "geometry": "off",
+    "metric": "designs",
+    "count": 24,
+    "rate": 4.042348878194026,
+    "accounted_hours": 5.9371421723308355
+  },
+  {
+    "route": "balanced",
+    "criterion": "both",
+    "geometry": "off",
+    "metric": "families",
+    "count": 4,
+    "rate": 0.6737248130323378,
+    "accounted_hours": 5.9371421723308355
+  },
+  {
+    "route": "balanced",
+    "criterion": "both",
+    "geometry": "on",
+    "metric": "designs",
+    "count": 16,
+    "rate": 2.694899252129351,
+    "accounted_hours": 5.9371421723308355
+  },
+  {
+    "route": "balanced",
+    "criterion": "both",
+    "geometry": "on",
+    "metric": "families",
+    "count": 3,
+    "rate": 0.5052936097742533,
+    "accounted_hours": 5.9371421723308355
+  }
+]

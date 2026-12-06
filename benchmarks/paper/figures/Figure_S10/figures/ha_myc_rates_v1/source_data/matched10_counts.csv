@@ -1,0 +1,11 @@
+policy,gate,starting_families,predictions,designs,families
+confidence,60_8,10,996,180,9
+confidence,70_5,10,996,48,3
+chemistry_v1,60_8,10,996,183,7
+chemistry_v1,70_5,10,996,46,4
+revised_chemistry,60_8,10,996,185,6
+revised_chemistry,70_5,10,996,46,4
+revised4x,60_8,10,996,199,6
+revised4x,70_5,10,996,69,5
+chemistry_only,60_8,10,996,143,6
+chemistry_only,70_5,10,996,29,2

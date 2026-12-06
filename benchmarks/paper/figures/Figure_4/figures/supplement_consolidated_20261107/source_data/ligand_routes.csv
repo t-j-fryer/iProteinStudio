@@ -1,0 +1,26 @@
+key,generator,label,policy,starts,candidates,scored,geometry_passers,unknown_geometry_passers,passing_designs,passing_families,passing_outputs,generation_seconds,prerequisite_seconds,search_assessment_seconds,accounted_hours,designs_per_hour,families_per_hour,incomplete,cost_scope,endpoint,threshold,objective,timing_scope,unrankable,rankable
+boltz/fixed,Boltz2 X-token,"LASErMPNN (1, 5)",fixed,100,500,500,289.0,0.0,0,0,0.0,4426.980822324753,0.0,6920.385972738266,3.15204633196195,0.0,0.0,False,allocated model intervals,True,,,,,
+boltz/boltz_pocket,Boltz2 X-token,"Boltz2 + pocket · Iterative (5, 1)",sequential,100,500,500,290.0,0.0,0,0,0.0,4426.980822324753,0.0,9456.503178477287,3.8565233335561224,0.0,0.0,False,allocated model intervals,False,,,,,
+boltz/boltz_free,Boltz2 X-token,"Boltz2 · Iterative (5, 1)",sequential,100,500,500,299.0,0.0,0,0,0.0,4426.980822324753,0.0,9812.537833333015,3.9554218487938244,0.0,0.0,False,allocated model intervals,False,,,,,
+boltz/esm_fast,Boltz2 X-token,"ESMFold2 Fast · Iterative (5, 1)",sequential,100,500,500,305.0,0.0,0,0,0.0,4426.980822324753,0.0,7431.478063133312,3.2940163570716847,0.0,0.0,False,allocated model intervals,False,,,,,
+rfd3/fixed,RFD3,"LASErMPNN (1, 5)",fixed,100,500,500,300.0,0.0,0,0,0.0,1037.3709824085236,0.0,8845.115823864937,2.74513522396485,0.0,0.0,False,allocated model intervals,True,,,,,
+rfd3/boltz_pocket,RFD3,"Boltz2 + pocket · Iterative (5, 1)",sequential,100,500,500,306.0,0.0,0,0,0.0,1037.3709824085236,0.0,9994.068402171135,3.064288717938794,0.0,0.0,False,allocated model intervals,False,,,,,
+rfd3/boltz_free,RFD3,"Boltz2 · Iterative (5, 1)",sequential,100,500,500,310.0,0.0,0,0,0.0,1037.3709824085236,0.0,10328.979048848152,3.1573194531268545,0.0,0.0,False,allocated model intervals,False,,,,,
+rfd3/esm_fast,RFD3,"ESMFold2 Fast · Iterative (5, 1)",sequential,100,500,500,316.0,0.0,0,0,0.0,1037.3709824085236,0.0,7875.0612419182435,2.4756756178685464,0.0,0.0,False,allocated model intervals,False,,,,,
+rfd3/greedy4/10,RFD3,"Boltz2 · Greedy (10, 4)",greedy,100,4000,4000,2392.0,0.0,3,3,3.0,1037.3709824085236,0.0,47819.544875860214,13.571365516185761,0.22105365863310353,0.22105365863310353,False,allocated model intervals,False,,,,,
+rfd3/beam4x4/13,RFD3,"Boltz2 · Beam 4 (13, 4)",beam,100,19600,19600,10917.0,0.0,184,19,184.0,1037.3709824085236,0.0,245782.21884155273,68.56099717332258,2.683741596331322,0.27712549092551697,False,allocated model intervals,False,,,,,
+rfd4/minimal/native,RFD4,"Native (1, 1)
+Hotspots only †",native,50,50,23,32.0,9.0,0,0,0.0,854.615484953858,0.0,538.6690154075623,0.38702347232261675,0.0,0.0,True,allocated model intervals,True,,,,,
+rfd4/minimal/lasermpnn,RFD4,"LASErMPNN (1, 4)
+Hotspots only †",fixed,50,200,85,109.0,24.0,0,0,0.0,854.615484953858,0.0,2129.090276837349,0.8288071560531131,0.0,0.0,True,allocated model intervals,True,,,,,
+rfd4/enriched/native,RFD4,"Native (1, 1)
+Additional ligand conditioning †",native,50,50,30,41.0,11.0,0,0,0.0,852.9843759629875,0.0,593.1645395755768,0.40170803209404565,0.0,0.0,True,allocated model intervals,True,,,,,
+rfd4/enriched/lasermpnn,RFD4,"LASErMPNN (1, 4)
+Additional ligand conditioning †",fixed,50,200,108,139.0,31.0,1,1,1.0,852.9843759629875,0.0,2321.9888433218002,0.8819370053568855,1.1338678317453512,1.1338678317453512,True,allocated model intervals,True,,,,,
+rfd4/boltz_beam13,RFD4,"Boltz2 · Beam 4 (13, 4)
+Native-seeded",beam,25,4900,4900,3116.0,0.0,205,11,205.0,429.1563277938403,179.27831983566284,72173.03334760666,20.217074443121156,10.139943866593967,0.5440945489391884,False,allocated model intervals,False,,,,,
+rfd4/mpnn_boltz_beam13,RFD4,"Boltz2 · Beam 4 (13, 4)
+LASErMPNN-seeded",beam,25,4900,4900,3303.0,0.0,79,5,79.0,422.56505995895714,1419.3661904335022,57210.02069878578,16.403319985882845,4.8160982086546875,0.3048163423199169,False,allocated model intervals,False,,,,,
+rfd4/native_latent,RFD4,"RFD4 latent · Beam 2 (2, 2) ‡",beam,25,250,250,186.0,0.0,1,1,1.0,429.1563277938403,0.0,5199.701112416107,1.56357151116943,0.6395614097957552,0.6395614097957552,False,"measured sequential family-search wall incl. RFD4, Boltz callbacks and in-stage overhead",True,,,,,
+rfd4/nesso_fast_beam13,RFD4,"NESSO / ESMFold2 Fast
+LASErMPNN · Beam 4 (13, 4)*",beam,25,4900,4900,,,101,15,,,,,9.640469447658527,10.476668231600572,1.5559408264753325,False,,False,1.3,NESSO P(bind) + 1 - entropy_crop_pl,"Observed inclusive execution wall time across all six attempts plus original 25-root generation and native Boltz prerequisite cost. Includes CPU, loading, reporting geometry, checkpoint replay, restart and interrupted work inside execution intervals; excludes paused and queued time. Included reusable 20-child qualification remains in production. Not GPU-kernel utilisation or model-call-only timing.",1.0,4899.0

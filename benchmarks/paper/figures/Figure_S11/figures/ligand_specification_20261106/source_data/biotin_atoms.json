@@ -1,0 +1,183 @@
+{
+  "kind": "ligand",
+  "sites": [
+    {
+      "index": 0,
+      "name": "C29",
+      "element": "C",
+      "suggestions": [
+        {
+          "condition": "buried",
+          "reason": "non-polar binding-core atom \u2014 pocket packing is a useful conservative default"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "name": "C32",
+      "element": "C",
+      "suggestions": [
+        {
+          "condition": "buried",
+          "reason": "non-polar binding-core atom \u2014 pocket packing is a useful conservative default"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "name": "C30",
+      "element": "C",
+      "suggestions": [
+        {
+          "condition": "buried",
+          "reason": "non-polar binding-core atom \u2014 pocket packing is a useful conservative default"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "name": "C31",
+      "element": "C",
+      "suggestions": [
+        {
+          "condition": "buried",
+          "reason": "non-polar binding-core atom \u2014 pocket packing is a useful conservative default"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "name": "S20",
+      "element": "S",
+      "suggestions": [
+        {
+          "condition": "hbondAcceptor",
+          "reason": "this ligand atom accepts a hydrogen bond in the supplied protonation state"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "name": "C28",
+      "element": "C",
+      "suggestions": [
+        {
+          "condition": "buried",
+          "reason": "non-polar binding-core atom \u2014 pocket packing is a useful conservative default"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "name": "C27",
+      "element": "C",
+      "suggestions": [
+        {
+          "condition": "buried",
+          "reason": "non-polar binding-core atom \u2014 pocket packing is a useful conservative default"
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "name": "C26",
+      "element": "C",
+      "suggestions": [
+        {
+          "condition": "buried",
+          "reason": "non-polar binding-core atom \u2014 pocket packing is a useful conservative default"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "name": "C25",
+      "element": "C",
+      "suggestions": [
+        {
+          "condition": "buried",
+          "reason": "non-polar binding-core atom \u2014 pocket packing is a useful conservative default"
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "name": "C22",
+      "element": "C",
+      "suggestions": [
+        {
+          "condition": "buried",
+          "reason": "non-polar binding-core atom \u2014 pocket packing is a useful conservative default"
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "name": "O18",
+      "element": "O",
+      "suggestions": [
+        {
+          "condition": "hbondAcceptor",
+          "reason": "this ligand atom accepts a hydrogen bond in the supplied protonation state"
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "name": "O19",
+      "element": "O",
+      "suggestions": [
+        {
+          "condition": "hbondDonor",
+          "reason": "this ligand atom donates a hydrogen bond in the supplied protonation state"
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "name": "N23",
+      "element": "N",
+      "suggestions": [
+        {
+          "condition": "hbondDonor",
+          "reason": "this ligand atom donates a hydrogen bond in the supplied protonation state"
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "name": "C21",
+      "element": "C",
+      "suggestions": [
+        {
+          "condition": "buried",
+          "reason": "non-polar binding-core atom \u2014 pocket packing is a useful conservative default"
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "name": "O17",
+      "element": "O",
+      "suggestions": [
+        {
+          "condition": "hbondAcceptor",
+          "reason": "this ligand atom accepts a hydrogen bond in the supplied protonation state"
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "name": "N24",
+      "element": "N",
+      "suggestions": [
+        {
+          "condition": "hbondDonor",
+          "reason": "this ligand atom donates a hydrogen bond in the supplied protonation state"
+        }
+      ]
+    }
+  ],
+  "formal_charge": 0,
+  "warnings": []
+}
